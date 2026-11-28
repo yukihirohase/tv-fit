@@ -160,3 +160,18 @@ body{background:var(--home-bg)}
 @media(max-width:700px){.compare-scroll{max-height:380px}.compare-table{min-width:760px;font-size:11px}.compare-table tbody th{min-width:150px}}
 .compare-hint{display:none;margin-left:8px;font-size:10px;font-weight:400;color:#6a7c94}
 @media(max-width:900px){.compare-hint{display:inline}}
+/* 取付メモ（components/MountMemo.astro） */
+.mount-memo{margin-top:45px;padding:24px 26px;background:#fff;border:1px solid #dfe7f1;border-radius:8px}
+.mount-memo h2{font-size:21px;margin-bottom:12px}
+.mount-memo-list{margin:0;display:grid;gap:0}
+.mount-memo-list>div{display:grid;grid-template-columns:13em minmax(0,1fr);gap:4px 16px;padding:10px 0;border-bottom:1px solid #edf1f6}
+.mount-memo-list>div:last-child{border-bottom:0}
+.mount-memo-list dt{font-size:13px;font-weight:700;color:#3e5068}
+.mount-memo-list dd{margin:0;font-size:14px;line-height:1.8;color:#2f4058}
+.mount-memo-heights{margin-top:14px;padding:12px 14px;background:#f5f8fc;border-radius:6px}
+.mount-memo-sub{font-size:13px;font-weight:700;color:#3e5068}
+.mount-memo-heights ul{margin:6px 0 0;padding-left:20px;font-size:13px;line-height:1.9}
+.mount-memo-heights a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.mount-memo-note,.mount-memo-source{margin-top:8px;font-size:11px;line-height:1.8;color:#6a7c94}
+.mount-memo-source a{display:inline-flex;align-items:center;gap:2px;color:var(--blue);text-decoration:underline}
+@media(max-width:700px){.mount-memo{margin-top:32px;padding:18px 16px}.mount-memo h2{font-size:18px}.mount-memo-list>div{grid-template-columns:1fr}}
