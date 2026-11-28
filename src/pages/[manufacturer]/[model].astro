@@ -4,6 +4,9 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import RelatedModels from '../../components/RelatedModels.astro';
 import ConclusionBlock from '../../components/ConclusionBlock.astro';
+import MountMemo from '../../components/MountMemo.astro';
+import {mountMemo} from '../../lib/mount-memo';
+import {tvDetail} from '../../lib/tv-details';
 import CompareTable from '../../components/CompareTable.astro';
 import {recommend} from '../../lib/recommendations';
 import {standSpec} from '../../lib/stand-specs';
@@ -55,6 +58,8 @@ const countOf=(list:typeof ordered,status:'confirmed'|'candidate')=>list.filter(
 const endedFits=ended.filter(fits);
 // 冒頭の結論ブロック（設置タイプごとのおすすめと最安）。一覧と同じ商品・同じ価格から選ぶ。
 const recommendations=recommend(tv,ordered,standSpec,standSalesRank,now);
+// 取付メモ：この型番の寸法・取付穴の位置・背面の形（data/tv-details.csv）と、一覧の商品との組み合わせ。
+const memo=mountMemo(tv,tvDetail(tv.id),ordered.map(entry=>entry.stand),standSpec);
 const checkedAt=pairs.flatMap(entry=>entry.checked_at?[entry.checked_at]:[]).sort().at(-1);
 const name=`${tv.manufacturer} ${tv.model}`;
 // 構造化データは画面と同じデータ（パンくず・一覧の並び・displayOffer を通した価格と在庫・now）から作る。
@@ -77,6 +82,7 @@ const productLists=stands.length+wall.length?[productListNode(`${name} に対応
     <section id="stands" class="product-section" data-tab-panel="stands"><p class="eyebrow">STANDS</p><h2>対応するテレビスタンド</h2><p class="fit-count">確認済み {countOf(stands,'confirmed')}件・仕様上適合 {countOf(stands,'candidate')}件</p><CompareTable television={tv} entries={stands} kind="stand" now={now}/><div class="product-grid">{stands.map(entry=><ProductCard television={tv} {...entry} now={now}/>)}</div>{stands.length===0&&<div class="empty-state">このテレビに対応するスタンドは登録されていません。</div>}</section>
     <section id="wall" class="product-section" data-tab-panel="wall"><p class="eyebrow">WALL MOUNTS</p><h2>対応する壁掛け金具</h2><p>商品の適合に加え、壁の下地・強度と施工条件を専門業者に確認してください。</p><p class="fit-count">確認済み {countOf(wall,'confirmed')}件・仕様上適合 {countOf(wall,'candidate')}件</p><CompareTable television={tv} entries={wall} kind="wall" now={now}/><div class="product-grid">{wall.map(entry=><ProductCard television={tv} {...entry} now={now}/>)}</div>{wall.length===0&&<div class="empty-state">このテレビに対応する壁掛け金具は登録されていません。</div>}</section>
     {endedFits.length>0&&<details class="other-products" id="ended-products"><summary>販売終了品を見る（{endedFits.length}件）</summary><p>販売先で販売終了を確認した商品です。すでにお持ちの方向けに適合情報だけを残しています。</p><div class="product-grid">{endedFits.map(entry=><ProductCard television={tv} {...entry} now={now}/>)}</div></details>}
+    <MountMemo name={name} memo={memo}/>
     <RelatedModels television={tv} related={related}/>
     <section class="installation-notes"><h2>取り付け前の確認事項</h2><ul><li>公式適合表でテレビと金具の正式型番・末尾記号まで確認してください。</li><li>取扱説明書でネジの径・長さ・本数、締付条件、スペーサーの指定を確認してください。</li><li>テレビ背面の段差、突起、端子・配線と金具が干渉しないか確認してください。</li><li>床置きは設置面と転倒防止策、壁掛けは壁の下地・強度と施工条件を確認してください。</li><li>情報は確認日時点のものです。判断できない場合はメーカーまたは施工業者へご相談ください。</li></ul><a class="text-link" href="/guides/vesa/">VESAと取付条件の確認方法 <Icon name="arrow" size={16}/></a></section>
   </div>

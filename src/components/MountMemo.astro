@@ -1,0 +1,25 @@
+---
+import Icon from './Icon.astro';
+import type { MountMemo } from '../lib/mount-memo';
+/** 型番ページの取付メモ（src/lib/mount-memo.ts）。値の無い項目は出さない。 */
+interface Props { name: string; memo: MountMemo }
+const { name, memo } = Astro.props;
+const mm = (value: number) => `${Math.round(value).toLocaleString('ja-JP')}mm`;
+---
+{memo.items.length > 0 && <section class="mount-memo" aria-labelledby="mount-memo-title">
+  <h2 id="mount-memo-title">{name} の取付メモ</h2>
+  <dl class="mount-memo-list">
+    {memo.items.map(item => <div><dt>{item.label}</dt><dd>{item.text}</dd></div>)}
+  </dl>
+  {memo.standHeights.length > 0 && <div class="mount-memo-heights">
+    <p class="mount-memo-sub">床からテレビの下端までの高さ（目安）</p>
+    <ul>
+      {memo.standHeights.map(row => <li><a href={`#stand-${row.stand.id}`}>{row.stand.manufacturer} {row.stand.sku}</a>：{row.minMm === row.maxMm ? mm(row.minMm) : `${mm(row.minMm)}〜${mm(row.maxMm)}`}</li>)}
+    </ul>
+    <p class="mount-memo-note">メーカーが公表している取付部（ブラケット）中心の高さから、この型番の取付穴の位置を引いた目安です。</p>
+  </div>}
+  <p class="mount-memo-source">
+    出典：{memo.sourceUrl ? <a href={memo.sourceUrl} target="_blank" rel="noopener noreferrer">メーカー公式の仕様 <Icon name="external" size={12}/></a> : 'メーカー公式の仕様'}{memo.fromDrawing && '・寸法図'}{memo.checkedAt && `（${memo.checkedAt}確認）`}。
+    {memo.visual && '一部の値はメーカーの寸法図を目視で読み取ったものです。'}正確な値は、メーカーの寸法図・取扱説明書でご確認ください。
+  </p>
+</section>}
