@@ -15,3 +15,6 @@ work/
 *.db-wal
 uploads/
 emdash-env.d.ts
+
+# Python のキャッシュ
+__pycache__/
