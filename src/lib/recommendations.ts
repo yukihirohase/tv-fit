@@ -7,7 +7,7 @@
  *   3. 耐荷重の余裕がテレビ本体重量の20%以上を優先
  *   4. 売れ筋順位が上
  *   5. 安い順（表示中の価格）
- * 広告報酬は考慮しない。最安は、表示中（48時間以内に確認）の価格だけで決める。
+ * 広告報酬は考慮しない。最安は「スタンド（床置き・卓上）」と「壁掛け金具」に分けて、表示中（48時間以内に確認）の価格だけで決める。
  */
 import type { Compatibility, Stand, Television } from './data';
 import { displayOffer, primaryOffer, shops, YAHOO_SHOP, type Offer } from './offers';
@@ -47,7 +47,11 @@ export interface Cheapest {
   priceAt: string | null;
 }
 
-export interface Recommendations { picks: Pick[]; cheapest: Cheapest | null }
+export interface Recommendations {
+  picks: Pick[];
+  /** 最安のスタンド（床置き・卓上）と最安の壁掛け金具。 */
+  cheapest: { stand: Cheapest | null; wall: Cheapest | null };
+}
 
 export function categoryOf(stand: Stand, spec: StandSpec | null): PickCategory | null {
   if (stand.stand_type === 'wall') return 'wall';
@@ -114,11 +118,14 @@ export function recommend(
       oneLiner: specOf(best.stand.id)?.oneLiner ?? null,
     });
   }
-  let cheapest: Cheapest | null = null;
-  for (const entry of listed) {
-    for (const price of shownPrices(entry, now)) {
-      if (!cheapest || price.priceJpy < cheapest.priceJpy) cheapest = { entry, ...price };
+  const cheapestOf = (wall: boolean) => {
+    let cheapest: Cheapest | null = null;
+    for (const entry of listed.filter(item => (item.stand.stand_type === 'wall') === wall)) {
+      for (const price of shownPrices(entry, now)) {
+        if (!cheapest || price.priceJpy < cheapest.priceJpy) cheapest = { entry, ...price };
+      }
     }
-  }
-  return { picks, cheapest };
+    return cheapest;
+  };
+  return { picks, cheapest: { stand: cheapestOf(false), wall: cheapestOf(true) } };
 }
