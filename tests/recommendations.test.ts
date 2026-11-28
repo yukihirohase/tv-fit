@@ -54,13 +54,18 @@ describe('conclusion block', () => {
     expect(result.picks.map(pick => [pick.category, pick.entry.stand.id])).toEqual([['wall_close', 'w'], ['floor_caster', 'c'], ['tabletop', 't'], ['wall', 'm']]);
     expect(result.picks[0]).toMatchObject({ status: 'candidate', marginKg: 20, oneLiner: '壁際に' });
     // 最安：表示中の価格だけ（古い価格・非対応・判断材料不足・販売終了は含めない）。Yahoo!の価格も対象。
-    expect(result.cheapest).toMatchObject({ priceJpy: 15000, shopName: 'サンワダイレクト' });
-    expect(recommend(tv, [entries[1]!], id => specs.get(id) ?? null, () => null, now).cheapest).toMatchObject({ priceJpy: 18000, shopName: 'Yahoo!ショッピング' });
+    // スタンドと壁掛け金具で分ける。壁掛け金具 m の価格は古いので最安にならない。
+    expect(result.cheapest.stand).toMatchObject({ priceJpy: 15000, shopName: 'サンワダイレクト' });
+    expect(result.cheapest.wall).toBeNull();
+    expect(recommend(tv, [entries[1]!], id => specs.get(id) ?? null, () => null, now).cheapest.stand).toMatchObject({ priceJpy: 18000, shopName: 'Yahoo!ショッピング' });
+    const wall = entry(stand('n', { stand_type: 'wall' }), 'candidate', [offer('n', 3000)]);
+    const split = recommend(tv, [...entries, wall], id => specs.get(id) ?? null, () => null, now).cheapest;
+    expect([split.stand?.entry.stand.id, split.wall?.entry.stand.id]).toEqual(['x', 'n']);
     expect(categoryOf(stand('x'), specs.get('x')!)).toBeNull();
   });
 
   it('returns nothing when no product is listed', () => {
-    expect(recommend(tv, [], () => null, () => null, now)).toEqual({ picks: [], cheapest: null });
+    expect(recommend(tv, [], () => null, () => null, now)).toEqual({ picks: [], cheapest: { stand: null, wall: null } });
   });
 });
 
