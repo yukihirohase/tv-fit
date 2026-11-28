@@ -1,0 +1,32 @@
+---
+import type { Recommendations } from '../lib/recommendations';
+/**
+ * 型番ページ冒頭の結論ブロック（選び方は src/lib/recommendations.ts）。
+ * 商品名は同じページの商品カードへのリンク（購入先へのリンクではないので PR 表示は要らない）。
+ */
+interface Props { name: string; recommendations: Recommendations }
+const { name, recommendations: { picks, cheapest } } = Astro.props;
+const status = { confirmed: '確認済み', candidate: '仕様上適合' } as const;
+const yen = (value: number) => `¥${value.toLocaleString('ja-JP')}`;
+---
+{(picks.length > 0 || cheapest) && <section class="conclusion" aria-labelledby="conclusion-title">
+  <h2 id="conclusion-title">{name} のおすすめ</h2>
+  <dl class="conclusion-list">
+    {picks.map(pick => <div class="conclusion-row" data-pick={pick.category}>
+      <dt>{pick.label}なら</dt>
+      <dd>
+        <a href={`#stand-${pick.entry.stand.id}`} data-conclusion-link={pick.category}>{pick.entry.stand.manufacturer} {pick.entry.stand.sku}</a>
+        <span class="conclusion-reason">{status[pick.status]}{pick.marginKg !== null && `・耐荷重に${pick.marginKg}kg余裕`}</span>
+        {pick.oneLiner && <span class="conclusion-note">{pick.oneLiner}</span>}
+      </dd>
+    </div>)}
+    {cheapest && <div class="conclusion-row" data-pick="cheapest">
+      <dt>最安は</dt>
+      <dd>
+        <a href={`#stand-${cheapest.entry.stand.id}`} data-conclusion-link="cheapest">{cheapest.entry.stand.manufacturer} {cheapest.entry.stand.sku}</a>
+        <span class="conclusion-reason">{yen(cheapest.priceJpy)}（税込・{cheapest.shopName}{cheapest.priceAt && `・${cheapest.priceAt}`}）</span>
+      </dd>
+    </div>}
+  </dl>
+  <p class="conclusion-method">選び方：一覧の商品から、確認済み → 在庫あり → 耐荷重に本体重量の20%以上の余裕 → 売れ筋 → 価格の順に選んでいます。広告報酬は考慮していません。価格・在庫は表示時点のもので、最新は購入先でご確認ください。</p>
+</section>}

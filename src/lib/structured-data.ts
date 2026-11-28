@@ -9,6 +9,7 @@
 import { formatReleaseDate, televisionPath, type Stand, type Television } from './data';
 import { displayOffer, shopForUrl, shops, YAHOO_SHOP, type Availability, type Offer } from './offers';
 import { canonicalUrl, getSeoConfig } from './seo';
+import { standSpec } from './stand-specs';
 
 type Node = Record<string, unknown>;
 
@@ -178,8 +179,9 @@ export interface StandEntry {
 }
 
 /**
- * 商品カードに表示する商品画像と商品説明。ProductCard.astro と構造化データの両方がこれを使う。
- * 画像は直販サイト（サンワダイレクトの商品フィード）を優先し、無ければ他の販売店の画像。説明は直販サイトの商品API。
+ * 商品カードに表示する商品画像と一行コメント。ProductCard.astro と構造化データの両方がこれを使う。
+ * 画像は直販サイト（サンワダイレクトの商品フィード）を優先し、無ければ他の販売店の画像。
+ * 説明は運営者が書いた一行コメント（data/stand-specs.csv の one_liner）。販売店の説明文は転載しない。
  */
 export function cardMedia(stand: Stand, offer: Offer | null | undefined, offers: readonly Offer[], now: Date = new Date()): { image: string | null; description: string | null } {
   const directShop = stand.product_url ? shopForUrl(stand.product_url) : null;
@@ -187,7 +189,7 @@ export function cardMedia(stand: Stand, offer: Offer | null | undefined, offers:
   const sale = displayOffer(offer, now);
   return {
     image: direct?.imageUrl ?? sale?.imageUrl ?? offers.map(item => item.image_url).find(Boolean) ?? null,
-    description: direct?.description ?? null,
+    description: standSpec(stand.id)?.oneLiner ?? null,
   };
 }
 

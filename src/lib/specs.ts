@@ -8,33 +8,9 @@ import { resolve } from 'node:path';
 import { parse } from 'csv-parse/sync';
 import type { Catalog, Stand } from './data';
 
-export const standSpecColumns = [
-  'stand_id', 'sku', 'style', 'height_adjust', 'min_inches', 'max_inches',
-  'width_mm', 'depth_min_mm', 'depth_max_mm', 'height_min_mm', 'height_max_mm', 'size_text',
-  'bracket_center_min_mm', 'bracket_center_max_mm', 'product_weight_kg', 'tilt', 'swivel',
-  'wall_distance_mm', 'casters', 'shelf', 'one_liner', 'spec_note', 'spec_source_url', 'spec_checked_at',
-] as const;
+import { backShapes, heightAdjustments, ONE_LINER_MAX, standSpecColumns, standStyles, tvDetailColumns } from './spec-fields';
 
-export const tvDetailColumns = [
-  'television_id', 'model', 'width_mm', 'height_mm', 'depth_mm', 'height_with_stand_mm', 'depth_with_stand_mm',
-  'stand_width_mm', 'tabletop_min_width_mm', 'tabletop_min_depth_mm',
-  'vesa_center_from_bottom_mm', 'back_shape', 'screw', 'detail_note', 'source_url', 'checked_at',
-] as const;
-
-/** 設置タイプ。stand_type ごとに使える値が決まっている。 */
-export const standStyles: Record<Stand['stand_type'], readonly string[]> = {
-  floor: ['wall_close', 'floor_caster', 'floor', 'low'],
-  tabletop: ['tabletop'],
-  wall: ['wall_fixed', 'wall_tilt', 'wall_arm'],
-};
-export const styleLabels: Record<string, string> = {
-  wall_close: '壁寄せ', floor_caster: 'キャスター付き', floor: '据え置き', low: 'ロータイプ', tabletop: '卓上',
-  wall_fixed: '壁掛け（角度固定）', wall_tilt: '壁掛け（角度調整）', wall_arm: '壁掛け（アーム）',
-};
-export const heightAdjustments = ['electric', 'manual', 'steps'] as const;
-export const backShapes = ['flat', 'lower_bulge', 'center_bulge', 'upper_bulge'] as const;
-
-export const ONE_LINER_MAX = 40;
+export { backShapes, heightAdjustments, ONE_LINER_MAX, standSpecColumns, standStyles, styleLabels, tvDetailColumns } from './spec-fields';
 
 type Row = Record<string, string>;
 
@@ -104,7 +80,7 @@ export function validateStandSpecs(rows: readonly Row[], stands: readonly Stand[
     if (seen.has(stand.id)) errors.push(`${where}: stand_id が重複しています`);
     seen.add(stand.id);
     if (row.sku !== stand.sku) errors.push(`${where}: sku が stands.csv（${stand.sku}）と違います`);
-    if (row.style && !standStyles[stand.stand_type].includes(row.style)) {
+    if (row.style && !(standStyles[stand.stand_type] as readonly string[]).includes(row.style)) {
       errors.push(`${where}: style「${row.style}」は ${stand.stand_type} には使えません（${standStyles[stand.stand_type].join('・')}）`);
     }
     if (row.height_adjust && !(heightAdjustments as readonly string[]).includes(row.height_adjust)) errors.push(`${where}: height_adjust は ${heightAdjustments.join('・')} か空欄にしてください`);

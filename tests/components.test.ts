@@ -119,7 +119,15 @@ describe('rendered television detail page', () => {
     expect($('#wall .product-candidate').length).toBe(1);
     expect($('.product-incompatible, .product-unknown').length).toBe(0);
     expect($('.other-products').length).toBe(0);
-    expect($('table, [data-compare-check]').length).toBe(0);
+    expect($('[data-compare-check]').length).toBe(0);
+    // 比較表は一覧ごとに1つ。行は商品カードと同じ順・同じ商品で、商品名はカードへのページ内リンク。
+    for (const section of ['#stands', '#wall']) {
+      const cards = $(`${section} .product-card`).map((_, node) => $(node).attr('id')).get();
+      const rows = $(`${section} .compare-table tbody th a`).map((_, node) => $(node).attr('href')?.slice(1)).get();
+      expect(rows).toEqual(cards);
+    }
+    // 結論ブロックのリンク先は、どれもページ内にある商品カード。
+    for (const href of $('[data-conclusion-link]').map((_, node) => $(node).attr('href')).get()) expect($(href).hasClass('product-card')).toBe(true);
     expect($('.detail-toc a').map((_, node) => $(node).attr('href')).get()).toEqual(['#stands', '#wall']);
     // タブ化用の印：タブと一覧の対応、壁掛け金具のハッシュ、件数。凡例は両方の一覧に共通で1つだけ。
     expect($('[data-product-tabs] a[data-tab]').map((_, node) => `${$(node).attr('data-tab')}:${$(node).attr('data-count')}`).get()).toEqual(['stands:2', 'wall:1']);

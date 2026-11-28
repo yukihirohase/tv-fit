@@ -1,0 +1,61 @@
+---
+import type { Television } from '../lib/data';
+import { displayOffer, availabilityLabels, type Offer } from '../lib/offers';
+import { standSpec } from '../lib/stand-specs';
+import { heightAdjustLabels, styleLabels } from '../lib/spec-fields';
+import type { CandidateEntry } from '../lib/recommendations';
+/**
+ * 商品一覧の比較表。画面のカードと同じ順・同じ価格（displayOffer）。値は data/stand-specs.csv の公式仕様。
+ * 分からない値は「—」。商品名は同じページの商品カードへのリンク。
+ */
+interface Props { television: Television; entries: readonly (CandidateEntry & { offer: Offer | null })[]; kind: 'stand' | 'wall'; now: Date }
+const { television: tv, entries, kind, now } = Astro.props;
+const dash = '—';
+const mm = (value: number) => value.toLocaleString('ja-JP');
+const range = (low: number | null, high: number | null, unit: string) =>
+  low === null && high === null ? dash : low === null || low === high ? `${low === null ? '〜' : ''}${mm(high!)}${unit}` : high === null ? `${mm(low)}${unit}〜` : `${mm(low)}〜${mm(high)}${unit}`;
+const rows = entries.map(entry => {
+  const spec = standSpec(entry.stand.id);
+  const margin = tv.weight_kg === null ? null : Math.round((entry.stand.max_weight_kg - tv.weight_kg) * 10) / 10;
+  const sale = displayOffer(entry.offer, now);
+  const type = [spec?.style ? styleLabels[spec.style] : null, spec?.heightAdjust ? heightAdjustLabels[spec.heightAdjust] : null].filter(Boolean).join('・');
+  // 公式の表記が向きで始まっていれば（上8°・下10°、左右各45° など）そのまま、そうでなければ向きを添える。
+  const tilt = spec?.tilt ? (/^(上|下|手前|後)/u.test(spec.tilt) ? spec.tilt : `上下 ${spec.tilt}`) : null;
+  const swivel = spec?.swivel ? (/^左右/u.test(spec.swivel) ? spec.swivel : `左右 ${spec.swivel}`) : null;
+  const angle = [tilt, swivel].filter(Boolean).join(' / ');
+  return {
+    id: entry.stand.id,
+    name: `${entry.stand.manufacturer} ${entry.stand.sku}`,
+    oneLiner: spec?.oneLiner ?? null,
+    status: entry.compatibility?.status === 'confirmed' ? '確認済み' : '仕様上適合',
+    confirmed: entry.compatibility?.status === 'confirmed',
+    type: type || dash,
+    size: range(spec?.minInches ?? null, spec?.maxInches ?? null, '型'),
+    load: `${entry.stand.max_weight_kg}kg${margin !== null ? `（余裕 ${margin}kg）` : ''}`,
+    reach: kind === 'stand' ? range(spec?.heightMinMm ?? null, spec?.heightMaxMm ?? null, 'mm') : range(spec?.depthMinMm ?? null, spec?.depthMaxMm ?? null, 'mm'),
+    angle: angle || dash,
+    price: sale?.price_jpy != null ? `¥${sale.price_jpy.toLocaleString('ja-JP')}` : dash,
+    availability: sale && sale.availability !== 'unknown' ? availabilityLabels[sale.availability] : null,
+  };
+});
+---
+{rows.length > 0 && <div class="compare" data-compare={kind}>
+  <p class="compare-title">比較表（{rows.length}件）<span class="compare-hint">横にスクロールできます</span></p>
+  <div class="compare-scroll" tabindex="0" role="region" aria-label={kind === 'stand' ? 'テレビスタンドの比較表' : '壁掛け金具の比較表'}>
+    <table class="compare-table">
+      <thead><tr>
+        <th scope="col">商品</th><th scope="col">適合</th><th scope="col">タイプ</th><th scope="col">対応サイズ</th>
+        <th scope="col">耐荷重</th><th scope="col">{kind === 'stand' ? '高さ（本体）' : '壁からの奥行'}</th><th scope="col">角度</th><th scope="col">価格</th>
+      </tr></thead>
+      <tbody>
+        {rows.map(row => <tr>
+          <th scope="row"><a href={`#stand-${row.id}`} data-compare-link={row.id}>{row.name}</a>{row.oneLiner && <span class="compare-note">{row.oneLiner}</span>}</th>
+          <td><span class:list={['compare-status', row.confirmed ? 'is-confirmed' : 'is-candidate']}>{row.status}</span></td>
+          <td>{row.type}</td><td>{row.size}</td><td>{row.load}</td><td>{row.reach}</td><td>{row.angle}</td>
+          <td>{row.price}{row.availability && <small>{row.availability}</small>}</td>
+        </tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p class="compare-source">仕様はメーカー公式の商品ページから。「—」は公式に記載がない項目です。価格は税込・表示時点。</p>
+</div>}
