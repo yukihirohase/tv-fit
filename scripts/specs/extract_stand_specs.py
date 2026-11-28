@@ -1,11 +1,15 @@
 """サンワサプライ公式（www.sanwa.co.jp）とサンワダイレクト（direct.sanwa.co.jp）の商品ページから、
 スタンド・壁掛け金具の仕様を取り出す。公式に明記された値だけを使い、読めない・食い違う値は空欄にする。
-使い方: python3 -I extract_stand_specs.py <pages_dir> <stands.csv> <out.csv> <evidence.txt>
+使い方: python3 -I extract_stand_specs.py <pages_dir> <stands.csv> <out.csv> <evidence.txt> [既存の stand-specs.csv]
+既存の stand-specs.csv を渡すと、運営者が書いた one_liner をそのまま引き継ぐ。
 """
 import csv, html, re, sys
 from pathlib import Path
 
 pages, stands_csv, out_csv, evidence_txt = map(Path, sys.argv[1:5])
+previous = {}
+if len(sys.argv) > 5 and Path(sys.argv[5]).exists():
+    previous = {r['stand_id']: r for r in csv.DictReader(Path(sys.argv[5]).open(encoding='utf-8-sig'))}
 CHECKED_AT = '2026-11-28'
 
 # 角度は表記がまちまちで、符号や向きの解釈を誤りやすいため、公式の文言を短く書き写す（出典の文言を併記）。
@@ -268,7 +272,7 @@ for stand in stands:
         'bracket_center_min_mm': fmt(bc_min), 'bracket_center_max_mm': fmt(bc_max),
         'product_weight_kg': fmt(weight), 'tilt': tilt, 'swivel': swivel,
         'wall_distance_mm': fmt(wall_distance), 'casters': fmt(casters), 'shelf': fmt(shelf),
-        'one_liner': '', 'spec_note': ' '.join(notes),
+        'one_liner': previous.get(stand['id'], {}).get('one_liner', ''), 'spec_note': ' '.join(notes),
         'spec_source_url': stand['source_url'], 'spec_checked_at': CHECKED_AT,
     })
     evidence.extend(ev)
