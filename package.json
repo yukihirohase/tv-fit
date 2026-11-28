@@ -21,7 +21,8 @@
     "verify": "npm run check && npm test && npm run build && npm run verify:build",
     "verify:build": "node scripts/verify-cms-build.mjs",
     "cms:import": "tsx scripts/cms-import.ts",
-    "cms:export": "tsx scripts/cms-export.ts"
+    "cms:export": "tsx scripts/cms-export.ts",
+    "cms:snapshot": "tsx scripts/cms-snapshot.ts"
   },
   "dependencies": {
     "@astrojs/cloudflare": "14.4.6",

@@ -1,0 +1,21 @@
+# データ点検ダッシュボード
+
+tv-fit.com の CMS に登録されたテレビ・スタンド・適合情報について、空欄・要確認の値・CSV との食い違いを一覧にする Claude 上のアーティファクト。
+
+- 公開先：https://claude.ai/artifact/EvDDZssreUegZdo8eBfaFR （非公開。共有は画面の Share メニューから）
+- 修正用 CSV の書き出し（data/*.csv と同じ列、Excel 用に BOM 付き UTF-8）
+- 修正した CSV の取り込み：CMS の値と比べて「新規／空欄を埋める／候補→確認済み／発売日の変更／管理画面での修正が必要／取り込めない」に分け、修正依頼としてアーティファクトのデータベース（`requests`）に保存する
+
+## データの流れ
+
+1. GitHub Actions「CMS snapshot」が CMS の全件（下書き・公開済み）を `cms-snapshot` ブランチに書き出す（毎日 4:00、CMS import の後、手動実行）。
+2. Claude が `git fetch origin cms-snapshot` → `node tools/quality-dashboard/build-data.mjs tools/quality-dashboard/out` で集計し、`out/` をアーティファクトの `data/` として公開し直す。
+3. 修正依頼は Claude が ArtifactData で `requests`（本体）と `requests/<id>/chunks`（行）を読み、data/*.csv に反映して PR を作る。反映後に依頼の `status` を `applied`（見送りは `rejected`）にし、`note` に PR を書く。
+
+## 反映方法の決まり（CMS import の制約）
+
+- 新規の行：マージで下書き登録。
+- 空欄を埋めただけ：CMS import を `fill_blanks`（公開済みも直すなら `include_published`）で手動実行。
+- 候補→確認済み（根拠が個別確認）：マージ後の CMS import が自動で反映。
+- 発売日の変更：`fill_blanks`・`include_published`・`overwrite_release_date` で手動実行。
+- それ以外の既存値の変更：CSV からは取り込めない（取込全体が止まる）。管理画面で直してから CSV を合わせる。

@@ -1,0 +1,58 @@
+name: CMS snapshot
+
+# CMS（https://tv-fit.com）に登録されている全件（下書き・公開済み）を CSV に書き出し、
+# cms-snapshot ブランチに置く（読み取りのみ。CMS は変更しない）。
+# データ品質ダッシュボード（Claude 上のアーティファクト）が、このスナップショットを読んで
+# 空欄・食い違い・要確認の値を表示する。
+# - 毎日 4:00（日本時間）
+# - 「CMS import」が終わったとき
+# - Actions 画面の「Run workflow」から手動実行
+
+on:
+  schedule:
+    - cron: '0 19 * * *'
+  workflow_run:
+    workflows: ['CMS import']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # cms-snapshot ブランチへの push のため
+
+concurrency:
+  group: cms-snapshot
+  cancel-in-progress: true
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EMDASH_BASE_URL: ${{ vars.EMDASH_BASE_URL || 'https://tv-fit.com' }}
+      EMDASH_API_TOKEN: ${{ secrets.EMDASH_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: CMS の全件を書き出す
+        if: env.EMDASH_API_TOKEN != ''
+        run: npm run cms:snapshot -- --out "$RUNNER_TEMP/snapshot"
+      - name: cms-snapshot ブランチに置く
+        if: env.EMDASH_API_TOKEN != ''
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/snapshot"
+          cp data/stand-specs.csv data/tv-details.csv "$dir/"
+          cd "$dir"
+          git init -q -b cms-snapshot
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -q -m "CMS snapshot $(date -u +%Y-%m-%dT%H:%MZ) (main ${GITHUB_SHA::7})"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" cms-snapshot
+      - name: API トークン未設定の案内
+        if: env.EMDASH_API_TOKEN == ''
+        run: echo "::warning::EMDASH_API_TOKEN が未設定のため、スナップショットを作れませんでした。"
