@@ -46,3 +46,9 @@ python3 -I scripts/specs/fill_from_drawings.py tmp/draw data/televisions.csv dat
 - ネジ径は寸法図の「壁掛けユニット取付穴(M6)」のような記載から。
 - 使った寸法図のURLは `detail_note` に残す。
 - REGZA・Panasonic は本体のみの高さが仕様表に無いため照合できず、TCL・LG は寸法図が画像、SHARP は寸法図が仕様ページに無いため対象外。背面の形（`back_shape`）は図の見た目の判断になるため自動では入れない。
+
+## 目視で読んだもの（TCL 以外の画像の寸法図・背面の形）
+
+- **LG の VESA の位置**：年度別の寸法図カタログ（https://www.lg.com/jp/catalog/ の「TV dimension」PDF）の表は文字が画像のため、`lg-dimension-tables.tsv` に目視で書き写し、`fill_lg_from_tables.py` で照合して入れる（上端＋VESA縦＋下端＝本体の高さ、左端＋VESA横＋右端＝本体の幅が成り立つ組が1つに決まるときだけ）。
+- **背面の形**：シリーズごとに1枚の寸法図の側面図を目視で判断し、`back-shape-judgements.tsv` に記録。`apply_back_shapes.py` で同じシリーズの全サイズに入れる。はっきり判断できたもの（`flat`・`lower_bulge`）だけを記録し、迷ったものは空欄。
+- SONY の側面図は細すぎて判断できず、SHARP は寸法図が公開されていないため、背面の形は空欄。TCL・Panasonic は未着手。

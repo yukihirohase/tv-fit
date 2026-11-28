@@ -1,0 +1,34 @@
+# メーカー	シリーズ（寸法図の単位）	背面の形	根拠（目視）
+Hisense	116u9r	flat	側面図：背面がほぼ一定の薄さ（小さな突起のみ）
+Hisense	a5s	lower_bulge	側面図：上が薄く、下に向かって厚くなる
+Hisense	a6r	lower_bulge	側面図：上部が薄く、下半分に厚い部分
+Hisense	a6s	lower_bulge	側面図：上部が薄く、下半分に厚い部分
+Hisense	c55s	lower_bulge	側面図：上部が薄く、下半分に厚い部分
+Hisense	e50r	lower_bulge	側面図：上部が薄く、下半分に厚い部分
+Hisense	e50s	lower_bulge	側面図：上部が薄く、下半分に厚い部分
+Hisense	rgbuxs	flat	側面図：背面が一定の薄さ
+Hisense	u9r	flat	側面図：背面が一定の薄さ
+TVS REGZA	e350r	lower_bulge	側面図：上が薄く、下部が厚い
+TVS REGZA	e350s	lower_bulge	側面図：上が薄く、下部が厚い
+TVS REGZA	s25s	lower_bulge	側面図：上が薄く、下に向かって厚い
+TVS REGZA	s25t	lower_bulge	側面図：上が薄く、下に向かって厚い
+TVS REGZA	v35s	lower_bulge	側面図：上が薄く、下に向かって厚い
+TVS REGZA	v35t	lower_bulge	側面図：上が薄く、下に向かって厚い
+TVS REGZA	zx1r	flat	側面図：背面がほぼ一定の薄さ（取っ手のみ突出）
+TVS REGZA	m550r	lower_bulge	側面図：上が薄く、下半分が厚い
+TVS REGZA	m550s	lower_bulge	側面図：上が薄く、下半分が厚い
+TVS REGZA	s25r	lower_bulge	側面図：上が薄く、下半分が厚い
+TVS REGZA	x9900r	lower_bulge	側面図：上が薄く、下半分が厚い
+TVS REGZA	x990s	lower_bulge	側面図：上が薄く、下半分が厚い
+TVS REGZA	z870r	flat	側面図：背面が上から下まで一定の厚さ
+TVS REGZA	z890s	flat	側面図：背面が上から下まで一定の厚さ
+TVS REGZA	z990s	flat	側面図：背面が上から下まで一定の厚さ
+TVS REGZA	z990r	flat	側面図：背面がほぼ一定の薄さ（取っ手のみ突出）
+LG	OLED M5:97	flat	寸法図カタログ2025 p1 側面図：背面が一定の薄さ
+LG	OLED G5:55,65,77,83	flat	寸法図カタログ2025 p2・p3 側面図：背面が一定の薄さ
+LG	OLED C5:48,55,65,77,83	lower_bulge	寸法図カタログ2025 p4〜p6 側面図：上部が薄く、下半分が厚い
+LG	OLED G6:55,65,77,83,97	flat	寸法図カタログ2026 p2〜p4 側面図：背面が一定の薄さ
+LG	OLED C6:48,55,65	lower_bulge	寸法図カタログ2026 p6・p7 側面図：上部が薄く、下半分が厚い
+LG	OLED B6M:55,65,77	lower_bulge	寸法図カタログ2026 p8 側面図：上部が薄く、下半分が厚い
+LG	QNED70:50,55,65,75	flat	寸法図カタログ2026 p9 側面図：背面が上から下まで一定の厚さ
+LG	NU850B/851B:43,50,55,65,75,86	flat	寸法図カタログ2026 p10 側面図：背面が上から下まで一定の厚さ

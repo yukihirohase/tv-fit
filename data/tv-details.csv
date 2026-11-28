@@ -121,25 +121,25 @@ regza-85zx3s,85ZX3S,1890,,,1121,360,,,,,,,スタンドの高さは2段階（低�
 regza-75zx3s,75ZX3S,1668,,,995,310,,,,,,,スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/zx3s/spec,2026-11-28
 regza-65zx3s,65ZX3S,1446,,,868,272,,,,,,,スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/zx3s/spec,2026-11-28
 regza-55zx3s,55ZX3S,1226,,,746,263,,,,,,,スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/zx3s/spec,2026-11-28
-regza-116zx1r,116ZX1R,2592,,,1543,488,,,,,,,,https://www.regza.com/tv/lineup/zx1r/spec,2026-11-28
+regza-116zx1r,116ZX1R,2592,,,1543,488,,,,,flat,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面がほぼ一定の薄さ（取っ手のみ突出））,https://www.regza.com/tv/lineup/zx1r/spec,2026-11-28
 regza-100zx1s,100ZX1S,2233,,,1328,460,,,,,,,,https://www.regza.com/tv/lineup/zx1s/spec,2026-11-28
 regza-85zx1s,85ZX1S,1896,,,1148,400,,,,,,,,https://www.regza.com/tv/lineup/zx1s/spec,2026-11-28
 regza-75zx2s,75ZX2S,1670,,,1022,351,,,,,,,,https://www.regza.com/tv/lineup/zx2s/spec,2026-11-28
 regza-65zx2s,65ZX2S,1448,,,894,292,,,,,,,,https://www.regza.com/tv/lineup/zx2s/spec,2026-11-28
-regza-65x990s,65X990S,1442,,,892,300,,,,,,,,https://www.regza.com/tv/lineup/x990s/spec,2026-11-28
-regza-55x990s,55X990S,1223,,,770,265,,,,,,,,https://www.regza.com/tv/lineup/x990s/spec,2026-11-28
+regza-65x990s,65X990S,1442,,,892,300,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下半分が厚い）,https://www.regza.com/tv/lineup/x990s/spec,2026-11-28
+regza-55x990s,55X990S,1223,,,770,265,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下半分が厚い）,https://www.regza.com/tv/lineup/x990s/spec,2026-11-28
 regza-65x770s,65X770S,1447,,,877,291,,,,,,,スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/x770s/spec,2026-11-28
 regza-55x770s,55X770S,1225,,,743,265,,,,,,,スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/x770s/spec,2026-11-28
 regza-48x770s,48X770S,1069,,,660,265,,,,,,,スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/x770s/spec,2026-11-28
-regza-85z990s,85Z990S,1894,,,1149,400,,,,,,,,https://www.regza.com/tv/lineup/z990s/spec,2026-11-28
-regza-75z990s,75Z990S,1670,,,1022,351,,,,,,,,https://www.regza.com/tv/lineup/z990s/spec,2026-11-28
-regza-65z990s,65Z990S,1448,,,894,292,,,,,,,,https://www.regza.com/tv/lineup/z990s/spec,2026-11-28
-regza-85z890s,85Z890S,1894,,,1148,397,,,,,,,,https://www.regza.com/tv/lineup/z890s/spec,2026-11-28
-regza-75z890s,75Z890S,1670,,,1021,350,,,,,,,,https://www.regza.com/tv/lineup/z890s/spec,2026-11-28
-regza-65z890s,65Z890S,1448,,,893,291,,,,,,,,https://www.regza.com/tv/lineup/z890s/spec,2026-11-28
-regza-55z890s,55Z890S,1229,,,769,265,,,,,,,,https://www.regza.com/tv/lineup/z890s/spec,2026-11-28
-regza-50z890s,50Z890S,1110,,,673,265,,,,,,,スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/z890s/spec,2026-11-28
-regza-43z890s,43Z890S,957,,,592,265,,,,,,,スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/z890s/spec,2026-11-28
+regza-85z990s,85Z990S,1894,,,1149,400,,,,,flat,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が上から下まで一定の厚さ）,https://www.regza.com/tv/lineup/z990s/spec,2026-11-28
+regza-75z990s,75Z990S,1670,,,1022,351,,,,,flat,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が上から下まで一定の厚さ）,https://www.regza.com/tv/lineup/z990s/spec,2026-11-28
+regza-65z990s,65Z990S,1448,,,894,292,,,,,flat,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が上から下まで一定の厚さ）,https://www.regza.com/tv/lineup/z990s/spec,2026-11-28
+regza-85z890s,85Z890S,1894,,,1148,397,,,,,flat,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が上から下まで一定の厚さ）,https://www.regza.com/tv/lineup/z890s/spec,2026-11-28
+regza-75z890s,75Z890S,1670,,,1021,350,,,,,flat,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が上から下まで一定の厚さ）,https://www.regza.com/tv/lineup/z890s/spec,2026-11-28
+regza-65z890s,65Z890S,1448,,,893,291,,,,,flat,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が上から下まで一定の厚さ）,https://www.regza.com/tv/lineup/z890s/spec,2026-11-28
+regza-55z890s,55Z890S,1229,,,769,265,,,,,flat,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が上から下まで一定の厚さ）,https://www.regza.com/tv/lineup/z890s/spec,2026-11-28
+regza-50z890s,50Z890S,1110,,,673,265,,,,,flat,,スタンドの高さは2段階（低い方）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が上から下まで一定の厚さ）,https://www.regza.com/tv/lineup/z890s/spec,2026-11-28
+regza-43z890s,43Z890S,957,,,592,265,,,,,flat,,スタンドの高さは2段階（低い方）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が上から下まで一定の厚さ）,https://www.regza.com/tv/lineup/z890s/spec,2026-11-28
 regza-75z770s,75Z770S,1668,,,993,350,,,,,,,スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/z770s/spec,2026-11-28
 regza-65z770s,65Z770S,1446,,,865,291,,,,,,,スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/z770s/spec,2026-11-28
 regza-55z770s,55Z770S,1226,,,741,265,,,,,,,スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/z770s/spec,2026-11-28
@@ -157,25 +157,25 @@ regza-55e770s,55E770S,1226,,,761,287,,,,,,,,https://www.regza.com/tv/lineup/e770
 regza-50e770s,50E770S,1110,,,695,287,,,,,,,,https://www.regza.com/tv/lineup/e770s/spec,2026-11-28
 regza-43e770s,43E770S,957,,,606,226,,,,,,,,https://www.regza.com/tv/lineup/e770s/spec,2026-11-28
 regza-98e670s,98E670S,2179,,,1284,460,,,,,,,,https://www.regza.com/tv/lineup/e670s/spec,2026-11-28
-regza-85e350s,85E350S,1890,,,1152,390,,,,,,,,https://www.regza.com/tv/lineup/e350s/spec,2026-11-28
-regza-75e350s,75E350S,1676,,,1018,338,,,,,,,,https://www.regza.com/tv/lineup/e350s/spec,2026-11-28
-regza-65e350s,65E350S,1452,,,890,318,,,,,,,,https://www.regza.com/tv/lineup/e350s/spec,2026-11-28
-regza-55e350s,55E350S,1233,,,757,273,,,,,,,,https://www.regza.com/tv/lineup/e350s/spec,2026-11-28
-regza-50e350s,50E350S,1111,,,693,273,,,,,,,,https://www.regza.com/tv/lineup/e350s/spec,2026-11-28
-regza-43e350s,43E350S,962,,,605,226,,,,,,,,https://www.regza.com/tv/lineup/e350s/spec,2026-11-28
-regza-85m550s,85M550S,1890,,,1135,427,,,,,,,,https://www.regza.com/tv/lineup/m550s/spec,2026-11-28
-regza-75m550s,75M550S,1668,,,1009,387,,,,,,,,https://www.regza.com/tv/lineup/m550s/spec,2026-11-28
-regza-65m550s,65M550S,1446,,,885,316,,,,,,,,https://www.regza.com/tv/lineup/m550s/spec,2026-11-28
-regza-55m550s,55M550S,1226,,,761,287,,,,,,,,https://www.regza.com/tv/lineup/m550s/spec,2026-11-28
-regza-50m550s,50M550S,1110,,,695,287,,,,,,,,https://www.regza.com/tv/lineup/m550s/spec,2026-11-28
-regza-43m550s,43M550S,957,,,606,226,,,,,,,,https://www.regza.com/tv/lineup/m550s/spec,2026-11-28
+regza-85e350s,85E350S,1890,,,1152,390,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下部が厚い）,https://www.regza.com/tv/lineup/e350s/spec,2026-11-28
+regza-75e350s,75E350S,1676,,,1018,338,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下部が厚い）,https://www.regza.com/tv/lineup/e350s/spec,2026-11-28
+regza-65e350s,65E350S,1452,,,890,318,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下部が厚い）,https://www.regza.com/tv/lineup/e350s/spec,2026-11-28
+regza-55e350s,55E350S,1233,,,757,273,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下部が厚い）,https://www.regza.com/tv/lineup/e350s/spec,2026-11-28
+regza-50e350s,50E350S,1111,,,693,273,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下部が厚い）,https://www.regza.com/tv/lineup/e350s/spec,2026-11-28
+regza-43e350s,43E350S,962,,,605,226,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下部が厚い）,https://www.regza.com/tv/lineup/e350s/spec,2026-11-28
+regza-85m550s,85M550S,1890,,,1135,427,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下半分が厚い）,https://www.regza.com/tv/lineup/m550s/spec,2026-11-28
+regza-75m550s,75M550S,1668,,,1009,387,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下半分が厚い）,https://www.regza.com/tv/lineup/m550s/spec,2026-11-28
+regza-65m550s,65M550S,1446,,,885,316,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下半分が厚い）,https://www.regza.com/tv/lineup/m550s/spec,2026-11-28
+regza-55m550s,55M550S,1226,,,761,287,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下半分が厚い）,https://www.regza.com/tv/lineup/m550s/spec,2026-11-28
+regza-50m550s,50M550S,1110,,,695,287,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下半分が厚い）,https://www.regza.com/tv/lineup/m550s/spec,2026-11-28
+regza-43m550s,43M550S,957,,,606,226,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下半分が厚い）,https://www.regza.com/tv/lineup/m550s/spec,2026-11-28
 regza-40v35t,40V35T,,,,,,,,,,,,,,
-regza-32v35t,32V35T,724,,,457,186,,,,,,,,https://www.regza.com/tv/lineup/v35t/spec,2026-11-28
-regza-24v35t,24V35T,553,,,361,186,,,,,,,,https://www.regza.com/tv/lineup/v35t/spec,2026-11-28
+regza-32v35t,32V35T,724,,,457,186,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下に向かって厚い）,https://www.regza.com/tv/lineup/v35t/spec,2026-11-28
+regza-24v35t,24V35T,553,,,361,186,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下に向かって厚い）,https://www.regza.com/tv/lineup/v35t/spec,2026-11-28
 regza-40s25t,40S25T,,,,,,,,,,,,,,
-regza-32s25t,32S25T,724,,,457,186,,,,,,,,https://www.regza.com/tv/lineup/s25t/spec,2026-11-28
-regza-65x9900r,65X9900R,1442,,,892,300,,,,,,,,https://www.regza.com/tv/lineup/x9900r/spec,2026-11-28
-regza-55x9900r,55X9900R,1223,,,770,265,,,,,,,,https://www.regza.com/tv/lineup/x9900r/spec,2026-11-28
+regza-32s25t,32S25T,724,,,457,186,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下に向かって厚い）,https://www.regza.com/tv/lineup/s25t/spec,2026-11-28
+regza-65x9900r,65X9900R,1442,,,892,300,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下半分が厚い）,https://www.regza.com/tv/lineup/x9900r/spec,2026-11-28
+regza-55x9900r,55X9900R,1223,,,770,265,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下半分が厚い）,https://www.regza.com/tv/lineup/x9900r/spec,2026-11-28
 regza-77x8900r,77X8900R,1719,,,1023,391,,,,,,,,https://www.regza.com/tv/lineup/x8900r/spec,2026-11-28
 regza-65x8900r,65X8900R,1447,,,877,291,,,,,,,スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/x8900r/spec,2026-11-28
 regza-55x8900r,55X8900R,1225,,,743,265,,,,,,,スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/x8900r/spec,2026-11-28
@@ -185,12 +185,12 @@ regza-100z970r,100Z970R,2228,,,1326,460,,,,,,,,https://www.regza.com/tv/lineup/z
 regza-85z970r,85Z970R,1894,,,1149,400,,,,,,,,https://www.regza.com/tv/lineup/z970r/spec,2026-11-28
 regza-75z970r,75Z970R,1670,,,1022,351,,,,,,,,https://www.regza.com/tv/lineup/z970r/spec,2026-11-28
 regza-65z970r,65Z970R,1448,,,894,292,,,,,,,,https://www.regza.com/tv/lineup/z970r/spec,2026-11-28
-regza-85z875r,85Z875R,1894,,,1149,400,,,,,,,,https://www.regza.com/tv/lineup/z870r/spec,2026-11-28
-regza-75z875r,75Z875R,1670,,,1022,351,,,,,,,,https://www.regza.com/tv/lineup/z870r/spec,2026-11-28
-regza-65z875r,65Z875R,1448,,,894,292,,,,,,,,https://www.regza.com/tv/lineup/z870r/spec,2026-11-28
-regza-55z875r,55Z875R,1229,,,770,266,,,,,,,,https://www.regza.com/tv/lineup/z870r/spec,2026-11-28
-regza-50z870r,50Z870R,1110,,,673,266,,,,,,,スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/z870r/spec,2026-11-28
-regza-43z870r,43Z870R,957,,,592,266,,,,,,,スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/z870r/spec,2026-11-28
+regza-85z875r,85Z875R,1894,,,1149,400,,,,,flat,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が上から下まで一定の厚さ）,https://www.regza.com/tv/lineup/z870r/spec,2026-11-28
+regza-75z875r,75Z875R,1670,,,1022,351,,,,,flat,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が上から下まで一定の厚さ）,https://www.regza.com/tv/lineup/z870r/spec,2026-11-28
+regza-65z875r,65Z875R,1448,,,894,292,,,,,flat,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が上から下まで一定の厚さ）,https://www.regza.com/tv/lineup/z870r/spec,2026-11-28
+regza-55z875r,55Z875R,1229,,,770,266,,,,,flat,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が上から下まで一定の厚さ）,https://www.regza.com/tv/lineup/z870r/spec,2026-11-28
+regza-50z870r,50Z870R,1110,,,673,266,,,,,flat,,スタンドの高さは2段階（低い方）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が上から下まで一定の厚さ）,https://www.regza.com/tv/lineup/z870r/spec,2026-11-28
+regza-43z870r,43Z870R,957,,,592,266,,,,,flat,,スタンドの高さは2段階（低い方）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が上から下まで一定の厚さ）,https://www.regza.com/tv/lineup/z870r/spec,2026-11-28
 regza-100z770r,100Z770R,2229,,,1314,460,,,,,,,,https://www.regza.com/tv/lineup/z770r/spec,2026-11-28
 regza-85z770r,85Z770R,1892,,,1136,427,,,,,,,,https://www.regza.com/tv/lineup/z770r/spec,2026-11-28
 regza-75z770r,75Z770R,1668,,,993,350,,,,,,,スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/z770r/spec,2026-11-28
@@ -198,12 +198,12 @@ regza-65z770r,65Z770R,1446,,,865,291,,,,,,,スタンドの高さは2段階（低
 regza-55z770r,55Z770R,1226,,,741,265,,,,,,,スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/z770r/spec,2026-11-28
 regza-50z670r,50Z670R,1110,,,673,265,,,,,,,スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/z670r/spec,2026-11-28
 regza-43z670r,43Z670R,962,,,589,265,,,,,,,スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/z670r/spec,2026-11-28
-regza-85m550r,85M550R,1890,,,1135,427,,,,,,,,https://www.regza.com/tv/lineup/m550r/spec,2026-11-28
-regza-75m550r,75M550R,1668,,,1009,387,,,,,,,,https://www.regza.com/tv/lineup/m550r/spec,2026-11-28
-regza-65m550r,65M550R,1446,,,885,316,,,,,,,,https://www.regza.com/tv/lineup/m550r/spec,2026-11-28
-regza-55m550r,55M550R,1226,,,761,287,,,,,,,,https://www.regza.com/tv/lineup/m550r/spec,2026-11-28
-regza-50m550r,50M550R,1110,,,695,287,,,,,,,,https://www.regza.com/tv/lineup/m550r/spec,2026-11-28
-regza-43m550r,43M550R,957,,,606,226,,,,,,,,https://www.regza.com/tv/lineup/m550r/spec,2026-11-28
+regza-85m550r,85M550R,1890,,,1135,427,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下半分が厚い）,https://www.regza.com/tv/lineup/m550r/spec,2026-11-28
+regza-75m550r,75M550R,1668,,,1009,387,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下半分が厚い）,https://www.regza.com/tv/lineup/m550r/spec,2026-11-28
+regza-65m550r,65M550R,1446,,,885,316,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下半分が厚い）,https://www.regza.com/tv/lineup/m550r/spec,2026-11-28
+regza-55m550r,55M550R,1226,,,761,287,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下半分が厚い）,https://www.regza.com/tv/lineup/m550r/spec,2026-11-28
+regza-50m550r,50M550R,1110,,,695,287,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下半分が厚い）,https://www.regza.com/tv/lineup/m550r/spec,2026-11-28
+regza-43m550r,43M550R,957,,,606,226,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下半分が厚い）,https://www.regza.com/tv/lineup/m550r/spec,2026-11-28
 regza-100e670r,100E670R,2229,,,1314,460,,,,,,,,https://www.regza.com/tv/lineup/e670r/spec,2026-11-28
 regza-85e670r,85E670R,1892,,,1136,427,,,,,,,,https://www.regza.com/tv/lineup/e670r/spec,2026-11-28
 regza-75e670r,75E670R,1668,,,1009,387,,,,,,,,https://www.regza.com/tv/lineup/e670r/spec,2026-11-28
@@ -211,69 +211,69 @@ regza-65e670r,65E670R,1446,,,885,316,,,,,,,,https://www.regza.com/tv/lineup/e670
 regza-55e670r,55E670R,1226,,,761,287,,,,,,,,https://www.regza.com/tv/lineup/e670r/spec,2026-11-28
 regza-50e670r,50E670R,1110,,,695,287,,,,,,,,https://www.regza.com/tv/lineup/e670r/spec,2026-11-28
 regza-43e670r,43E670R,957,,,606,226,,,,,,,,https://www.regza.com/tv/lineup/e670r/spec,2026-11-28
-regza-85e350r,85E350R,1890,,,1152,390,,,,,,,,https://www.regza.com/tv/lineup/e350r/spec,2026-11-28
-regza-75e350r,75E350R,1676,,,1018,338,,,,,,,,https://www.regza.com/tv/lineup/e350r/spec,2026-11-28
-regza-65e350r,65E350R,1452,,,890,318,,,,,,,,https://www.regza.com/tv/lineup/e350r/spec,2026-11-28
-regza-55e350r,55E350R,1233,,,757,273,,,,,,,,https://www.regza.com/tv/lineup/e350r/spec,2026-11-28
-regza-50e350r,50E350R,1111,,,693,273,,,,,,,,https://www.regza.com/tv/lineup/e350r/spec,2026-11-28
-regza-43e350r,43E350R,962,,,605,226,,,,,,,,https://www.regza.com/tv/lineup/e350r/spec,2026-11-28
-regza-40s25r,40S25R,900,,,545,186,,,,,,,,https://www.regza.com/tv/lineup/s25r/spec,2026-11-28
-regza-32s25r,32S25R,724,,,459,186,,,,,,,,https://www.regza.com/tv/lineup/s25r/spec,2026-11-28
+regza-85e350r,85E350R,1890,,,1152,390,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下部が厚い）,https://www.regza.com/tv/lineup/e350r/spec,2026-11-28
+regza-75e350r,75E350R,1676,,,1018,338,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下部が厚い）,https://www.regza.com/tv/lineup/e350r/spec,2026-11-28
+regza-65e350r,65E350R,1452,,,890,318,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下部が厚い）,https://www.regza.com/tv/lineup/e350r/spec,2026-11-28
+regza-55e350r,55E350R,1233,,,757,273,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下部が厚い）,https://www.regza.com/tv/lineup/e350r/spec,2026-11-28
+regza-50e350r,50E350R,1111,,,693,273,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下部が厚い）,https://www.regza.com/tv/lineup/e350r/spec,2026-11-28
+regza-43e350r,43E350R,962,,,605,226,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下部が厚い）,https://www.regza.com/tv/lineup/e350r/spec,2026-11-28
+regza-40s25r,40S25R,900,,,545,186,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下半分が厚い）,https://www.regza.com/tv/lineup/s25r/spec,2026-11-28
+regza-32s25r,32S25R,724,,,459,186,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下半分が厚い）,https://www.regza.com/tv/lineup/s25r/spec,2026-11-28
 regza-40v35s,40V35S,,,,,,,,,,,,,,
-regza-32v35s,32V35S,724,,,457,186,,,,,,,,https://www.regza.com/tv/lineup/v35s/spec,2026-11-28
-regza-24v35s,24V35S,553,,,361,186,,,,,,,,https://www.regza.com/tv/lineup/v35s/spec,2026-11-28
+regza-32v35s,32V35S,724,,,457,186,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下に向かって厚い）,https://www.regza.com/tv/lineup/v35s/spec,2026-11-28
+regza-24v35s,24V35S,553,,,361,186,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下に向かって厚い）,https://www.regza.com/tv/lineup/v35s/spec,2026-11-28
 regza-40s25s,40S25S,,,,,,,,,,,,,,
-regza-32s25s,32S25S,724,,,457,186,,,,,,,,https://www.regza.com/tv/lineup/s25s/spec,2026-11-28
+regza-32s25s,32S25S,724,,,457,186,,,,,lower_bulge,,背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上が薄く、下に向かって厚い）,https://www.regza.com/tv/lineup/s25s/spec,2026-11-28
 lg-oled77t4pja,OLED77T4PJA,,,,,,,,,,,,,,
-lg-oled97m5pja,OLED97M5PJA,2155,1235,28.2,1628,580,,,,,,,,https://www.lg.com/jp/tvs-soundbars/oled/oled97m5pja/,2026-11-28
-lg-oled83g5pja,OLED83G5PJA,1847,1057,28,1115,321,,,,470,,,VESA中心は寸法図の表（OLED G5 83V：N387+VESA縦400+P270mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 2ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled83g5pja/,2026-11-28
-lg-oled77g5pjb,OLED77G5PJB,1712,982,24.8,1039,321,,,,420,,,VESA中心は寸法図の表（OLED G5 77V：N412+VESA縦300+P270mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 2ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled77g5pjb/,2026-11-28
-lg-oled65g5pjb,OLED65G5PJB,1441,826,24.3,,,,,,369,,,VESA中心は寸法図の表（OLED G5 65V：N307+VESA縦300+P219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 3ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled65g5pjb/,2026-11-28
-lg-oled55g5pjb,OLED55G5PJB,1222,703,27.2,,,,,,227,,,VESA中心は寸法図の表（OLED G5 55V：N376+VESA縦200+P127mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 3ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled55g5pjb/,2026-11-28
-lg-oled83c5pja,OLED83C5PJA,1842,1055,52.9,,,,,,274,,,VESA中心は寸法図の表（OLED C5 83V：S582+VESA縦400+U74mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 4ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled83c5pja/,2026-11-28
-lg-oled77c5pja,OLED77C5PJA,1711,982,47.1,1035,267,,,,443,,,VESA中心は寸法図の表（OLED C5 77V：L439+VESA縦200+N343mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 5ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled77c5pja/,2026-11-28
-lg-oled65c5pja,OLED65C5PJA,1441,826,45.1,880,230,,,,326,,,VESA中心は寸法図の表（OLED C5 65V：L401+VESA縦200+N226mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 5ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled65c5pja/,2026-11-28
-lg-oled55c5pja,OLED55C5PJA,1222,703,45.1,757,230,,,,326,,,VESA中心は寸法図の表（OLED C5 55V：L278+VESA縦200+N226mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 5ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled55c5pja/,2026-11-28
-lg-oled48c5pja,OLED48C5PJA,1071,618,46.9,675,230,,,,250,,,VESA中心は寸法図の表（OLED C5 48V：L270+VESA縦200+N150mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 6ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled48c5pja/,2026-11-28
+lg-oled97m5pja,OLED97M5PJA,2155,1235,28.2,1628,580,,,,,flat,,背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2025 p1 側面図：背面が一定の薄さ）,https://www.lg.com/jp/tvs-soundbars/oled/oled97m5pja/,2026-11-28
+lg-oled83g5pja,OLED83G5PJA,1847,1057,28,1115,321,,,,470,flat,,VESA中心は寸法図の表（OLED G5 83V：N387+VESA縦400+P270mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 2ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2025 p2・p3 側面図：背面が一定の薄さ）,https://www.lg.com/jp/tvs-soundbars/oled/oled83g5pja/,2026-11-28
+lg-oled77g5pjb,OLED77G5PJB,1712,982,24.8,1039,321,,,,420,flat,,VESA中心は寸法図の表（OLED G5 77V：N412+VESA縦300+P270mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 2ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2025 p2・p3 側面図：背面が一定の薄さ）,https://www.lg.com/jp/tvs-soundbars/oled/oled77g5pjb/,2026-11-28
+lg-oled65g5pjb,OLED65G5PJB,1441,826,24.3,,,,,,369,flat,,VESA中心は寸法図の表（OLED G5 65V：N307+VESA縦300+P219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 3ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2025 p2・p3 側面図：背面が一定の薄さ）,https://www.lg.com/jp/tvs-soundbars/oled/oled65g5pjb/,2026-11-28
+lg-oled55g5pjb,OLED55G5PJB,1222,703,27.2,,,,,,227,flat,,VESA中心は寸法図の表（OLED G5 55V：N376+VESA縦200+P127mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 3ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2025 p2・p3 側面図：背面が一定の薄さ）,https://www.lg.com/jp/tvs-soundbars/oled/oled55g5pjb/,2026-11-28
+lg-oled83c5pja,OLED83C5PJA,1842,1055,52.9,,,,,,274,lower_bulge,,VESA中心は寸法図の表（OLED C5 83V：S582+VESA縦400+U74mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 4ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2025 p4〜p6 側面図：上部が薄く、下半分が厚い）,https://www.lg.com/jp/tvs-soundbars/oled/oled83c5pja/,2026-11-28
+lg-oled77c5pja,OLED77C5PJA,1711,982,47.1,1035,267,,,,443,lower_bulge,,VESA中心は寸法図の表（OLED C5 77V：L439+VESA縦200+N343mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 5ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2025 p4〜p6 側面図：上部が薄く、下半分が厚い）,https://www.lg.com/jp/tvs-soundbars/oled/oled77c5pja/,2026-11-28
+lg-oled65c5pja,OLED65C5PJA,1441,826,45.1,880,230,,,,326,lower_bulge,,VESA中心は寸法図の表（OLED C5 65V：L401+VESA縦200+N226mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 5ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2025 p4〜p6 側面図：上部が薄く、下半分が厚い）,https://www.lg.com/jp/tvs-soundbars/oled/oled65c5pja/,2026-11-28
+lg-oled55c5pja,OLED55C5PJA,1222,703,45.1,757,230,,,,326,lower_bulge,,VESA中心は寸法図の表（OLED C5 55V：L278+VESA縦200+N226mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 5ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2025 p4〜p6 側面図：上部が薄く、下半分が厚い）,https://www.lg.com/jp/tvs-soundbars/oled/oled55c5pja/,2026-11-28
+lg-oled48c5pja,OLED48C5PJA,1071,618,46.9,675,230,,,,250,lower_bulge,,VESA中心は寸法図の表（OLED C5 48V：L270+VESA縦200+N150mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 6ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2025 p4〜p6 側面図：上部が薄く、下半分が厚い）,https://www.lg.com/jp/tvs-soundbars/oled/oled48c5pja/,2026-11-28
 lg-oled42c5pja,OLED42C5PJA,932,540,41.1,577,170,,,,307,,,VESA中心は寸法図の表（OLED C5 42V：L134+VESA縦200+N207mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 7ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled42c5pja/,2026-11-28
 lg-oled65b5pja,OLED65B5PJA,1449,832,45.9,896,235,,,,,,,,https://www.lg.com/jp/tvs-soundbars/oled/oled65b5pja/,2026-11-28
 lg-oled55b5pja,OLED55B5PJA,1228,708,45.9,772,235,,,,,,,,https://www.lg.com/jp/tvs-soundbars/oled/oled55b5pja/,2026-11-28
 lg-oled48b5pja,OLED48B5PJA,1070,620,45.9,684,235,,,,,,,,https://www.lg.com/jp/tvs-soundbars/oled/oled48b5pja/,2026-11-28
-lg-oled77c5mja,OLED77C5MJA,1711,982,47.1,1035,267,,,,443,,,VESA中心は寸法図の表（OLED C5 77V：L439+VESA縦200+N343mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 5ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled77c5mja/,2026-11-28
-lg-oled65c5mja,OLED65C5MJA,1441,826,45.1,880,230,,,,326,,,VESA中心は寸法図の表（OLED C5 65V：L401+VESA縦200+N226mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 5ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled65c5mja/,2026-11-28
-lg-oled55c5mja,OLED55C5MJA,1222,703,45.1,757,230,,,,326,,,VESA中心は寸法図の表（OLED C5 55V：L278+VESA縦200+N226mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 5ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled55c5mja/,2026-11-28
-lg-oled48c5mja,OLED48C5MJA,1071,618,46.9,675,230,,,,250,,,VESA中心は寸法図の表（OLED C5 48V：L270+VESA縦200+N150mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 6ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled48c5mja/,2026-11-28
+lg-oled77c5mja,OLED77C5MJA,1711,982,47.1,1035,267,,,,443,lower_bulge,,VESA中心は寸法図の表（OLED C5 77V：L439+VESA縦200+N343mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 5ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2025 p4〜p6 側面図：上部が薄く、下半分が厚い）,https://www.lg.com/jp/tvs-soundbars/oled/oled77c5mja/,2026-11-28
+lg-oled65c5mja,OLED65C5MJA,1441,826,45.1,880,230,,,,326,lower_bulge,,VESA中心は寸法図の表（OLED C5 65V：L401+VESA縦200+N226mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 5ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2025 p4〜p6 側面図：上部が薄く、下半分が厚い）,https://www.lg.com/jp/tvs-soundbars/oled/oled65c5mja/,2026-11-28
+lg-oled55c5mja,OLED55C5MJA,1222,703,45.1,757,230,,,,326,lower_bulge,,VESA中心は寸法図の表（OLED C5 55V：L278+VESA縦200+N226mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 5ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2025 p4〜p6 側面図：上部が薄く、下半分が厚い）,https://www.lg.com/jp/tvs-soundbars/oled/oled55c5mja/,2026-11-28
+lg-oled48c5mja,OLED48C5MJA,1071,618,46.9,675,230,,,,250,lower_bulge,,VESA中心は寸法図の表（OLED C5 48V：L270+VESA縦200+N150mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 6ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2025 p4〜p6 側面図：上部が薄く、下半分が厚い）,https://www.lg.com/jp/tvs-soundbars/oled/oled48c5mja/,2026-11-28
 lg-oled83w6pja,OLED83W6PJA,1844,1061,9.9,,,,,,,,,,https://www.lg.com/jp/tvs-soundbars/oled/oled83w6pja/,2026-11-28
-lg-oled97g6pja,OLED97G6PJA,2155,1230,28.2,1628,580,,,,503,,,VESA中心は寸法図の表（OLED G6 97V：L527+VESA縦400+M303mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 4ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled97g6pja/,2026-11-28
-lg-oled83g6pja,OLED83G6PJA,1847,1057,28,1115,321,,,,470,,,VESA中心は寸法図の表（OLED G6 83V：L387+VESA縦400+M270mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 3ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled83g6pja/,2026-11-28
-lg-oled77g6pjb,OLED77G6PJB,1712,982,24.8,1039,321,,,,420,,,VESA中心は寸法図の表（OLED G6 77V：L412+VESA縦300+M270mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 3ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled77g6pjb/,2026-11-28
-lg-oled65g6pjb,OLED65G6PJB,1441,826,24.3,,,,,,369,,,VESA中心は寸法図の表（OLED G6 65V：L307+VESA縦300+M219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 2ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled65g6pjb/,2026-11-28
-lg-oled55g6pjb,OLED55G6PJB,1222,703,27.2,,,,,,227,,,VESA中心は寸法図の表（OLED G6 55V：L376+VESA縦200+M127mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 2ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled55g6pjb/,2026-11-28
-lg-oled65c6pja,OLED65C6PJA,1441,826,45.1,880,230,,,,326,,,VESA中心は寸法図の表（OLED C6 65V：K401+VESA縦200+L226mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 7ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled65c6pja/,2026-11-28
-lg-oled55c6pja,OLED55C6PJA,1222,703,45.1,757,230,,,,326,,,VESA中心は寸法図の表（OLED C6 55V：K278+VESA縦200+L226mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 7ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled55c6pja/,2026-11-28
-lg-oled48c6pja,OLED48C6PJA,1071,620,46.9,675,230,,,,250,,,VESA中心は寸法図の表（OLED C6 48V：K270+VESA縦200+L150mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 6ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled48c6pja/,2026-11-28
+lg-oled97g6pja,OLED97G6PJA,2155,1230,28.2,1628,580,,,,503,flat,,VESA中心は寸法図の表（OLED G6 97V：L527+VESA縦400+M303mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 4ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p2〜p4 側面図：背面が一定の薄さ）,https://www.lg.com/jp/tvs-soundbars/oled/oled97g6pja/,2026-11-28
+lg-oled83g6pja,OLED83G6PJA,1847,1057,28,1115,321,,,,470,flat,,VESA中心は寸法図の表（OLED G6 83V：L387+VESA縦400+M270mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 3ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p2〜p4 側面図：背面が一定の薄さ）,https://www.lg.com/jp/tvs-soundbars/oled/oled83g6pja/,2026-11-28
+lg-oled77g6pjb,OLED77G6PJB,1712,982,24.8,1039,321,,,,420,flat,,VESA中心は寸法図の表（OLED G6 77V：L412+VESA縦300+M270mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 3ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p2〜p4 側面図：背面が一定の薄さ）,https://www.lg.com/jp/tvs-soundbars/oled/oled77g6pjb/,2026-11-28
+lg-oled65g6pjb,OLED65G6PJB,1441,826,24.3,,,,,,369,flat,,VESA中心は寸法図の表（OLED G6 65V：L307+VESA縦300+M219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 2ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p2〜p4 側面図：背面が一定の薄さ）,https://www.lg.com/jp/tvs-soundbars/oled/oled65g6pjb/,2026-11-28
+lg-oled55g6pjb,OLED55G6PJB,1222,703,27.2,,,,,,227,flat,,VESA中心は寸法図の表（OLED G6 55V：L376+VESA縦200+M127mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 2ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p2〜p4 側面図：背面が一定の薄さ）,https://www.lg.com/jp/tvs-soundbars/oled/oled55g6pjb/,2026-11-28
+lg-oled65c6pja,OLED65C6PJA,1441,826,45.1,880,230,,,,326,lower_bulge,,VESA中心は寸法図の表（OLED C6 65V：K401+VESA縦200+L226mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 7ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p6・p7 側面図：上部が薄く、下半分が厚い）,https://www.lg.com/jp/tvs-soundbars/oled/oled65c6pja/,2026-11-28
+lg-oled55c6pja,OLED55C6PJA,1222,703,45.1,757,230,,,,326,lower_bulge,,VESA中心は寸法図の表（OLED C6 55V：K278+VESA縦200+L226mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 7ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p6・p7 側面図：上部が薄く、下半分が厚い）,https://www.lg.com/jp/tvs-soundbars/oled/oled55c6pja/,2026-11-28
+lg-oled48c6pja,OLED48C6PJA,1071,620,46.9,675,230,,,,250,lower_bulge,,VESA中心は寸法図の表（OLED C6 48V：K270+VESA縦200+L150mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 6ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p6・p7 側面図：上部が薄く、下半分が厚い）,https://www.lg.com/jp/tvs-soundbars/oled/oled48c6pja/,2026-11-28
 lg-oled42c6pja,OLED42C6PJA,932,540,41.1,577,170,,,,307,,,VESA中心は寸法図の表（OLED C6 42V：K134+VESA縦200+L207mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 5ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled42c6pja/,2026-11-28
-lg-oled77b6mja,OLED77B6MJA,1719,989,50.9,1057,268,,,,299,,,VESA中心は寸法図の表（OLED B6M 77V：K590+VESA縦200+L199mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 8ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled77b6mja/,2026-11-28
-lg-oled65b6mja,OLED65B6MJA,1449,832,45.9,900,218,,,,249,,,VESA中心は寸法図の表（OLED B6M 65V：K483+VESA縦200+L149mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 8ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled65b6mja/,2026-11-28
-lg-oled55b6mja,OLED55B6MJA,1228,708,45.9,776,218,,,,249,,,VESA中心は寸法図の表（OLED B6M 55V：K359+VESA縦200+L149mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 8ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled55b6mja/,2026-11-28
-lg-oled65c6mja,OLED65C6MJA,1441,826,45.1,880,230,,,,326,,,VESA中心は寸法図の表（OLED C6 65V：K401+VESA縦200+L226mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 7ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled65c6mja/,2026-11-28
-lg-oled55c6mja,OLED55C6MJA,1222,703,45.1,757,230,,,,326,,,VESA中心は寸法図の表（OLED C6 55V：K278+VESA縦200+L226mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 7ページ）,https://www.lg.com/jp/tvs-soundbars/oled/oled55c6mja/,2026-11-28
+lg-oled77b6mja,OLED77B6MJA,1719,989,50.9,1057,268,,,,299,lower_bulge,,VESA中心は寸法図の表（OLED B6M 77V：K590+VESA縦200+L199mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 8ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p8 側面図：上部が薄く、下半分が厚い）,https://www.lg.com/jp/tvs-soundbars/oled/oled77b6mja/,2026-11-28
+lg-oled65b6mja,OLED65B6MJA,1449,832,45.9,900,218,,,,249,lower_bulge,,VESA中心は寸法図の表（OLED B6M 65V：K483+VESA縦200+L149mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 8ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p8 側面図：上部が薄く、下半分が厚い）,https://www.lg.com/jp/tvs-soundbars/oled/oled65b6mja/,2026-11-28
+lg-oled55b6mja,OLED55B6MJA,1228,708,45.9,776,218,,,,249,lower_bulge,,VESA中心は寸法図の表（OLED B6M 55V：K359+VESA縦200+L149mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 8ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p8 側面図：上部が薄く、下半分が厚い）,https://www.lg.com/jp/tvs-soundbars/oled/oled55b6mja/,2026-11-28
+lg-oled65c6mja,OLED65C6MJA,1441,826,45.1,880,230,,,,326,lower_bulge,,VESA中心は寸法図の表（OLED C6 65V：K401+VESA縦200+L226mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 7ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p6・p7 側面図：上部が薄く、下半分が厚い）,https://www.lg.com/jp/tvs-soundbars/oled/oled65c6mja/,2026-11-28
+lg-oled55c6mja,OLED55C6MJA,1222,703,45.1,757,230,,,,326,lower_bulge,,VESA中心は寸法図の表（OLED C6 55V：K278+VESA縦200+L226mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 7ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p6・p7 側面図：上部が薄く、下半分が厚い）,https://www.lg.com/jp/tvs-soundbars/oled/oled55c6mja/,2026-11-28
 lg-oled77b6eja,OLED77B6EJA,1719,989,50.9,1057,268,,,,,,,,https://www.lg.com/jp/tvs-soundbars/oled/oled77b6eja/,2026-11-28
 lg-oled65b6eja,OLED65B6EJA,1449,832,45.9,900,218,,,,,,,,https://www.lg.com/jp/tvs-soundbars/oled/oled65b6eja/,2026-11-28
 lg-oled48b6eja,OLED48B6EJA,1070,620,45.9,688,218,,,,,,,,https://www.lg.com/jp/tvs-soundbars/oled/oled48b6eja/,2026-11-28
-lg-75qned70bja,75QNED70BJA,1669,963,72.1,1026,361,,,,276,,,VESA中心は寸法図の表（QNED70 75V：K536+VESA縦300+L126mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 9ページ）,https://www.lg.com/jp/tvs-soundbars/qned/75qned70bja/,2026-11-28
-lg-65qned70bja,65QNED70BJA,1447,838,70.8,901,269,,,,319,,,VESA中心は寸法図の表（QNED70 65V：K419+VESA縦200+L219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 9ページ）,https://www.lg.com/jp/tvs-soundbars/qned/65qned70bja/,2026-11-28
-lg-55qned70bja,55QNED70BJA,1228,715,70.8,776,230,,,,319,,,VESA中心は寸法図の表（QNED70 55V：K296+VESA縦200+L219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 9ページ）,https://www.lg.com/jp/tvs-soundbars/qned/55qned70bja/,2026-11-28
-lg-50qned70bja,50QNED70BJA,1112,649,70.8,711,230,,,,319,,,VESA中心は寸法図の表（QNED70 50V：K230+VESA縦200+L219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 9ページ）,https://www.lg.com/jp/tvs-soundbars/qned/50qned70bja/,2026-11-28
+lg-75qned70bja,75QNED70BJA,1669,963,72.1,1026,361,,,,276,flat,,VESA中心は寸法図の表（QNED70 75V：K536+VESA縦300+L126mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 9ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p9 側面図：背面が上から下まで一定の厚さ）,https://www.lg.com/jp/tvs-soundbars/qned/75qned70bja/,2026-11-28
+lg-65qned70bja,65QNED70BJA,1447,838,70.8,901,269,,,,319,flat,,VESA中心は寸法図の表（QNED70 65V：K419+VESA縦200+L219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 9ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p9 側面図：背面が上から下まで一定の厚さ）,https://www.lg.com/jp/tvs-soundbars/qned/65qned70bja/,2026-11-28
+lg-55qned70bja,55QNED70BJA,1228,715,70.8,776,230,,,,319,flat,,VESA中心は寸法図の表（QNED70 55V：K296+VESA縦200+L219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 9ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p9 側面図：背面が上から下まで一定の厚さ）,https://www.lg.com/jp/tvs-soundbars/qned/55qned70bja/,2026-11-28
+lg-50qned70bja,50QNED70BJA,1112,649,70.8,711,230,,,,319,flat,,VESA中心は寸法図の表（QNED70 50V：K230+VESA縦200+L219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 9ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p9 側面図：背面が上から下まで一定の厚さ）,https://www.lg.com/jp/tvs-soundbars/qned/50qned70bja/,2026-11-28
 lg-85nu850bpja,85NU850BPJA,1890,1088,72.4,1148,362,,,,,,,,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/85nu850bpja/,2026-11-28
-lg-75nu850bpja,75NU850BPJA,1669,963,72.1,1026,361,,,,276,,,VESA中心は寸法図の表（NU850B/851B 75V：K536+VESA縦300+L126mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 10ページ）,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/75nu850bpja/,2026-11-28
-lg-65nu850bpja,65NU850BPJA,1447,838,70.8,901,269,,,,319,,,VESA中心は寸法図の表（NU850B/851B 65V：K419+VESA縦200+L219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 10ページ）,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/65nu850bpja/,2026-11-28
-lg-55nu850bpja,55NU850BPJA,1228,715,70.8,776,230,,,,319,,,VESA中心は寸法図の表（NU850B/851B 55V：K296+VESA縦200+L219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 10ページ）,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/55nu850bpja/,2026-11-28
-lg-50nu850bpja,50NU850BPJA,1112,649,70.8,711,230,,,,319,,,VESA中心は寸法図の表（NU850B/851B 50V：K230+VESA縦200+L219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 10ページ）,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/50nu850bpja/,2026-11-28
-lg-43nu850bpja,43NU850BPJA,959,563,70.8,618,200,,,,319,,,VESA中心は寸法図の表（NU850B/851B 43V：K144+VESA縦200+L219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 10ページ）,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/43nu850bpja/,2026-11-28
-lg-65nu851bpja,65NU851BPJA,1447,838,70.8,901,269,,,,319,,,VESA中心は寸法図の表（NU850B/851B 65V：K419+VESA縦200+L219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 10ページ）,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/65nu851bpja/,2026-11-28
-lg-55nu851bpja,55NU851BPJA,1228,715,70.8,776,230,,,,319,,,VESA中心は寸法図の表（NU850B/851B 55V：K296+VESA縦200+L219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 10ページ）,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/55nu851bpja/,2026-11-28
-lg-50nu851bpja,50NU851BPJA,1112,649,70.8,711,230,,,,319,,,VESA中心は寸法図の表（NU850B/851B 50V：K230+VESA縦200+L219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 10ページ）,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/50nu851bpja/,2026-11-28
+lg-75nu850bpja,75NU850BPJA,1669,963,72.1,1026,361,,,,276,flat,,VESA中心は寸法図の表（NU850B/851B 75V：K536+VESA縦300+L126mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 10ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p10 側面図：背面が上から下まで一定の厚さ）,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/75nu850bpja/,2026-11-28
+lg-65nu850bpja,65NU850BPJA,1447,838,70.8,901,269,,,,319,flat,,VESA中心は寸法図の表（NU850B/851B 65V：K419+VESA縦200+L219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 10ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p10 側面図：背面が上から下まで一定の厚さ）,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/65nu850bpja/,2026-11-28
+lg-55nu850bpja,55NU850BPJA,1228,715,70.8,776,230,,,,319,flat,,VESA中心は寸法図の表（NU850B/851B 55V：K296+VESA縦200+L219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 10ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p10 側面図：背面が上から下まで一定の厚さ）,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/55nu850bpja/,2026-11-28
+lg-50nu850bpja,50NU850BPJA,1112,649,70.8,711,230,,,,319,flat,,VESA中心は寸法図の表（NU850B/851B 50V：K230+VESA縦200+L219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 10ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p10 側面図：背面が上から下まで一定の厚さ）,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/50nu850bpja/,2026-11-28
+lg-43nu850bpja,43NU850BPJA,959,563,70.8,618,200,,,,319,flat,,VESA中心は寸法図の表（NU850B/851B 43V：K144+VESA縦200+L219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 10ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p10 側面図：背面が上から下まで一定の厚さ）,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/43nu850bpja/,2026-11-28
+lg-65nu851bpja,65NU851BPJA,1447,838,70.8,901,269,,,,319,flat,,VESA中心は寸法図の表（NU850B/851B 65V：K419+VESA縦200+L219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 10ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p10 側面図：背面が上から下まで一定の厚さ）,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/65nu851bpja/,2026-11-28
+lg-55nu851bpja,55NU851BPJA,1228,715,70.8,776,230,,,,319,flat,,VESA中心は寸法図の表（NU850B/851B 55V：K296+VESA縦200+L219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 10ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p10 側面図：背面が上から下まで一定の厚さ）,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/55nu851bpja/,2026-11-28
+lg-50nu851bpja,50NU851BPJA,1112,649,70.8,711,230,,,,319,flat,,VESA中心は寸法図の表（NU850B/851B 50V：K230+VESA縦200+L219mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2026_tv_dimension.pdf 10ページ）。背面の形はシリーズの寸法図の側面図から目視で判断（寸法図カタログ2026 p10 側面図：背面が上から下まで一定の厚さ）,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/50nu851bpja/,2026-11-28
 lg-75mrgb86bja,75MRGB86BJA,,,,,,,,,,,,,,
 lg-65mrgb86bja,65MRGB86BJA,,,,,,,,,,,,,,
 lg-55mrgb86bja,55MRGB86BJA,1236,716,29.7,,,,,,,,,,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/55mrgb86bja/,2026-11-28
@@ -283,10 +283,10 @@ lg-55nano80aja,55NANO80AJA,1235,715,57.5,780,230,,,,312,,,VESA中心は寸法図
 lg-65nano80aja,65NANO80AJA,1454,838,57.7,903,269,,,,312,,,VESA中心は寸法図の表（NANO80 65V：K376+VESA縦300+M162mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 9ページ）,https://www.lg.com/jp/tvs-soundbars/nanocell/65nano80aja/,2026-11-28
 lg-75nano80aja,75NANO80AJA,1678,964,59.9,1027,361,,,,479,,,VESA中心は寸法図の表（NANO80 75V：K285+VESA縦400+M279mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 8ページ）,https://www.lg.com/jp/tvs-soundbars/nanocell/75nano80aja/,2026-11-28
 lg-86nano80aja,86NANO80AJA,1927,1104,59.9,1167,362,,,,472,,,VESA中心は寸法図の表（NANO80 86V：K432+VESA縦400+M272mm、目視で書き写し）から（https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/2025_tv_dimension_20250821.pdf 8ページ）,https://www.lg.com/jp/tvs-soundbars/nanocell/86nano80aja/,2026-11-28
-hisense-rgb-100uxs,RGB 100UXS,2239,1281,43,1332,480,,,,458,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 523+600+158mm から（https://www.hisense.co.jp/tv/rgbuxs/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/rgbuxs/d6.php,2026-11-28
-hisense-rgb-85uxs,RGB 85UXS,1939,1089,40,1126,360,,587,460,520,,,スタンドの高さは2段階（低い方）。VESA中心は寸法図の 369+400+320mm から（https://www.hisense.co.jp/tv/rgbuxs/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/rgbuxs/d6.php,2026-11-28
-hisense-rgb-75uxs,RGB 75UXS,1670,963,46,991,340,,556,440,458,,,スタンドの高さは2段階（低い方）。VESA中心は寸法図の 305+400+258mm から（https://www.hisense.co.jp/tv/rgbuxs/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/rgbuxs/d6.php,2026-11-28
-hisense-rgb-65uxs,RGB 65UXS,1448,838,45,867,290,,522,390,426,,,スタンドの高さは2段階（低い方）。VESA中心は寸法図の 212+400+226mm から（https://www.hisense.co.jp/tv/rgbuxs/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/rgbuxs/d6.php,2026-11-28
+hisense-rgb-100uxs,RGB 100UXS,2239,1281,43,1332,480,,,,458,flat,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 523+600+158mm から（https://www.hisense.co.jp/tv/rgbuxs/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が一定の薄さ）,https://www.hisense.co.jp/tv/rgbuxs/d6.php,2026-11-28
+hisense-rgb-85uxs,RGB 85UXS,1939,1089,40,1126,360,,587,460,520,flat,,スタンドの高さは2段階（低い方）。VESA中心は寸法図の 369+400+320mm から（https://www.hisense.co.jp/tv/rgbuxs/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が一定の薄さ）,https://www.hisense.co.jp/tv/rgbuxs/d6.php,2026-11-28
+hisense-rgb-75uxs,RGB 75UXS,1670,963,46,991,340,,556,440,458,flat,,スタンドの高さは2段階（低い方）。VESA中心は寸法図の 305+400+258mm から（https://www.hisense.co.jp/tv/rgbuxs/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が一定の薄さ）,https://www.hisense.co.jp/tv/rgbuxs/d6.php,2026-11-28
+hisense-rgb-65uxs,RGB 65UXS,1448,838,45,867,290,,522,390,426,flat,,スタンドの高さは2段階（低い方）。VESA中心は寸法図の 212+400+226mm から（https://www.hisense.co.jp/tv/rgbuxs/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が一定の薄さ）,https://www.hisense.co.jp/tv/rgbuxs/d6.php,2026-11-28
 hisense-rgb-85u9s,RGB 85U9S,1890,1088,59,1120,360,,530,460,722,,,スタンドの高さは2段階（低い方）。VESA中心は寸法図の 166+400+522mm から（https://www.hisense.co.jp/tv/rgbu9s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/rgbu9s/d6.php,2026-11-28
 hisense-rgb-75u9s,RGB 75U9S,1668,963,59,997,310,,527,410,620,,,スタンドの高さは2段階（低い方）。VESA中心は寸法図の 143+400+420mm から（https://www.hisense.co.jp/tv/rgbu9s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/rgbu9s/d6.php,2026-11-28
 hisense-rgb-65u9s,RGB 65U9S,1446,837,59,867,290,,497,390,307,,,スタンドの高さは2段階（低い方）。VESA中心は寸法図の 380+300+157mm から（https://www.hisense.co.jp/tv/rgbu9s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/rgbu9s/d6.php,2026-11-28
@@ -300,26 +300,26 @@ hisense-85u7s,85U7S,1891,1087,63,1136,430,,,,587,,,最小テレビ台天板サ�
 hisense-75u7s,75U7S,1668,962,67,1005,298,,,,447,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 315+400+247mm から（https://www.hisense.co.jp/tv/u7s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/u7s/d6.php,2026-11-28
 hisense-65u7s,65U7S,1445,837,67,878,298,,,,435,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 252+300+285mm から（https://www.hisense.co.jp/tv/u7s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/u7s/d6.php,2026-11-28
 hisense-55u7s,55U7S,1226,715,67,756,298,,,,378,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 187+300+228mm から（https://www.hisense.co.jp/tv/u7s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/u7s/d6.php,2026-11-28
-hisense-75a6s,75A6S,1670,963,80,1000,298,,,,242,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 571+300+92mm から（https://www.hisense.co.jp/tv/a6s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/a6s/d5.php,2026-11-28
-hisense-65a6s,65A6S,1445,837,72,875,298,,1112,398,511,,,VESA中心は寸法図の 226+200+411mm から（https://www.hisense.co.jp/tv/a6s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/a6s/d5.php,2026-11-28
-hisense-55a6s,55A6S,1228,715,73,752,298,,966,398,254,,,VESA中心は寸法図の 261+400+54mm から（https://www.hisense.co.jp/tv/a6s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/a6s/d5.php,2026-11-28
-hisense-50a6s,50A6S,1111,649,72,686,247,,992,347,252,,,VESA中心は寸法図の 197+400+52mm から（https://www.hisense.co.jp/tv/a6s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/a6s/d5.php,2026-11-28
-hisense-43a6s,43A6S,963,562,79,612,238,,944,338,241,,,VESA中心は寸法図の 171+300+91mm から（https://www.hisense.co.jp/tv/a6s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/a6s/d5.php,2026-11-28
-hisense-85c55s,85C55S,1891,1087,76,1135,430,,,,606,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 281+400+406mm から（https://www.hisense.co.jp/tv/c55s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/c55s/d5.php,2026-11-28
-hisense-75c55s,75C55S,1670,963,80,1000,298,,,,242,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 571+300+92mm から（https://www.hisense.co.jp/tv/c55s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/c55s/d5.php,2026-11-28
-hisense-65c55s,65C55S,1445,837,72,875,298,,1112,398,511,,,VESA中心は寸法図の 226+200+411mm から（https://www.hisense.co.jp/tv/c55s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/c55s/d5.php,2026-11-28
-hisense-55c55s,55C55S,1228,715,73,752,298,,966,398,254,,,VESA中心は寸法図の 261+400+54mm から（https://www.hisense.co.jp/tv/c55s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/c55s/d5.php,2026-11-28
-hisense-50c55s,50C55S,1111,649,72,686,247,,992,347,252,,,VESA中心は寸法図の 197+400+52mm から（https://www.hisense.co.jp/tv/c55s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/c55s/d5.php,2026-11-28
-hisense-43c55s,43C55S,963,562,79,612,238,,944,338,241,,,VESA中心は寸法図の 171+300+91mm から（https://www.hisense.co.jp/tv/c55s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/c55s/d5.php,2026-11-28
+hisense-75a6s,75A6S,1670,963,80,1000,298,,,,242,lower_bulge,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 571+300+92mm から（https://www.hisense.co.jp/tv/a6s/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/a6s/d5.php,2026-11-28
+hisense-65a6s,65A6S,1445,837,72,875,298,,1112,398,511,lower_bulge,,VESA中心は寸法図の 226+200+411mm から（https://www.hisense.co.jp/tv/a6s/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/a6s/d5.php,2026-11-28
+hisense-55a6s,55A6S,1228,715,73,752,298,,966,398,254,lower_bulge,,VESA中心は寸法図の 261+400+54mm から（https://www.hisense.co.jp/tv/a6s/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/a6s/d5.php,2026-11-28
+hisense-50a6s,50A6S,1111,649,72,686,247,,992,347,252,lower_bulge,,VESA中心は寸法図の 197+400+52mm から（https://www.hisense.co.jp/tv/a6s/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/a6s/d5.php,2026-11-28
+hisense-43a6s,43A6S,963,562,79,612,238,,944,338,241,lower_bulge,,VESA中心は寸法図の 171+300+91mm から（https://www.hisense.co.jp/tv/a6s/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/a6s/d5.php,2026-11-28
+hisense-85c55s,85C55S,1891,1087,76,1135,430,,,,606,lower_bulge,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 281+400+406mm から（https://www.hisense.co.jp/tv/c55s/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/c55s/d5.php,2026-11-28
+hisense-75c55s,75C55S,1670,963,80,1000,298,,,,242,lower_bulge,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 571+300+92mm から（https://www.hisense.co.jp/tv/c55s/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/c55s/d5.php,2026-11-28
+hisense-65c55s,65C55S,1445,837,72,875,298,,1112,398,511,lower_bulge,,VESA中心は寸法図の 226+200+411mm から（https://www.hisense.co.jp/tv/c55s/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/c55s/d5.php,2026-11-28
+hisense-55c55s,55C55S,1228,715,73,752,298,,966,398,254,lower_bulge,,VESA中心は寸法図の 261+400+54mm から（https://www.hisense.co.jp/tv/c55s/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/c55s/d5.php,2026-11-28
+hisense-50c55s,50C55S,1111,649,72,686,247,,992,347,252,lower_bulge,,VESA中心は寸法図の 197+400+52mm から（https://www.hisense.co.jp/tv/c55s/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/c55s/d5.php,2026-11-28
+hisense-43c55s,43C55S,963,562,79,612,238,,944,338,241,lower_bulge,,VESA中心は寸法図の 171+300+91mm から（https://www.hisense.co.jp/tv/c55s/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/c55s/d5.php,2026-11-28
 hisense-40a4s,40A4S,898,513,78,559,183,,827,283,165.5,,,VESA中心は寸法図の 247.5+200+65.5mm から（https://www.hisense.co.jp/tv/a4s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/a4s/d5.php,2026-11-28
 hisense-32a4s,32A4S,725,429,78,472,183,,727,283,188.5,,,VESA中心は寸法図の 190.5+100+138.5mm から（https://www.hisense.co.jp/tv/a4s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/a4s/d5.php,2026-11-28
 hisense-24a4s,24A4S,553,331,73,375,164,,639,164,165,,,VESA中心は寸法図の 66+200+65mm から（https://www.hisense.co.jp/tv/a4s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/a4s/d5.php,2026-11-28
 hisense-32a5s,32A5S,,,,,,,,,,,,,,
 hisense-32s6s,32S6S,,,,,,,,,,,,,,
-hisense-116u9r,116U9R,2590,1487,41,1543,487,,,,694,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 493+600+394mm から（https://www.hisense.co.jp/tv/116u9r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/116u9r/d6.php,2026-11-28
-hisense-85u9r,85U9R,1894,1092,47,,,,540,500,449,,,VESA中心は寸法図の 443+400+249mm から（https://www.hisense.co.jp/tv/u9r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/u9r/d6.php,2026-11-28
-hisense-75u9r,75U9R,1670,964,45,,,,500,440,459,,,VESA中心は寸法図の 305+400+259mm から（https://www.hisense.co.jp/tv/u9r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/u9r/d6.php,2026-11-28
-hisense-65u9r,65U9R,1448,837,45,,,,500,390,425,,,VESA中心は寸法図の 212+400+225mm から（https://www.hisense.co.jp/tv/u9r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/u9r/d6.php,2026-11-28
+hisense-116u9r,116U9R,2590,1487,41,1543,487,,,,694,flat,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 493+600+394mm から（https://www.hisense.co.jp/tv/116u9r/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面がほぼ一定の薄さ（小さな突起のみ））,https://www.hisense.co.jp/tv/116u9r/d6.php,2026-11-28
+hisense-85u9r,85U9R,1894,1092,47,,,,540,500,449,flat,,VESA中心は寸法図の 443+400+249mm から（https://www.hisense.co.jp/tv/u9r/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が一定の薄さ）,https://www.hisense.co.jp/tv/u9r/d6.php,2026-11-28
+hisense-75u9r,75U9R,1670,964,45,,,,500,440,459,flat,,VESA中心は寸法図の 305+400+259mm から（https://www.hisense.co.jp/tv/u9r/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が一定の薄さ）,https://www.hisense.co.jp/tv/u9r/d6.php,2026-11-28
+hisense-65u9r,65U9R,1448,837,45,,,,500,390,425,flat,,VESA中心は寸法図の 212+400+225mm から（https://www.hisense.co.jp/tv/u9r/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：背面が一定の薄さ）,https://www.hisense.co.jp/tv/u9r/d6.php,2026-11-28
 hisense-100u8r,100U8R,2229,1282,82,1317,480,,,,754,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 328+400+554mm から（https://www.hisense.co.jp/tv/u8r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/u8r/d6.php,2026-11-28
 hisense-85u8r,85U8R,1892,1091,81,1158,377,,645,477,436,,,VESA中心は寸法図の 455+400+236mm から（https://www.hisense.co.jp/tv/u8r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/u8r/d6.php,2026-11-28
 hisense-75u8r,75U8R,1668,962,76,1021,373,,530,473,443,,,VESA中心は寸法図の 319+400+243mm から（https://www.hisense.co.jp/tv/u8r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/u8r/d6.php,2026-11-28
@@ -332,11 +332,11 @@ hisense-65u7r,65U7R,1446,837,75,872,298,,,,437,,,最小テレビ台天板サイ�
 hisense-55u7r,55U7R,1226,712,77,748,298,,1107,398,257,,,VESA中心は寸法図の 356+200+157mm から（https://www.hisense.co.jp/tv/u7r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/u7r/d6.php,2026-11-28
 hisense-100e7r,100E7R,2229,1282,95,1317,480,,,,754,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 328+400+554mm から（https://www.hisense.co.jp/tv/e7r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e7r/d6.php,2026-11-28
 hisense-85e7r,85E7R,1892,1092,92,1134,430,,,,341,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 551+400+141mm から（https://www.hisense.co.jp/tv/e7r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e7r/d6.php,2026-11-28
-hisense-75a6r,75A6R,1670,964,74,1000,298,,,,243,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 571+300+93mm から（https://www.hisense.co.jp/tv/a6r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/a6r/d5.php,2026-11-28
-hisense-65a6r,65A6R,1452,837,72,875,298,,1112,398,511,,,VESA中心は寸法図の 226+200+411mm から（https://www.hisense.co.jp/tv/a6r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/a6r/d5.php,2026-11-28
-hisense-55a6r,55A6R,1234,715,73,752,298,,966,398,254,,,VESA中心は寸法図の 261+400+54mm から（https://www.hisense.co.jp/tv/a6r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/a6r/d5.php,2026-11-28
-hisense-50a6r,50A6R,1111,649,72,686,247,,992,347,252,,,VESA中心は寸法図の 197+400+52mm から（https://www.hisense.co.jp/tv/a6r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/a6r/d5.php,2026-11-28
-hisense-43a6r,43A6R,963,562,79,612,238,,944,338,241,,,VESA中心は寸法図の 171+300+91mm から（https://www.hisense.co.jp/tv/a6r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/a6r/d5.php,2026-11-28
+hisense-75a6r,75A6R,1670,964,74,1000,298,,,,243,lower_bulge,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 571+300+93mm から（https://www.hisense.co.jp/tv/a6r/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/a6r/d5.php,2026-11-28
+hisense-65a6r,65A6R,1452,837,72,875,298,,1112,398,511,lower_bulge,,VESA中心は寸法図の 226+200+411mm から（https://www.hisense.co.jp/tv/a6r/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/a6r/d5.php,2026-11-28
+hisense-55a6r,55A6R,1234,715,73,752,298,,966,398,254,lower_bulge,,VESA中心は寸法図の 261+400+54mm から（https://www.hisense.co.jp/tv/a6r/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/a6r/d5.php,2026-11-28
+hisense-50a6r,50A6R,1111,649,72,686,247,,992,347,252,lower_bulge,,VESA中心は寸法図の 197+400+52mm から（https://www.hisense.co.jp/tv/a6r/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/a6r/d5.php,2026-11-28
+hisense-43a6r,43A6R,963,562,79,612,238,,944,338,241,lower_bulge,,VESA中心は寸法図の 171+300+91mm から（https://www.hisense.co.jp/tv/a6r/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/a6r/d5.php,2026-11-28
 hisense-40a4r,40A4R,898,513,78,559,183,,827,283,165.5,,,VESA中心は寸法図の 247.5+200+65.5mm から（https://www.hisense.co.jp/tv/a4r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/a4r/d5.php,2026-11-28
 hisense-32a4r,32A4R,725,429,78,472,183,,727,283,188.5,,,VESA中心は寸法図の 190.5+100+138.5mm から（https://www.hisense.co.jp/tv/a4r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/a4r/d5.php,2026-11-28
 hisense-24a4r,24A4R,553,331,73,375,164,,639,164,165,,,VESA中心は寸法図の 66+200+65mm から（https://www.hisense.co.jp/tv/a4r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/a4r/d5.php,2026-11-28
@@ -352,12 +352,12 @@ hisense-85e70r,85E70R,1892,1091,81,1136,430,,1676,530,436,,,VESA中心は寸法�
 hisense-75e70r,75E70R,1668,962,76,1000,360,,,,443,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 319+400+243mm から（https://www.hisense.co.jp/tv/e70r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e70r/d6.php,2026-11-28
 hisense-65e70r,65E70R,1446,837,75,872,298,,,,437,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 200+400+237mm から（https://www.hisense.co.jp/tv/e70r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e70r/d6.php,2026-11-28
 hisense-55e70r,55E70R,1226,712,77,748,298,,1107,398,257,,,VESA中心は寸法図の 356+200+157mm から（https://www.hisense.co.jp/tv/e70r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e70r/d6.php,2026-11-28
-hisense-85e50r,85E50R,1891,1087,76,1135,430,,,,,,,最小テレビ台天板サイズは複数の記載があるため空欄,https://www.hisense.co.jp/tv/e50r/d5.php,2026-11-28
-hisense-75e50r,75E50R,1670,964,74,1000,298,,,,243,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 571+300+93mm から（https://www.hisense.co.jp/tv/e50r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e50r/d5.php,2026-11-28
-hisense-65e50r,65E50R,1452,837,72,875,298,,1112,398,511,,,VESA中心は寸法図の 226+200+411mm から（https://www.hisense.co.jp/tv/e50r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e50r/d5.php,2026-11-28
-hisense-55e50r,55E50R,1234,715,73,752,298,,966,398,254,,,VESA中心は寸法図の 261+400+54mm から（https://www.hisense.co.jp/tv/e50r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e50r/d5.php,2026-11-28
-hisense-50e50r,50E50R,1111,649,72,686,247,,992,347,252,,,VESA中心は寸法図の 197+400+52mm から（https://www.hisense.co.jp/tv/e50r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e50r/d5.php,2026-11-28
-hisense-43e50r,43E50R,963,562,79,612,238,,944,338,241,,,VESA中心は寸法図の 171+300+91mm から（https://www.hisense.co.jp/tv/e50r/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e50r/d5.php,2026-11-28
+hisense-85e50r,85E50R,1891,1087,76,1135,430,,,,,lower_bulge,,最小テレビ台天板サイズは複数の記載があるため空欄。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/e50r/d5.php,2026-11-28
+hisense-75e50r,75E50R,1670,964,74,1000,298,,,,243,lower_bulge,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 571+300+93mm から（https://www.hisense.co.jp/tv/e50r/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/e50r/d5.php,2026-11-28
+hisense-65e50r,65E50R,1452,837,72,875,298,,1112,398,511,lower_bulge,,VESA中心は寸法図の 226+200+411mm から（https://www.hisense.co.jp/tv/e50r/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/e50r/d5.php,2026-11-28
+hisense-55e50r,55E50R,1234,715,73,752,298,,966,398,254,lower_bulge,,VESA中心は寸法図の 261+400+54mm から（https://www.hisense.co.jp/tv/e50r/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/e50r/d5.php,2026-11-28
+hisense-50e50r,50E50R,1111,649,72,686,247,,992,347,252,lower_bulge,,VESA中心は寸法図の 197+400+52mm から（https://www.hisense.co.jp/tv/e50r/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/e50r/d5.php,2026-11-28
+hisense-43e50r,43E50R,963,562,79,612,238,,944,338,241,lower_bulge,,VESA中心は寸法図の 171+300+91mm から（https://www.hisense.co.jp/tv/e50r/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/e50r/d5.php,2026-11-28
 hisense-85e80s,85E80S,1890,1088,59,1120,360,,530,460,722,,,スタンドの高さは2段階（低い方）。VESA中心は寸法図の 166+400+522mm から（https://www.hisense.co.jp/tv/e80s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e80s/d6.php,2026-11-28
 hisense-75e80s,75E80S,1668,963,59,997,310,,527,410,620,,,スタンドの高さは2段階（低い方）。VESA中心は寸法図の 143+400+420mm から（https://www.hisense.co.jp/tv/e80s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e80s/d6.php,2026-11-28
 hisense-65e80s,65E80S,1446,837,59,867,290,,497,390,307,,,スタンドの高さは2段階（低い方）。VESA中心は寸法図の 380+300+157mm から（https://www.hisense.co.jp/tv/e80s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e80s/d6.php,2026-11-28
@@ -367,12 +367,12 @@ hisense-85e70s,85E70S,1891,1087,63,1136,430,,,,587,,,最小テレビ台天板サ
 hisense-75e70s,75E70S,1668,962,67,1005,298,,,,447,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 315+400+247mm から（https://www.hisense.co.jp/tv/e70s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e70s/d6.php,2026-11-28
 hisense-65e70s,65E70S,1445,837,67,878,298,,,,435,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 252+300+285mm から（https://www.hisense.co.jp/tv/e70s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e70s/d6.php,2026-11-28
 hisense-55e70s,55E70S,1226,715,67,756,298,,,,378,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 187+300+228mm から（https://www.hisense.co.jp/tv/e70s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e70s/d6.php,2026-11-28
-hisense-85e50s,85E50S,1891,1087,76,1135,430,,,,606,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 281+400+406mm から（https://www.hisense.co.jp/tv/e50s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e50s/d5.php,2026-11-28
-hisense-75e50s,75E50S,1670,963,80,1000,298,,,,242,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 571+300+92mm から（https://www.hisense.co.jp/tv/e50s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e50s/d5.php,2026-11-28
-hisense-65e50s,65E50S,1445,837,72,875,298,,1112,398,511,,,VESA中心は寸法図の 226+200+411mm から（https://www.hisense.co.jp/tv/e50s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e50s/d5.php,2026-11-28
-hisense-55e50s,55E50S,1228,715,73,752,298,,966,398,254,,,VESA中心は寸法図の 261+400+54mm から（https://www.hisense.co.jp/tv/e50s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e50s/d5.php,2026-11-28
-hisense-50e50s,50E50S,1111,649,72,686,247,,992,347,252,,,VESA中心は寸法図の 197+400+52mm から（https://www.hisense.co.jp/tv/e50s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e50s/d5.php,2026-11-28
-hisense-43e50s,43E50S,963,562,79,612,238,,944,338,241,,,VESA中心は寸法図の 171+300+91mm から（https://www.hisense.co.jp/tv/e50s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e50s/d5.php,2026-11-28
+hisense-85e50s,85E50S,1891,1087,76,1135,430,,,,606,lower_bulge,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 281+400+406mm から（https://www.hisense.co.jp/tv/e50s/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/e50s/d5.php,2026-11-28
+hisense-75e50s,75E50S,1670,963,80,1000,298,,,,242,lower_bulge,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 571+300+92mm から（https://www.hisense.co.jp/tv/e50s/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/e50s/d5.php,2026-11-28
+hisense-65e50s,65E50S,1445,837,72,875,298,,1112,398,511,lower_bulge,,VESA中心は寸法図の 226+200+411mm から（https://www.hisense.co.jp/tv/e50s/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/e50s/d5.php,2026-11-28
+hisense-55e50s,55E50S,1228,715,73,752,298,,966,398,254,lower_bulge,,VESA中心は寸法図の 261+400+54mm から（https://www.hisense.co.jp/tv/e50s/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/e50s/d5.php,2026-11-28
+hisense-50e50s,50E50S,1111,649,72,686,247,,992,347,252,lower_bulge,,VESA中心は寸法図の 197+400+52mm から（https://www.hisense.co.jp/tv/e50s/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/e50s/d5.php,2026-11-28
+hisense-43e50s,43E50S,963,562,79,612,238,,944,338,241,lower_bulge,,VESA中心は寸法図の 171+300+91mm から（https://www.hisense.co.jp/tv/e50s/assets/pdf/size.pdf）。背面の形はシリーズの寸法図の側面図から目視で判断（側面図：上部が薄く、下半分に厚い部分）,https://www.hisense.co.jp/tv/e50s/d5.php,2026-11-28
 tcl-98x11l,98X11L,2168,1267,21,1313,420,,,,,,,,https://www.tcl.com/jp/ja/tvs/98x11l,2026-11-28
 tcl-85x11l,85X11L,1880,1104,21,1150,380,,,,700,,,VESA中心は寸法図の VESA縦400・下端まで500mm（横の寸法で背面図を確認） から（https://static-obg.tcl.com/content/dam/brandsite/region/japan/products/tv/x-series/x11l/85x11l_six_face_high_20260119.pdf）,https://www.tcl.com/jp/ja/tvs/85x11l,2026-11-28
 tcl-75x11l,75X11L,1658,979,24,1024,380,,,,372,,,VESA中心は寸法図の 407+400+172mm から（https://static-obg.tcl.com/content/dam/brandsite/region/japan/products/tv/x-series/x11l/75x11l_six_face_high_20260119.pdf）,https://www.tcl.com/jp/ja/tvs/75x11l,2026-11-28
