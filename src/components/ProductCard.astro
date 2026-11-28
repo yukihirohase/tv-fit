@@ -50,10 +50,10 @@ const showMalls = status !== 'incompatible';
 const hasAd = isAd || (showMalls && mallLinks.some(link => link.ad));
 // 直販サイトのボタンが無いときだけ、モールのボタンの下に「PR」を出す。
 const mallPr = !showPurchase && showMalls && mallLinks.some(link => link.ad);
-// 商品説明（サンワダイレクトの商品API）と商品画像。構造化データ（lib/structured-data.ts）と同じ関数で選ぶ。
+// 一行コメント（data/stand-specs.csv）と商品画像。構造化データ（lib/structured-data.ts）と同じ関数で選ぶ。
 const {image: imageUrl, description} = cardMedia(stand, offer, shopOffers, now);
 ---
-<article class:list={['product-card', `product-${status}`]} data-compatibility-view data-tv-id={television.id} data-status={status}>
+<article id={`stand-${stand.id}`} class:list={['product-card', `product-${status}`]} data-compatibility-view data-tv-id={television.id} data-status={status}>
   {imageUrl && <div class="product-image"><img src={imageUrl} alt={`${stand.manufacturer} ${stand.sku}`} width="240" height="240" loading="lazy" decoding="async" referrerpolicy="no-referrer"/></div>}
   <div class="product-card-heading"><StatusBadge status={status}/><span class="product-type">{standType[stand.stand_type]}</span></div>
   <p class="product-manufacturer">{stand.manufacturer}</p><h3>{stand.sku}</h3>

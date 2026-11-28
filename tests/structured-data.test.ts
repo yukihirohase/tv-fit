@@ -86,7 +86,9 @@ describe('product offers', () => {
       [13200, 'https://schema.org/BackOrder', 'Yahoo!ショッピング'],
     ]);
     expect(product).not.toHaveProperty('category');
-    expect(product).toMatchObject({ name: 'サンワサプライ 100-TEST1', sku: '100-TEST1', brand: { name: 'サンワサプライ' }, image: 'https://cdn.example.jp/a.jpg', description: '高さ調整できるスタンド' });
+    expect(product).toMatchObject({ name: 'サンワサプライ 100-TEST1', sku: '100-TEST1', brand: { name: 'サンワサプライ' }, image: 'https://cdn.example.jp/a.jpg' });
+    // 説明は運営者の一行コメントだけ（販売店の商品説明は転載しない）。この架空の商品には一行コメントが無い。
+    expect(JSON.stringify(product)).not.toContain('高さ調整できるスタンド');
   });
 
   it('describes an item without sale information as a Thing with its shown specifications', () => {
