@@ -62,6 +62,7 @@ describe('tv-details.csv', () => {
     [{ width_mm: '123', ...tvSource }, '画面幅'],
     [{ height_mm: '712', height_with_stand_mm: '700', ...tvSource }, 'スタンド込みの高さ'],
     [{ height_mm: '712', vesa_center_from_bottom_mm: '800', ...tvSource }, 'VESA中心'],
+    [{ height_mm: '712', vesa_center_from_bottom_mm: '50', ...tvSource }, 'はみ出します'],
     [{ screw: 'M6x16', ...tvSource }, 'M6 のように'],
     [{ back_shape: 'round', ...tvSource }, 'back_shape'],
     [{ model: 'OTHER' }, 'model が televisions.csv'],
