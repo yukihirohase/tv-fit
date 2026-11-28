@@ -136,6 +136,10 @@ export function validateTvDetails(rows: readonly Row[], catalog: Pick<Catalog, '
     if (height !== null && heightWithStand !== null && heightWithStand < height) errors.push(`${where}: スタンド込みの高さが本体の高さより低いです`);
     if (depth !== null && depthWithStand !== null && depthWithStand < depth) errors.push(`${where}: スタンド込みの奥行が本体の奥行より小さいです`);
     if (height !== null && vesaCenter !== null && vesaCenter >= height) errors.push(`${where}: VESA中心の高さが本体の高さ以上です`);
+    else if (height !== null && vesaCenter !== null && tv.vesa_height_mm !== null
+      && (vesaCenter - tv.vesa_height_mm / 2 < 0 || vesaCenter + tv.vesa_height_mm / 2 > height)) {
+      errors.push(`${where}: VESA中心（${vesaCenter}mm）から取付穴（縦${tv.vesa_height_mm}mm）が本体からはみ出します`);
+    }
     if (width !== null && tv.screen_inches !== null) {
       // 16:9 の画面の横幅より本体が狭いことはない（列ずれ・単位違いの検出）
       const screenWidth = tv.screen_inches * 25.4 * 16 / Math.sqrt(16 ** 2 + 9 ** 2);

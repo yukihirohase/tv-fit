@@ -32,3 +32,17 @@ python3 -I scripts/specs/extract_tv_details.py tmp/tv data/televisions.csv tmp/t
 - テレビは、ページの各サイズの記録のうち「本体のみの質量」が `televisions.csv` の `weight_kg` と一致したものだけを使う（列ずれ防止）。同じ質量が複数あるときは画面サイズに合う幅で絞り、決まらなければ空欄。
 - TCL は製品ページが読み込む仕様JSON（`https://www.tcl.com/content/brandsite/jp/ja/tvs/98c8l/jcr:content/root/container/container/container/subnav_menus/specifications1/product_spec.<base64>.json`、`<base64>` は `/content/brandsite-product/jp/ja/tvs/<シリーズ>/<型番>` を Base64 にしたもの）を `<型番を小文字・空白なし>.json` で保存し、5つ目の引数にそのディレクトリを渡す。シリーズと型番の組は製品ページの HTML に `brandsite-product/jp/ja/tvs/…` として載っている。
 - Panasonic の仕様書PDFは `pdftotext`（poppler-utils）で読む。
+
+## 寸法図から VESA の位置・ネジ径を読む（SONY・Hisense）
+
+```sh
+sudo apt-get install -y poppler-data   # 日本語の寸法図の文字を読むのに必要
+# tmp/draw/sony/<型番>.pdf（https://www.sony.jp/bravia/tvsize/ の型番ごとのPDF）
+# tmp/draw/hisense/<シリーズ>.pdf（https://www.hisense.co.jp/tv/<シリーズ>/assets/pdf/size.pdf）
+python3 -I scripts/specs/fill_from_drawings.py tmp/draw data/televisions.csv data/tv-details.csv tmp/draw-evidence.txt
+```
+
+- 背面図で「上端〜上の穴」「穴の間隔（VESA縦）」「下の穴〜下端」の3つの寸法が縦に並び、真ん中が登録済みの VESA 縦と一致し、合計が本体の高さと一致したときだけ、`下の穴〜下端 + VESA縦 ÷ 2` を `vesa_center_from_bottom_mm` に入れる（`vesa_position.py`）。
+- ネジ径は寸法図の「壁掛けユニット取付穴(M6)」のような記載から。
+- 使った寸法図のURLは `detail_note` に残す。
+- REGZA・Panasonic は本体のみの高さが仕様表に無いため照合できず、TCL・LG は寸法図が画像、SHARP は寸法図が仕様ページに無いため対象外。背面の形（`back_shape`）は図の見た目の判断になるため自動では入れない。
