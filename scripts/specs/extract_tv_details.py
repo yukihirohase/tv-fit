@@ -3,12 +3,14 @@
 列ずれを防ぐため、ページから取り出した各サイズの記録は「本体のみの質量」が televisions.csv の weight_kg と
 一致したテレビにだけ使う（一致する記録が1つに決まらなければ空欄）。公式に無い値・読めない値は空欄。
 寸法図にしか無い値（VESAの位置・背面の形・ネジ）は空欄のまま。
-使い方: python3 -I extract_tv_details.py <pages_dir> <televisions.csv> <out.csv> <evidence.txt>
+使い方: python3 -I extract_tv_details.py <pages_dir> <televisions.csv> <out.csv> <evidence.txt> [TCLの仕様JSONのディレクトリ]
+TCL は製品ページではなく、ページが読み込む仕様JSON（型番を小文字・空白なしにした <slug>.json）から読む。
 """
 import csv, hashlib, html, re, subprocess, sys
 from pathlib import Path
 
 pages, tv_csv, out_csv, evidence_txt = map(Path, sys.argv[1:5])
+tcl_dir = Path(sys.argv[5]) if len(sys.argv) > 5 else None
 CHECKED_AT = '2026-11-28'
 COLUMNS = ['television_id', 'model', 'width_mm', 'height_mm', 'depth_mm', 'height_with_stand_mm', 'depth_with_stand_mm',
            'stand_width_mm', 'tabletop_min_width_mm', 'tabletop_min_depth_mm',
@@ -183,6 +185,36 @@ def lg(raw: bytes):
     return [r] if r.get('weight') else []
 
 
+def tcl(json_path: Path):
+    """TCL の仕様JSON：外形寸法 スタンド除く／スタンドあり(mm)、本体重量 スタンド除く(kg)。"""
+    import json
+    items = {}
+    def walk(o, tab=''):
+        if isinstance(o, dict):
+            t = o.get('tab', tab)
+            for it in o.get('specItems', []) or []:
+                items[f"{t}|{it.get('name')}"] = str(it.get('value', ''))
+            for v in o.values(): walk(v, t)
+        elif isinstance(o, list):
+            for v in o: walk(v, tab)
+    walk(json.loads(json_path.read_text(encoding='utf-8')))
+    def dims(label):
+        v = next((val for key, val in items.items() if key.startswith('外形寸法|') and label in key), '')
+        m = re.search(r'幅\s*([\d.]+)\s*[xX×ｘ*＊]\s*高さ\s*([\d.]+)\s*[xX×ｘ*＊]\s*奥行\s*([\d.]+)', v)
+        return tuple(float(x) for x in m.groups()) if m else None
+    body = dims('スタンド除く'); stand = dims('スタンドあり')
+    weight = next((val for key, val in items.items() if '重量' in key and 'スタンド除く' in key), '')
+    if not re.fullmatch(r'[\d.]+', weight or ''):
+        return []
+    r = {'weight': float(weight), 'note': []}
+    if body: r.update(width=body[0], height=body[1], depth=body[2])
+    if stand and body and stand[1] < body[1]:
+        r['note'].append(f'公式の記載でスタンドありの高さ（{stand[1]:g}mm）が本体（{body[1]:g}mm）より低いため、スタンド込みの寸法は空欄')
+    elif stand:
+        r.update(height_with_stand=stand[1], depth_with_stand=stand[2])
+    return [r] if body or stand else []
+
+
 # ---------- テレビごとに、質量が一致する記録を選ぶ ----------
 
 tvs = list(csv.DictReader(tv_csv.open(encoding='utf-8-sig')))
@@ -196,10 +228,15 @@ for tv in tvs:
     status = ''
     if not f.exists():
         status = '未取得'
-    elif maker == 'TCL':
-        status = '仕様がページ読み込み後に表示されるため未取得'
+    elif maker == 'TCL' and (tcl_dir is None or not (tcl_dir / f"{tv['model'].lower().replace(' ', '')}.json").exists()):
+        status = '仕様JSONが未取得'
     else:
-        if url not in cache:
+        if maker == 'TCL':
+            url_key = 'tcl:' + tv['model']
+            if url_key not in cache:
+                cache[url_key] = tcl(tcl_dir / f"{tv['model'].lower().replace(' ', '')}.json")
+            recs = cache[url_key]
+        elif url not in cache:
             raw = f.read_bytes()
             try:
                 if maker == 'SONY': cache[url] = sony(plain(raw))
@@ -210,7 +247,8 @@ for tv in tvs:
                 elif maker == 'LG': cache[url] = lg(raw)
             except Exception as error:  # noqa: BLE001 - 1ページの失敗で全体を止めない
                 cache[url] = []; evidence.append(f'!! {url} {error}')
-        recs = cache.get(url, [])
+        if maker != 'TCL':
+            recs = cache.get(url, [])
         weight = float(tv['weight_kg']) if tv['weight_kg'] else None
         matched = [r for r in recs if weight is not None and r.get('weight') is not None and abs(r['weight'] - weight) < 0.051]
         named = [r for r in matched if r.get('model') == tv['model']]
