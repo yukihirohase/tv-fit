@@ -1,0 +1,660 @@
+<title>TV FIT データ点検</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+/* Layout: a work console. Source bar, then the issue ledger (summary → issue types → rows), then the import desk. */
+:root {
+  --bg: #f4f5f7; --panel: #ffffff; --ink: #1b2129; --muted: #5b6573; --line: #dde1e7; --soft: #eceff3;
+  --accent: #2b5c8a; --accent-ink: #ffffff; --accent-soft: #e3ecf5;
+  --err: #b4232f; --err-soft: #fbe9ea; --warn: #9a5b00; --warn-soft: #fdf1dc; --info: #43627e; --info-soft: #e8eef4; --ok: #2f7a4f; --ok-soft: #e4f3ea;
+  --font: "IBM Plex Sans JP", "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12161b; --panel: #1a2027; --ink: #e5e9ee; --muted: #9aa5b3; --line: #2c343e; --soft: #222a33;
+  --accent: #79a9d6; --accent-ink: #0f1924; --accent-soft: #1f3245;
+  --err: #f08a92; --err-soft: #3a1d21; --warn: #e5b05c; --warn-soft: #362a16; --info: #9db8d1; --info-soft: #1f2a36; --ok: #7cc79b; --ok-soft: #173023; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12161b; --panel: #1a2027; --ink: #e5e9ee; --muted: #9aa5b3; --line: #2c343e; --soft: #222a33;
+  --accent: #79a9d6; --accent-ink: #0f1924; --accent-soft: #1f3245;
+  --err: #f08a92; --err-soft: #3a1d21; --warn: #e5b05c; --warn-soft: #362a16; --info: #9db8d1; --info-soft: #1f2a36; --ok: #7cc79b; --ok-soft: #173023; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.6; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px; }
+h1 { font-size: 22px; margin: 0; letter-spacing: .01em; text-wrap: balance; }
+h2 { font-size: 16px; margin: 0; text-wrap: balance; }
+.muted { color: var(--muted); }
+.mono, td.num, .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+header.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
+.source { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); }
+.source b { color: var(--ink); font-weight: 500; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.panel-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.tile { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 6px; background: var(--panel); }
+.tile .label { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+.tile .big { font-family: var(--mono); font-size: 26px; font-weight: 500; }
+.tile .bar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--soft); }
+.tile .bar span { display: block; height: 100%; }
+.counts { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 12px; white-space: nowrap; border: 1px solid transparent; }
+.pill.error { background: var(--err-soft); color: var(--err); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.pill.info { background: var(--info-soft); color: var(--info); }
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.plain { background: var(--soft); color: var(--muted); }
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; font-weight: 500; color: var(--muted); background: var(--soft); position: sticky; top: 0; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+tr.sel td { background: var(--accent-soft); }
+td.num { text-align: right; white-space: nowrap; }
+.sev { width: 4px; padding: 0; }
+.sev.error { background: var(--err); } .sev.warn { background: var(--warn); } .sev.info { background: var(--info); }
+button, .btn, select, input[type="search"] { font: inherit; font-size: 13px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 5px 10px; }
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, select:focus-visible, input:focus-visible, label.drop:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.toolbar input[type="search"] { min-width: 0; flex: 1 1 180px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.tabs button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+.issues-cell { display: flex; flex-wrap: wrap; gap: 4px; }
+.small { font-size: 12px; }
+a { color: var(--accent); }
+.drop { display: grid; place-items: center; gap: 6px; border: 1.5px dashed var(--line); border-radius: 8px; padding: 22px 16px; text-align: center; cursor: pointer; }
+.drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.change { font-family: var(--mono); font-size: 12px; }
+.change del { color: var(--err); text-decoration: line-through; }
+.change ins { color: var(--ok); text-decoration: none; }
+.note { border-left: 3px solid var(--line); padding: 4px 10px; color: var(--muted); font-size: 12.5px; }
+.status { font-size: 13px; min-height: 1.6em; }
+.status.bad { color: var(--err); }
+.status.good { color: var(--ok); }
+.loading { padding: 40px 0; text-align: center; color: var(--muted); }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.kind-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.kind-list li { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+@media (prefers-reduced-motion: no-preference) { button { transition: border-color .15s; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div style="display:grid;gap:4px">
+      <h1>TV FIT データ点検</h1>
+      <div class="muted small">tv-fit.com の CMS に登録されたテレビ・スタンド・適合情報の空欄と要確認の値</div>
+    </div>
+    <div class="source" id="source"><span>データを読み込んでいます…</span></div>
+  </header>
+
+  <section class="tiles" id="tiles" aria-label="件数の概要"></section>
+
+  <section class="panel" aria-labelledby="types-h">
+    <div class="panel-head">
+      <h2 id="types-h">点検項目</h2>
+      <span class="muted small">行を選ぶと下の一覧が絞り込まれます。「書き出す」は該当行を data/*.csv と同じ列の CSV で保存します。</span>
+    </div>
+    <div class="tabs" id="coll-tabs" role="group" aria-label="対象"></div>
+    <div class="table-scroll"><table id="types"><thead><tr><th class="sev" aria-label="重要度"></th><th>点検項目</th><th>対象</th><th class="num">件数</th><th>直し方</th><th></th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="panel" aria-labelledby="rows-h">
+    <div class="panel-head">
+      <h2 id="rows-h">該当する行</h2>
+      <span class="muted small" id="rows-count"></span>
+    </div>
+    <div class="toolbar">
+      <select id="f-maker" aria-label="メーカー"><option value="">すべてのメーカー</option></select>
+      <select id="f-sev" aria-label="重要度"><option value="">すべての重要度</option><option value="error">要修正</option><option value="warn">要確認</option><option value="info">参考</option></select>
+      <input type="search" id="f-q" placeholder="型番・ID・品番で検索" aria-label="検索">
+      <button id="export-view" type="button">表示中の行を書き出す</button>
+      <button id="clear-filter" type="button">絞り込みを解除</button>
+    </div>
+    <div class="table-scroll" style="max-height:560px"><table id="rows"><thead></thead><tbody></tbody></table></div>
+    <div class="toolbar"><button id="more" type="button">さらに表示</button><span class="status" id="export-status" role="status"></span></div>
+  </section>
+
+  <section class="panel" aria-labelledby="import-h">
+    <div class="panel-head">
+      <h2 id="import-h">修正した CSV を取り込む</h2>
+      <span class="muted small">書き出した CSV を直して取り込むと、CMS の値と比べて反映方法ごとに分けます。</span>
+    </div>
+    <label class="drop" id="drop" for="file">
+      <input type="file" id="file" accept=".csv,text/csv">
+      <b>CSV ファイルを選ぶか、ここにドロップ</b>
+      <span class="muted small">televisions / stands / compatibility のどれかと同じ見出しの CSV（UTF-8）</span>
+    </label>
+    <div id="import-result" hidden></div>
+  </section>
+
+  <section class="panel" aria-labelledby="req-h">
+    <div class="panel-head">
+      <h2 id="req-h">修正依頼</h2>
+      <span class="muted small">保存した修正は Claude が data/*.csv に反映して PR を作ります。管理画面での修正が要るものは手順を案内します。</span>
+    </div>
+    <div id="requests"><div class="muted small">読み込んでいます…</div></div>
+  </section>
+</div>
+
+<script>
+'use strict';
+const COLS = {
+  televisions: ['id','manufacturer','model','screen_inches','weight_kg','vesa_width_mm','vesa_height_mm','source_url','release_date'],
+  stands: ['id','manufacturer','sku','stand_type','max_weight_kg','vesa_patterns','source_url','product_url'],
+  compatibility: ['television_id','stand_id','status','evidence_type','evidence_url','checked_at','notes'],
+};
+const COLL_LABEL = { televisions: 'テレビ', stands: 'スタンド・金具', compatibility: '適合情報' };
+const SEV_LABEL = { error: '要修正', warn: '要確認', info: '参考' };
+const SEV_ORDER = { error: 0, warn: 1, info: 2 };
+const NUMERIC = new Set(['screen_inches','weight_kg','vesa_width_mm','vesa_height_mm','max_weight_kg']);
+const INDIVIDUAL = new Set(['manufacturer_individual','official_individual']);
+
+// 点検項目：code → 説明・重要度・直し方
+const CHECKS = {
+  tv_weight_blank:   { coll: 'televisions', sev: 'warn',  label: '本体質量が空欄', fix: '仕様表の「スタンドを含まない質量」を入れる。空欄のままだと適合の候補を作れない。' },
+  tv_vesa_blank:     { coll: 'televisions', sev: 'warn',  label: 'VESA が空欄', fix: '寸法図・仕様表で横×縦を確認して入れる。' },
+  tv_vesa_half:      { coll: 'televisions', sev: 'error', label: 'VESA が片方だけ', fix: '横と縦を両方入れるか、両方空欄にする。' },
+  tv_vesa_too_wide:  { coll: 'televisions', sev: 'error', label: 'VESA 横幅が画面より広い', fix: '単位（cm/mm）や列ずれを確認する。' },
+  tv_vesa_portrait:  { coll: 'televisions', sev: 'info',  label: 'VESA が縦長（縦＞横）', fix: '200×300 のような正しい値もある。横×縦の順が逆でないか公式で確かめる。' },
+  tv_weight_outlier: { coll: 'televisions', sev: 'warn',  label: '質量が同サイズの他機種から外れている', fix: 'スタンド込みの質量や別サイズの値を入れていないか確認する。' },
+  tv_date_blank:     { coll: 'televisions', sev: 'info',  label: '発売日が空欄', fix: 'ニュースリリース等で発売日を確認して入れる。' },
+  tv_date_format:    { coll: 'televisions', sev: 'error', label: '発売日の形式が違う', fix: 'YYYY-MM-DD／YYYY-MM-上旬・中旬・下旬／YYYY-MM のどれかにする。' },
+  tv_source_bad:     { coll: 'televisions', sev: 'error', label: '出典 URL が空欄か https でない', fix: 'メーカー公式の仕様ページの https URL を入れる。' },
+  tv_no_compat:      { coll: 'televisions', sev: 'warn',  label: '適合情報が1件もない', fix: 'VESA・質量を埋めて候補を作るか、対応表で確認する。' },
+  tv_details_blank:  { coll: 'televisions', sev: 'info',  label: '外形寸法（tv-details）が空欄', fix: '本体の幅・高さ・奥行を tv-details.csv に入れる（CMS 外のデータ）。' },
+  st_vesa_blank:     { coll: 'stands', sev: 'error', label: '対応 VESA が空欄', fix: 'メーカー公式で対応 VESA を確認して入れる。' },
+  st_weight_blank:   { coll: 'stands', sev: 'error', label: '耐荷重が空欄', fix: 'メーカー公式で耐荷重を確認して入れる。' },
+  st_source_bad:     { coll: 'stands', sev: 'error', label: '出典 URL が空欄か https でない', fix: 'メーカー公式の商品ページの https URL を入れる。' },
+  cp_unknown:        { coll: 'compatibility', sev: 'warn',  label: '判断できない（unknown）', fix: '対応表の条件（※）を確かめて、確認済み・非対応・候補のどれかにする。' },
+  cp_candidate_conflict: { coll: 'compatibility', sev: 'error', label: '候補なのに VESA・耐荷重が合わない', fix: 'テレビかスタンドの値が直った可能性がある。候補を外すか値を見直す。' },
+  cp_candidate_size: { coll: 'compatibility', sev: 'warn',  label: '候補だが対応サイズの範囲外', fix: 'スタンドの対応サイズ（stand-specs）と画面サイズを確認する。' },
+  cp_confirmed_weak: { coll: 'compatibility', sev: 'error', label: '確認済みなのに根拠が個別確認でない', fix: 'evidence_type を manufacturer_individual 等にするか、候補に戻す。' },
+  cp_evidence_blank: { coll: 'compatibility', sev: 'error', label: '根拠 URL・確認日・注記が空欄', fix: 'unknown 以外は evidence_url・checked_at・notes が必須。' },
+  cp_orphan:         { coll: 'compatibility', sev: 'error', label: '存在しないテレビ・スタンドを参照', fix: 'ID の綴りを確認するか、行を削除する。' },
+  cp_stale:          { coll: 'compatibility', sev: 'info',  label: '確認日から1年以上たっている', fix: '対応表を見直して確認日を更新する。' },
+  cms_draft:         { coll: '*', sev: 'info',  label: 'CMS で下書きのまま（未公開）', fix: '管理画面で内容を確認して公開する。' },
+  diff_changed:      { coll: '*', sev: 'warn',  label: 'CSV と CMS の値が食い違う', fix: '管理画面で直した値を CSV に合わせるか、CMS を直す。' },
+  diff_missing_cms:  { coll: '*', sev: 'warn',  label: 'CSV にあるが CMS に無い', fix: 'CMS import の失敗・取込待ちを確認する。' },
+  diff_missing_csv:  { coll: '*', sev: 'info',  label: 'CMS にあるが CSV に無い', fix: '管理画面で追加した行を CSV にも書き足す。' },
+};
+
+const state = { data: null, issues: [], byKey: new Map(), coll: 'televisions', code: '', maker: '', sev: '', q: '', shown: 200, meta: null };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const keyOf = (coll, row) => coll === 'compatibility' ? `${row.television_id}|${row.stand_id}` : row.id;
+const blank = v => v === undefined || v === null || String(v).trim() === '';
+const num = v => blank(v) ? null : Number(v);
+const httpsUrl = v => !blank(v) && /^https:\/\/[^\s]+$/.test(String(v).trim());
+
+function parseCsv(text) {
+  const r = Papa.parse(text.replace(/^﻿/, ''), { header: true, skipEmptyLines: true });
+  return { rows: r.data, fields: r.meta.fields || [], errors: r.errors };
+}
+async function getText(path) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error(`${path} を読めませんでした（HTTP ${res.status}）`);
+  return res.text();
+}
+
+function vesaSet(patterns) {
+  return new Set(String(patterns || '').split(';').map(s => s.trim()).filter(Boolean));
+}
+
+// 1行ずつの点検（取込時にも同じ関数を使う）
+function checkRow(coll, row, ctx) {
+  const out = [];
+  const add = (code, detail) => out.push({ code, detail: detail || '' });
+  if (coll === 'televisions') {
+    const w = num(row.weight_kg), vw = num(row.vesa_width_mm), vh = num(row.vesa_height_mm), inch = num(row.screen_inches);
+    if (w === null) add('tv_weight_blank');
+    if (vw === null && vh === null) add('tv_vesa_blank');
+    else if (vw === null || vh === null) add('tv_vesa_half', `横 ${row.vesa_width_mm || '—'} × 縦 ${row.vesa_height_mm || '—'}`);
+    else {
+      if (inch && vw > inch * 25.4 * 0.872) add('tv_vesa_too_wide', `${vw}mm ＞ 画面幅 約${Math.round(inch * 25.4 * 0.872)}mm`);
+      if (vh > vw) add('tv_vesa_portrait', `${vw}×${vh}`);
+    }
+    if (w !== null && inch && ctx.weightMedian) {
+      const r = w / (inch * inch);
+      if (r < ctx.weightMedian * 0.55 || r > ctx.weightMedian * 1.9) add('tv_weight_outlier', `${w}kg・${inch}型（同サイズ目安 約${(ctx.weightMedian * inch * inch).toFixed(1)}kg）`);
+    }
+    if (blank(row.release_date)) add('tv_date_blank');
+    else if (!/^\d{4}-\d{2}(-(\d{2}|上旬|中旬|下旬))?$/.test(String(row.release_date).trim())) add('tv_date_format', row.release_date);
+    if (!httpsUrl(row.source_url)) add('tv_source_bad');
+    if (ctx.compatCount && !ctx.compatCount.get(row.id)) add('tv_no_compat');
+    if (ctx.details) { const d = ctx.details.get(row.id); if (!d || blank(d.width_mm) || blank(d.height_mm)) add('tv_details_blank'); }
+  } else if (coll === 'stands') {
+    if (vesaSet(row.vesa_patterns).size === 0) add('st_vesa_blank');
+    if (num(row.max_weight_kg) === null) add('st_weight_blank');
+    if (!httpsUrl(row.source_url)) add('st_source_bad');
+  } else {
+    const tv = ctx.tvs.get(row.television_id), st = ctx.stands.get(row.stand_id);
+    if (!tv || !st) add('cp_orphan', !tv ? `テレビ ${row.television_id} が無い` : `スタンド ${row.stand_id} が無い`);
+    const s = String(row.status || '').trim();
+    if (s === 'unknown') add('cp_unknown');
+    if (s !== 'unknown' && (blank(row.evidence_url) || blank(row.checked_at) || blank(row.notes))) add('cp_evidence_blank');
+    if (s === 'confirmed' && !INDIVIDUAL.has(String(row.evidence_type || '').trim())) add('cp_confirmed_weak', row.evidence_type);
+    if (s === 'candidate' && tv && st) {
+      const vw = num(tv.vesa_width_mm), vh = num(tv.vesa_height_mm), w = num(tv.weight_kg), max = num(st.max_weight_kg);
+      const reasons = [];
+      if (vw === null || vh === null) reasons.push('テレビの VESA が空欄');
+      else if (!vesaSet(st.vesa_patterns).has(`${vw}x${vh}`)) reasons.push(`VESA ${vw}×${vh} が対応外`);
+      if (w === null) reasons.push('テレビの質量が空欄');
+      else if (max !== null && w > max) reasons.push(`質量 ${w}kg ＞ 耐荷重 ${max}kg`);
+      if (reasons.length) add('cp_candidate_conflict', reasons.join('、'));
+      const spec = ctx.specs && ctx.specs.get(row.stand_id), inch = num(tv.screen_inches);
+      if (spec && inch) {
+        const lo = num(spec.min_inches), hi = num(spec.max_inches);
+        if ((lo !== null && inch < lo) || (hi !== null && inch > hi)) add('cp_candidate_size', `${inch}型（対応 ${lo ?? ''}～${hi ?? ''}型）`);
+      }
+    }
+    if (!blank(row.checked_at) && ctx.today) {
+      const days = (ctx.today - Date.parse(row.checked_at)) / 86400000;
+      if (days > 365) add('cp_stale', row.checked_at);
+    }
+  }
+  if (row.cms_status === 'draft') add('cms_draft');
+  return out;
+}
+
+function buildContext(data) {
+  const tvs = new Map(data.televisions.map(r => [r.id, r]));
+  const stands = new Map(data.stands.map(r => [r.id, r]));
+  const compatCount = new Map();
+  for (const r of data.compatibility) compatCount.set(r.television_id, (compatCount.get(r.television_id) || 0) + 1);
+  const ratios = data.televisions.map(r => num(r.weight_kg) / (num(r.screen_inches) ** 2)).filter(x => x > 0 && isFinite(x)).sort((a, b) => a - b);
+  return {
+    tvs, stands, compatCount,
+    weightMedian: ratios.length ? ratios[Math.floor(ratios.length / 2)] : null,
+    details: new Map(data.details.map(r => [r.television_id, r])),
+    specs: new Map(data.specs.map(r => [r.stand_id, r])),
+    today: Date.now(),
+  };
+}
+
+function analyse() {
+  const d = state.data, ctx = buildContext(d);
+  state.ctx = ctx;
+  const issues = [];
+  for (const coll of Object.keys(COLS)) {
+    for (const row of d[coll]) {
+      for (const it of checkRow(coll, row, ctx)) issues.push({ coll, key: keyOf(coll, row), code: it.code, detail: it.detail });
+    }
+  }
+  for (const df of d.diff) {
+    const code = df.kind === 'changed' ? 'diff_changed' : df.kind === 'missing_in_cms' ? 'diff_missing_cms' : 'diff_missing_csv';
+    const detail = df.fields ? df.fields.map(f => `${f.field}: CSV「${f.csv}」/ CMS「${f.cms}」`).join('、') : '';
+    issues.push({ coll: df.collection, key: df.id, code, detail });
+  }
+  state.issues = issues;
+  state.byKey = new Map();
+  for (const it of issues) {
+    const k = it.coll + '::' + it.key;
+    if (!state.byKey.has(k)) state.byKey.set(k, []);
+    state.byKey.get(k).push(it);
+  }
+  state.rowMap = {};
+  for (const coll of Object.keys(COLS)) state.rowMap[coll] = new Map(d[coll].map(r => [keyOf(coll, r), r]));
+}
+
+function makerOf(coll, row) {
+  if (coll === 'compatibility') { const tv = state.ctx.tvs.get(row.television_id); return tv ? tv.manufacturer : ''; }
+  return row.manufacturer || '';
+}
+
+/* ---------- render ---------- */
+function renderSource() {
+  const m = state.meta, el = $('source');
+  const parts = [];
+  if (m.source_kind === 'cms') {
+    parts.push(`<span>出典 <b>CMS スナップショット</b></span>`);
+    parts.push(`<span>書き出し <b class="mono">${esc(fmtTime(m.exported_at))}</b></span>`);
+  } else {
+    parts.push(`<span>出典 <b>main の CSV（CMS スナップショット未作成）</b></span>`);
+  }
+  parts.push(`<span>main <b class="mono">${esc(String(m.main_commit || '').slice(0, 7))}</b></span>`);
+  parts.push(`<span>集計 <b class="mono">${esc(fmtTime(m.built_at))}</b></span>`);
+  el.innerHTML = parts.join('');
+}
+function fmtTime(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d)) return iso;
+  return d.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+
+function renderTiles() {
+  const el = $('tiles'); el.textContent = '';
+  for (const coll of Object.keys(COLS)) {
+    const total = state.data[coll].length;
+    const worst = new Map();
+    for (const it of state.issues) if (it.coll === coll) {
+      const s = CHECKS[it.code].sev, prev = worst.get(it.key);
+      if (prev === undefined || SEV_ORDER[s] < SEV_ORDER[prev]) worst.set(it.key, s);
+    }
+    const c = { error: 0, warn: 0, info: 0 };
+    for (const s of worst.values()) c[s]++;
+    const clean = total - c.error - c.warn - c.info;
+    const drafts = state.data[coll].filter(r => r.cms_status === 'draft').length;
+    const pct = n => total ? (n / total * 100).toFixed(2) + '%' : '0';
+    const div = document.createElement('div');
+    div.className = 'tile';
+    div.innerHTML = `<span class="label">${esc(COLL_LABEL[coll])}</span>
+      <span class="big">${total.toLocaleString()}<span class="muted small" style="font-family:var(--font)"> 件</span></span>
+      <span class="bar" aria-hidden="true"><span style="width:${pct(c.error)};background:var(--err)"></span><span style="width:${pct(c.warn)};background:var(--warn)"></span><span style="width:${pct(c.info)};background:var(--info)"></span><span style="width:${pct(clean)};background:var(--ok)"></span></span>
+      <span class="counts"><span class="pill error">要修正 ${c.error.toLocaleString()}</span><span class="pill warn">要確認 ${c.warn.toLocaleString()}</span><span class="pill info">参考 ${c.info.toLocaleString()}</span><span class="pill ok">問題なし ${clean.toLocaleString()}</span></span>
+      ${state.meta.source_kind === 'cms' ? `<span class="muted small">下書きのまま ${drafts.toLocaleString()}件</span>` : ''}`;
+    el.appendChild(div);
+  }
+}
+
+function renderTabs() {
+  const el = $('coll-tabs'); el.textContent = '';
+  for (const coll of Object.keys(COLS)) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = COLL_LABEL[coll]; b.setAttribute('aria-pressed', String(state.coll === coll));
+    b.addEventListener('click', () => { state.coll = coll; state.code = ''; state.shown = 200; renderAll(); });
+    el.appendChild(b);
+  }
+}
+
+function renderTypes() {
+  const tb = $('types').querySelector('tbody'); tb.textContent = '';
+  const counts = new Map();
+  for (const it of state.issues) if (it.coll === state.coll) {
+    if (!counts.has(it.code)) counts.set(it.code, new Set());
+    counts.get(it.code).add(it.key);
+  }
+  const codes = Object.keys(CHECKS).filter(c => CHECKS[c].coll === state.coll || CHECKS[c].coll === '*');
+  codes.sort((a, b) => SEV_ORDER[CHECKS[a].sev] - SEV_ORDER[CHECKS[b].sev] || (counts.get(b)?.size || 0) - (counts.get(a)?.size || 0));
+  for (const code of codes) {
+    const ch = CHECKS[code], n = counts.get(code)?.size || 0;
+    if (!n && (code.startsWith('diff_') || code === 'cms_draft') && state.meta.source_kind !== 'cms') continue;
+    const tr = document.createElement('tr');
+    if (state.code === code) tr.className = 'sel';
+    tr.innerHTML = `<td class="sev ${ch.sev}"></td><td><span class="pill ${n ? ch.sev : 'ok'}">${n ? SEV_LABEL[ch.sev] : 'OK'}</span> ${esc(ch.label)}</td><td class="small muted">${esc(COLL_LABEL[state.coll])}</td><td class="num">${n.toLocaleString()}</td><td class="small muted">${esc(ch.fix)}</td><td></td>`;
+    const cell = tr.lastElementChild;
+    if (n) {
+      const show = document.createElement('button'); show.type = 'button'; show.textContent = state.code === code ? '表示中' : '一覧';
+      show.addEventListener('click', () => { state.code = state.code === code ? '' : code; state.shown = 200; renderTypes(); renderRows(); $('rows-h').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      const ex = document.createElement('button'); ex.type = 'button'; ex.textContent = '書き出す';
+      ex.addEventListener('click', () => exportKeys(state.coll, [...counts.get(code)], `${state.coll}-${code}`));
+      const wrap = document.createElement('div'); wrap.className = 'toolbar'; wrap.style.flexWrap = 'nowrap';
+      wrap.append(show, ex); cell.appendChild(wrap);
+    }
+    tb.appendChild(tr);
+  }
+}
+
+function filteredRows() {
+  const coll = state.coll, q = state.q.trim().toLowerCase();
+  const list = [];
+  for (const [key, row] of state.rowMap[coll]) {
+    let iss = state.byKey.get(coll + '::' + key) || [];
+    if (state.code) { if (!iss.some(i => i.code === state.code)) continue; }
+    else if (!iss.length) continue;
+    if (state.sev && !iss.some(i => CHECKS[i.code].sev === state.sev)) continue;
+    if (state.maker && makerOf(coll, row) !== state.maker) continue;
+    if (q && !Object.values(row).some(v => String(v).toLowerCase().includes(q))) continue;
+    list.push({ key, row, iss });
+  }
+  // rows only known from the diff (CMS にあって CSV に無い etc.) are already in rowMap when sourced from CMS
+  list.sort((a, b) => Math.min(...a.iss.map(i => SEV_ORDER[CHECKS[i.code].sev])) - Math.min(...b.iss.map(i => SEV_ORDER[CHECKS[i.code].sev])) || a.key.localeCompare(b.key));
+  return list;
+}
+
+function rowColumns(coll) {
+  if (coll === 'televisions') return [['manufacturer', 'メーカー'], ['model', '型番'], ['screen_inches', '型'], ['weight_kg', '質量kg'], ['vesa', 'VESA'], ['release_date', '発売日'], ['cms_status', 'CMS']];
+  if (coll === 'stands') return [['manufacturer', 'メーカー'], ['sku', '品番'], ['stand_type', '種類'], ['max_weight_kg', '耐荷重kg'], ['vesa_patterns', '対応VESA'], ['cms_status', 'CMS']];
+  return [['television_id', 'テレビ'], ['stand_id', 'スタンド'], ['status', '区分'], ['evidence_type', '根拠'], ['checked_at', '確認日'], ['cms_status', 'CMS']];
+}
+function cellValue(coll, row, col) {
+  if (col === 'vesa') return blank(row.vesa_width_mm) && blank(row.vesa_height_mm) ? '' : `${row.vesa_width_mm || '—'}×${row.vesa_height_mm || '—'}`;
+  if (col === 'vesa_patterns') { const n = vesaSet(row.vesa_patterns).size; return n ? `${n}種類` : ''; }
+  return row[col] ?? '';
+}
+
+function renderRows() {
+  const coll = state.coll, cols = rowColumns(coll);
+  const thead = $('rows').querySelector('thead'), tb = $('rows').querySelector('tbody');
+  thead.innerHTML = `<tr><th class="sev" aria-label="重要度"></th>${cols.map(c => `<th>${esc(c[1])}</th>`).join('')}<th>点検結果</th></tr>`;
+  tb.textContent = '';
+  const list = filteredRows();
+  state.view = list;
+  $('rows-count').textContent = `${list.length.toLocaleString()}件${state.code ? `（${CHECKS[state.code].label}）` : ''}`;
+  const frag = document.createDocumentFragment();
+  for (const { row, iss } of list.slice(0, state.shown)) {
+    const worst = iss.reduce((s, i) => SEV_ORDER[CHECKS[i.code].sev] < SEV_ORDER[s] ? CHECKS[i.code].sev : s, 'info');
+    const tr = document.createElement('tr');
+    const cells = cols.map(([c]) => {
+      const v = cellValue(coll, row, c);
+      const isNum = ['screen_inches', 'weight_kg', 'max_weight_kg'].includes(c);
+      return `<td class="${isNum ? 'num' : c === 'model' || c === 'sku' || c.endsWith('_id') ? 'mono' : ''}">${blank(v) ? '<span class="muted">—</span>' : esc(v)}</td>`;
+    }).join('');
+    const pills = iss.map(i => `<span class="pill ${CHECKS[i.code].sev}" title="${esc(i.detail)}">${esc(CHECKS[i.code].label)}${i.detail ? `：${esc(i.detail.length > 60 ? i.detail.slice(0, 60) + '…' : i.detail)}` : ''}</span>`).join('');
+    tr.innerHTML = `<td class="sev ${worst}"></td>${cells}<td><div class="issues-cell">${pills}</div></td>`;
+    frag.appendChild(tr);
+  }
+  tb.appendChild(frag);
+  if (!list.length) tb.innerHTML = `<tr><td colspan="${cols.length + 2}" class="muted">該当する行はありません。</td></tr>`;
+  $('more').hidden = list.length <= state.shown;
+}
+
+function renderMakers() {
+  const sel = $('f-maker'), cur = state.maker;
+  const makers = [...new Set(state.data.televisions.map(r => r.manufacturer).concat(state.data.stands.map(r => r.manufacturer)))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'ja'));
+  sel.innerHTML = '<option value="">すべてのメーカー</option>' + makers.map(m => `<option value="${esc(m)}"${m === cur ? ' selected' : ''}>${esc(m)}</option>`).join('');
+}
+
+function renderAll() { renderTabs(); renderTypes(); renderRows(); }
+
+/* ---------- export ---------- */
+let downloads = null;
+function toCsv(coll, rows) {
+  const cols = COLS[coll];
+  const cell = v => { const s = v === undefined || v === null ? '' : String(v); return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  return '﻿' + [cols.join(','), ...rows.map(r => cols.map(c => cell(r[c])).join(','))].join('\r\n') + '\r\n';
+}
+async function saveFile(filename, text) {
+  const st = $('export-status');
+  if (!downloads) { st.className = 'status bad'; st.textContent = 'この画面ではファイルを保存できません。ブラウザか Claude のデスクトップアプリで開いてください。'; return; }
+  try {
+    const r = await downloads.save({ filename, data: text });
+    st.className = 'status good'; st.textContent = r.status === 'saved' ? `${filename} を保存しました。` : `${filename} を渡しました。`;
+  } catch (e) {
+    st.className = 'status bad';
+    st.textContent = e && e.code === 'declined' ?'保存を取り消しました。' : `保存できませんでした（${(e && e.code) || 'エラー'}）。`;
+  }
+}
+function exportKeys(coll, keys, name) {
+  const rows = keys.map(k => state.rowMap[coll].get(k)).filter(Boolean);
+  const date = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });
+  saveFile(`${name}-${date}.csv`, toCsv(coll, rows));
+}
+
+/* ---------- import ---------- */
+let db = null, user = null;
+let pending = null;
+
+function detectCollection(fields) {
+  for (const [coll, cols] of Object.entries(COLS)) if (cols.every(c => fields.includes(c))) return coll;
+  return null;
+}
+function sameValue(field, a, b) {
+  a = String(a ?? '').trim(); b = String(b ?? '').trim();
+  if (NUMERIC.has(field) && a !== '' && b !== '') return Number(a) === Number(b);
+  if (field === 'vesa_patterns') return [...vesaSet(a)].sort().join(';') === [...vesaSet(b)].sort().join(';');
+  return a === b;
+}
+const KIND = {
+  new: { label: '新規（CMS に下書きで追加）', how: 'main にマージすると CMS import が下書きで登録します。', pill: 'info' },
+  fill: { label: '空欄を埋める', how: 'マージ後に CMS import を fill_blanks（公開済みも直すなら include_published）で手動実行して反映します。', pill: 'ok' },
+  upgrade: { label: '候補→確認済み', how: 'マージ後の CMS import が自動で反映します。', pill: 'ok' },
+  date: { label: '発売日の変更', how: 'マージ後に CMS import を fill_blanks・include_published・overwrite_release_date で手動実行して反映します。', pill: 'ok' },
+  manual: { label: '管理画面での修正が必要', how: '既存の値の変更は CSV から取り込めません（取込全体が止まります）。管理画面で直してから CSV を合わせます。', pill: 'warn' },
+  invalid: { label: '取り込めない', how: '下の点検結果の「要修正」を直してから取り込み直してください。', pill: 'error' },
+};
+function classify(coll, row) {
+  const key = keyOf(coll, row), cur = state.rowMap[coll].get(key);
+  const errors = checkRow(coll, row, state.ctx).filter(i => CHECKS[i.code].sev === 'error' && i.code !== 'cms_draft');
+  if (coll === 'compatibility' && !['confirmed', 'candidate', 'incompatible', 'unknown'].includes(String(row.status).trim())) errors.push({ code: 'bad_status', detail: row.status });
+  const changes = [];
+  if (cur) for (const c of COLS[coll]) if (!sameValue(c, row[c], cur[c])) changes.push({ field: c, before: String(cur[c] ?? '').trim(), after: String(row[c] ?? '').trim() });
+  let kind;
+  if (errors.length) kind = 'invalid';
+  else if (!cur) kind = 'new';
+  else if (!changes.length) kind = null;
+  else if (changes.every(ch => ch.before === '' && ch.after !== '')) kind = 'fill';
+  else if (coll === 'compatibility' && cur.status === 'candidate' && String(row.status).trim() === 'confirmed' && INDIVIDUAL.has(String(row.evidence_type).trim())
+    && changes.every(ch => ['status', 'evidence_type', 'evidence_url', 'checked_at', 'notes'].includes(ch.field) && ch.after !== '')) kind = 'upgrade';
+  else if (coll === 'televisions' && changes.every(ch => ch.field === 'release_date' || (ch.before === '' && ch.after !== ''))) kind = 'date';
+  else kind = 'manual';
+  return { key, kind, changes, errors, row };
+}
+
+async function handleFile(file) {
+  const box = $('import-result');
+  box.hidden = false;
+  box.innerHTML = '<div class="muted">読み込んでいます…</div>';
+  let text;
+  try { text = await file.text(); } catch { box.innerHTML = '<div class="status bad">ファイルを読めませんでした。</div>'; return; }
+  const parsed = parseCsv(text);
+  const coll = detectCollection(parsed.fields);
+  if (!coll) { box.innerHTML = `<div class="status bad">見出しが televisions・stands・compatibility のどれとも一致しません。書き出した CSV の1行目を変えずに取り込んでください。</div>`; return; }
+  if (parsed.errors.length) { box.innerHTML = `<div class="status bad">CSV の形式に誤りがあります（${esc(parsed.errors[0].message)}、${parsed.errors[0].row + 2}行目付近）。</div>`; return; }
+  const seen = new Set(), results = [];
+  for (const row of parsed.rows) {
+    for (const k of Object.keys(row)) if (typeof row[k] === 'string') row[k] = row[k].trim();
+    const r = classify(coll, row);
+    if (seen.has(r.key)) { r.kind = 'invalid'; r.errors.push({ code: 'dup', detail: '同じ行が2回あります' }); }
+    seen.add(r.key);
+    if (r.kind) results.push(r);
+  }
+  pending = { coll, filename: file.name, results, total: parsed.rows.length };
+  renderImport();
+}
+
+function renderImport() {
+  const box = $('import-result'), p = pending;
+  const groups = {};
+  for (const r of p.results) (groups[r.kind] = groups[r.kind] || []).push(r);
+  const unchanged = p.total - p.results.length;
+  const order = ['invalid', 'manual', 'new', 'fill', 'upgrade', 'date'];
+  const summary = order.filter(k => groups[k]).map(k => `<li><span><span class="pill ${KIND[k].pill}">${esc(KIND[k].label)}</span> <span class="muted small">${esc(KIND[k].how)}</span></span><b class="num">${groups[k].length.toLocaleString()}</b></li>`).join('');
+  const sample = p.results.slice(0, 300).map(r => {
+    const ch = r.changes.length ? r.changes.map(c => `<div class="change">${esc(c.field)}: <del>${esc(c.before || '（空欄）')}</del> → <ins>${esc(c.after || '（空欄）')}</ins></div>`).join('') : '<span class="muted small">新しい行</span>';
+    const er = r.errors.map(e => `<span class="pill error">${esc((CHECKS[e.code] && CHECKS[e.code].label) || (e.code === 'bad_status' ? '区分の値が不正' : e.detail || e.code))}${e.detail && CHECKS[e.code] ? '：' + esc(e.detail) : ''}</span>`).join('');
+    return `<tr><td class="sev ${r.kind === 'invalid' ? 'error' : r.kind === 'manual' ? 'warn' : 'info'}"></td><td class="mono small">${esc(r.key)}</td><td><span class="pill ${KIND[r.kind].pill}">${esc(KIND[r.kind].label)}</span></td><td>${ch}${er ? `<div class="issues-cell">${er}</div>` : ''}</td></tr>`;
+  }).join('');
+  const savable = p.results.filter(r => r.kind !== 'invalid');
+  box.innerHTML = `
+    <div class="grid2">
+      <div style="display:grid;gap:6px"><div><b>${esc(p.filename)}</b> <span class="muted small">（${esc(COLL_LABEL[p.coll])}・${p.total.toLocaleString()}行、変更なし ${unchanged.toLocaleString()}行）</span></div>
+      <ul class="kind-list">${summary || '<li class="muted">CMS と同じ内容でした。取り込む変更はありません。</li>'}</ul></div>
+      <div style="display:grid;gap:8px;align-content:start">
+        <div class="note">「修正依頼として保存」すると、Claude が次の作業で data/*.csv に反映して PR を作ります。取り込めない行は保存されません。</div>
+        <div class="toolbar"><button class="primary" id="save-req" type="button" ${savable.length ? '' : 'disabled'}>修正依頼として保存（${savable.length.toLocaleString()}行）</button><button id="cancel-imp" type="button">取り消す</button></div>
+        <div class="status" id="save-status" role="status"></div>
+      </div>
+    </div>
+    ${p.results.length ? `<div class="table-scroll" style="max-height:420px"><table><thead><tr><th class="sev"></th><th>行</th><th>反映方法</th><th>変更・点検結果</th></tr></thead><tbody>${sample}</tbody></table></div>${p.results.length > 300 ? `<div class="muted small">先頭300行を表示しています。</div>` : ''}` : ''}`;
+  $('cancel-imp').addEventListener('click', () => { pending = null; box.hidden = true; box.textContent = ''; $('file').value = ''; });
+  $('save-req').addEventListener('click', saveRequest);
+}
+
+async function saveRequest() {
+  const st = $('save-status'), btn = $('save-req');
+  if (!db) { st.className = 'status bad'; st.textContent = '保存先に接続できません。claude.ai にサインインして開いてください。'; return; }
+  const p = pending, rows = p.results.filter(r => r.kind !== 'invalid').map(r => ({ key: r.key, kind: r.kind, changes: r.changes, row: Object.fromEntries(COLS[p.coll].map(c => [c, r.row[c] ?? ''])) }));
+  btn.disabled = true; st.className = 'status'; st.textContent = '保存しています…';
+  try {
+    const by = user ? await user.id().catch(() => null) : null;
+    const counts = {}; for (const r of rows) counts[r.kind] = (counts[r.kind] || 0) + 1;
+    const ref = db.collection('requests').doc();
+    const chunks = [];
+    let cur = [], size = 0;
+    for (const r of rows) {
+      const s = JSON.stringify(r).length;
+      if (cur.length && size + s > 180000) { chunks.push(cur); cur = []; size = 0; }
+      cur.push(r); size += s;
+    }
+    if (cur.length) chunks.push(cur);
+    for (let i = 0; i < chunks.length; i++) await db.doc(`requests/${ref.id}/chunks/${String(i).padStart(4, '0')}`).set({ index: i, rows: chunks[i] });
+    await ref.set({ created_at: new Date().toISOString(), by, filename: p.filename, collection: p.coll, counts, rows: rows.length, chunks: chunks.length, status: 'pending', note: '' });
+    st.className = 'status good'; st.textContent = `修正依頼を保存しました（${rows.length.toLocaleString()}行）。`;
+    pending = null; $('file').value = '';
+  } catch (e) {
+    btn.disabled = false;
+    st.className = 'status bad';
+    st.textContent = e && e.code === 'permission_denied' ? '保存する権限がありません。編集できるメンバーに依頼してください。'
+      : e && e.code === 'quota_exceeded' ? '保存できる件数の上限に達しました。反映済みの依頼を Claude に片付けてもらってください。'
+      : `保存できませんでした（${(e && e.code) || 'エラー'}）。`;
+  }
+}
+
+const REQ_STATUS = { pending: ['warn', '反映待ち'], applied: ['ok', '反映済み'], rejected: ['plain', '見送り'] };
+function startRequests() {
+  const el = $('requests');
+  if (!db) { el.innerHTML = '<div class="muted small">claude.ai にサインインすると、保存した修正依頼が表示されます。</div>'; return; }
+  const timer = setTimeout(() => { el.innerHTML = '<div class="muted small">修正依頼の保存先にまだ接続できません。</div>'; }, 10000);
+  db.collection('requests').orderBy('created_at', 'desc').limit(50).onSnapshot(async snap => {
+    if (!snap.metadata || !snap.metadata.fromCache) clearTimeout(timer);
+    if (snap.empty) { el.innerHTML = '<div class="muted small">まだ修正依頼はありません。上で CSV を取り込んで保存すると、ここに並びます。</div>'; return; }
+    const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    let names = {};
+    try { const ids = [...new Set(docs.map(d => d.by).filter(Boolean))]; if (user && ids.length) names = await user.profiles(ids); } catch { names = {}; }
+    const rows = docs.map(d => {
+      const [cls, label] = REQ_STATUS[d.status] || ['plain', d.status || '—'];
+      const counts = Object.entries(d.counts || {}).map(([k, n]) => `<span class="pill ${KIND[k] ? KIND[k].pill : 'plain'}">${esc(KIND[k] ? KIND[k].label : k)} ${Number(n).toLocaleString()}</span>`).join('');
+      const who = d.by && names[d.by] ? names[d.by].name : '';
+      return `<tr><td class="mono small">${esc(fmtTime(d.created_at))}</td><td>${esc(who || '—')}</td><td>${esc(d.filename || '')}<div class="muted small">${esc(COLL_LABEL[d.collection] || d.collection || '')}・${Number(d.rows || 0).toLocaleString()}行</div></td><td><div class="issues-cell">${counts}</div></td><td><span class="pill ${cls}">${esc(label)}</span>${d.note ? `<div class="muted small">${esc(d.note)}</div>` : ''}</td></tr>`;
+    }).join('');
+    el.innerHTML = `<div class="table-scroll"><table><thead><tr><th>保存日時</th><th>保存した人</th><th>ファイル</th><th>内訳</th><th>状態</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }, () => { clearTimeout(timer); el.innerHTML = '<div class="muted small">修正依頼を読み込めませんでした。</div>'; });
+}
+
+/* ---------- boot ---------- */
+function wire() {
+  $('f-maker').addEventListener('change', e => { state.maker = e.target.value; state.shown = 200; renderRows(); });
+  $('f-sev').addEventListener('change', e => { state.sev = e.target.value; state.shown = 200; renderRows(); });
+  let t; $('f-q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; state.shown = 200; renderRows(); }, 200); });
+  $('more').addEventListener('click', () => { state.shown += 300; renderRows(); });
+  $('clear-filter').addEventListener('click', () => { state.code = ''; state.maker = ''; state.sev = ''; state.q = ''; $('f-q').value = ''; $('f-sev').value = ''; renderMakers(); renderAll(); });
+  $('export-view').addEventListener('click', () => { if (state.view && state.view.length) exportKeys(state.coll, state.view.map(v => v.key), `${state.coll}-selected`); });
+  const drop = $('drop'), file = $('file');
+  file.addEventListener('change', () => { if (file.files[0]) handleFile(file.files[0]); });
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) handleFile(f); });
+}
+
+async function boot() {
+  wire();
+  try {
+    const [tv, st, cp, det, spec, diff, meta] = await Promise.all([
+      getText('data/televisions.csv'), getText('data/stands.csv'), getText('data/compatibility.csv'),
+      getText('data/tv-details.csv'), getText('data/stand-specs.csv'), getText('data/csv-diff.json'), getText('data/meta.json'),
+    ]);
+    state.meta = JSON.parse(meta);
+    state.data = {
+      televisions: parseCsv(tv).rows, stands: parseCsv(st).rows, compatibility: parseCsv(cp).rows,
+      details: parseCsv(det).rows, specs: parseCsv(spec).rows, diff: JSON.parse(diff),
+    };
+    analyse();
+    renderSource(); renderTiles(); renderMakers(); renderAll();
+  } catch (e) {
+    $('source').innerHTML = `<span class="status bad">データを読み込めませんでした：${esc(e.message || e)}</span>`;
+  }
+}
+boot();
+(async () => {
+  if (!window.claude || !window.claude.use) { startRequests(); return; }
+  [downloads, db, user] = await Promise.all([claude.use('downloads'), claude.use('db'), claude.use('user')]);
+  startRequests();
+})();
+</script>
