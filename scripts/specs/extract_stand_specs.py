@@ -38,6 +38,23 @@ ANGLES = {
 }
 
 
+# 公式の商品名から判定できなかった設置タイプ（運営者が決めたもの・2026-11-28）。作り直しても消えないようにここで管理する。
+STYLE_OVERRIDES = {
+    'CR-PLKG20BK': 'wall_arm',
+    'CR-PL46W': 'floor_caster',
+    'CR-PL39BK': 'floor_caster',
+    'CR-PL35BK': 'floor_caster',
+    'CR-PL25BK': 'floor_caster',
+    'CR-PL15N': 'floor_caster',
+    'CR-PL102SCBK': 'floor_caster',
+    'CR-LAST9': 'floor_caster',
+    'CR-LAST36': 'floor',
+    'CR-LAST30': 'floor_caster',
+    'CR-LAST3': 'floor_caster',
+    'CR-LAST18': 'floor_caster',
+}
+
+
 def text(fragment: str) -> str:
     fragment = re.sub(r'<br\s*/?>', '\n', fragment, flags=re.I)
     return html.unescape(re.sub(r'<[^>]+>', '', fragment)).replace('\r', '').strip()
@@ -238,6 +255,9 @@ for stand in stands:
         elif re.search(r'ロータイプ', name): style = 'low'
         elif casters == 1: style = 'floor_caster'
         elif casters == 0: style = 'floor'
+    if sku in STYLE_OVERRIDES:
+        style = STYLE_OVERRIDES[sku]
+        ev.append(f'  style: 運営者の判断 {style}')
     ev.append(f'  → style={style or "空欄"} 昇降={height_adjust or "空欄"} 対応={lo}-{hi}型 W={fmt(width)} D={fmt(dmin)}-{fmt(dmax)} H={fmt(hmin)}-{fmt(hmax)} 重量={fmt(weight)} チルト={tilt} 首振り={swivel}')
 
     rows.append({
