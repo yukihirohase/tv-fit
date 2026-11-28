@@ -17,13 +17,15 @@ awk -F, 'NR>1{print $8}' data/televisions.csv | sort -u | while read url; do
 ## 2. 下書きを作る
 
 ```sh
-python3 -I scripts/specs/extract_stand_specs.py tmp/sanwa data/stands.csv tmp/stand-specs.csv tmp/stand-evidence.txt
+python3 -I scripts/specs/extract_stand_specs.py tmp/sanwa data/stands.csv tmp/stand-specs.csv tmp/stand-evidence.txt data/stand-specs.csv
 python3 -I scripts/specs/extract_tv_details.py tmp/tv data/televisions.csv tmp/tv-details.csv tmp/tv-evidence.txt
 ```
 
 `*-evidence.txt` に、各値をどの記載から取ったか（空欄の理由）が出る。確認してから `data/` へコピーする。
 
 ## 方針
+
+- 5つ目の引数に今の `data/stand-specs.csv` を渡すと、運営者が書いた `one_liner` を引き継ぐ（設置タイプの運営者判断は `STYLE_OVERRIDES`）。
 
 - 公式に明記された値だけを使う。読めない・食い違う値は空欄（`spec_note`／`detail_note` に理由）。
 - スタンドの角度（`tilt`・`swivel`）は表記がまちまちなので、`extract_stand_specs.py` の `ANGLES` に公式の文言を書き写して管理する。
