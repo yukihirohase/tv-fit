@@ -14,7 +14,7 @@ TV FIT ダッシュボード（https://claude.ai/artifact/EvDDZssreUegZdo8eBfaFR
 1. Google Cloud コンソールで「API とサービス」→「ライブラリ」を開き、**Google Search Console API** を有効にする（GA4 を使うときは **Google Analytics Data API** も）。
 2. 「Google Auth Platform」で次を設定する。
    - ブランディング：アプリ名（例：TV FIT ダッシュボード）とサポートメールを入れる。
-   - 対象：**内部**（組織内のアカウントだけが使うので Google の審査は不要）。
+   - 対象：**外部**にし、公開ステータスを**本番環境**にする（「アプリを公開」）。ログインするのが組織外の Gmail アカウントだと「内部」では `org_internal` で弾かれる。「テスト中」のままだとトークンが7日で切れ、毎日の更新が止まる。審査は受けないので、ログイン時に「Google で確認されていません」と出るが、「詳細」→「（安全ではないページ）に移動」で進める。
    - クライアント：「クライアントを作成」→ 種類「**デスクトップ アプリ**」。作成後に JSON をダウンロードし、`%USERPROFILE%\.tv-fit\google-oauth-client.json` に保存する。
 3. ログインする。ブラウザで Google の画面が開くので、Search Console（と GA4）を見られるアカウントで「許可」を押す。
 
@@ -49,4 +49,4 @@ Search Console のデータは2〜3日遅れで確定する。スクリプトは
 
 ### 毎朝の自動更新
 
-Claude デスクトップアプリの定期タスクで、上のスクリプトを実行 → `analytics` に書き込む。アプリが閉じていた日は、次に開いたときに実行される。
+Claude デスクトップアプリの定期タスク「【毎朝】TV FIT 検索流入データ更新」（`tv-fit-search-console-daily`、毎日 8:00）で、上のスクリプトを実行 → `analytics` に書き込む。アプリが閉じていた日は、次に開いたときに実行される。ログインが切れたと報告されたら `node tools/analytics/google-login.mjs` で再ログインする。
