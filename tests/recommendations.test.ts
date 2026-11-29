@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { loadCatalog } from '../src/lib/csv';
 import type { Compatibility, Stand } from '../src/lib/data';
 import type { Offer } from '../src/lib/offers';
-import { categoryOf, recommend, type CandidateEntry } from '../src/lib/recommendations';
+import { categoryOf, conclusionItems, recommend, type CandidateEntry } from '../src/lib/recommendations';
 import { parseCsv, parseStandSpecs, standSpec, type StandSpec } from '../src/lib/stand-specs';
 
 const fixtures = loadCatalog(resolve('fixtures/catalog'), { allowFixtures: true });
@@ -79,5 +79,63 @@ describe('stand-specs.csv reader', () => {
     for (const s of stands) expect(standSpec(s.id), s.id).not.toBeNull();
     expect(standSpec('sanwa-100-pl035')?.oneLiner).toBeTruthy();
     expect(() => parseStandSpecs('wrong,header\n')).toThrow('見出し');
+  });
+});
+
+describe('conclusion carousel items', () => {
+  it('merges a product picked for several reasons into one block, keeping the label order', () => {
+    const specs = new Map<string, StandSpec>([['w', spec('wall_close', '壁際に')], ['c', spec('floor_caster')], ['m', spec('wall_fixed')]]);
+    const entries = [
+      entry(stand('w'), 'confirmed', [offer('w', 9000)]),
+      entry(stand('c'), 'candidate', [offer('c', 20000)]),
+      entry(stand('m', { stand_type: 'wall' }), 'confirmed', [offer('m', 3000)]),
+    ];
+    const recs = recommend(tv, entries, id => specs.get(id) ?? null, () => null, now);
+    const items = conclusionItems(tv, recs, id => specs.get(id)?.oneLiner ?? null);
+    expect(items.map(item => [item.entry.stand.id, item.labels.map(label => label.key)])).toEqual([
+      ['w', ['wall_close', 'cheapest-stand']],
+      ['c', ['floor_caster']],
+      ['m', ['wall', 'cheapest-wall']],
+    ]);
+    expect(items[0]).toMatchObject({ status: 'confirmed', marginKg: 20, oneLiner: '壁際に', cheapest: { priceJpy: 9000, shopName: 'サンワダイレクト' } });
+    expect(items[1]).toMatchObject({ status: 'candidate', cheapest: null });
+  });
+
+  it('adds a cheapest-only product as its own block', () => {
+    const specs = new Map<string, StandSpec>([['w', spec('wall_close')], ['x', spec('floor')]]);
+    const recs = recommend(tv, [entry(stand('w'), 'confirmed', [offer('w', 30000)]), entry(stand('x'), 'confirmed', [offer('x', 5000)])], id => specs.get(id) ?? null, () => null, now);
+    expect(conclusionItems(tv, recs, () => null).map(item => [item.entry.stand.id, item.labels.map(label => label.text)])).toEqual([
+      ['w', ['壁寄せならこれ']],
+      ['x', ['最安のスタンド']],
+    ]);
+  });
+});
+
+describe('conclusion carousel rendering', () => {
+  it('shows one block per product with price, purchase buttons and PR, but loads no impression pixels', async () => {
+    const { experimental_AstroContainer: AstroContainer } = await import('astro/container');
+    const { load } = await import('cheerio');
+    const { default: ConclusionBlock } = await import('../src/components/ConclusionBlock.astro');
+    const ad = { ...offer('w', 9000), affiliate_url: 'https://ck.jp.ap.valuecommerce.com/servlet/referral?vs=1&vp=2', pv_img_url: 'https://ad.jp.ap.valuecommerce.com/servlet/gifbanner?vs=1&vp=2' };
+    const specs = new Map<string, StandSpec>([['w', spec('wall_close')]]);
+    const recs = recommend(tv, [entry({ ...stand('w'), product_url: 'https://direct.sanwa.co.jp/ItemPage/w' }, 'confirmed', [ad])], id => specs.get(id) ?? null, () => null, now);
+    const container = await AstroContainer.create();
+    const $ = load(await container.renderToString(ConclusionBlock, { props: { television: tv, name: 'X', recommendations: recs, directIds: null, now } }));
+    expect($('.conclusion-card').length).toBe(1);
+    expect($('.conclusion-label').map((_, node) => $(node).text()).get()).toEqual(['壁寄せならこれ', '最安のスタンド']);
+    expect($('.offer-price').text()).toContain('¥9,000');
+    expect($('[data-affiliate-link]').attr('href')).toBe(ad.affiliate_url);
+    expect($('[data-affiliate-link]').attr('data-placement')).toBe('conclusion');
+    expect($('.pr-label').length).toBe(1);
+    expect($('.ad-pixel').length).toBe(0);
+    expect($('[data-conclusion-link]').attr('href')).toBe('#stand-w');
+  });
+
+  it('renders nothing without recommendations', async () => {
+    const { experimental_AstroContainer: AstroContainer } = await import('astro/container');
+    const { default: ConclusionBlock } = await import('../src/components/ConclusionBlock.astro');
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(ConclusionBlock, { props: { television: tv, name: 'X', recommendations: { picks: [], cheapest: { stand: null, wall: null } }, now } });
+    expect(html).not.toContain('conclusion-card');
   });
 });

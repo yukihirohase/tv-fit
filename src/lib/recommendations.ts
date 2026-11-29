@@ -129,3 +129,41 @@ export function recommend(
   };
   return { picks, cheapest: { stand: cheapestOf(false), wall: cheapestOf(true) } };
 }
+
+/** カルーセルの1ブロック。同じ商品が複数の観点（おすすめ・最安）で選ばれたら1つにまとめ、ラベルを並べる。 */
+export interface ConclusionItem {
+  entry: CandidateEntry;
+  /** 例：「壁寄せならこれ」「最安のスタンド」。選ばれた順。 */
+  labels: { key: PickCategory | 'cheapest-stand' | 'cheapest-wall'; text: string }[];
+  status: 'confirmed' | 'candidate';
+  marginKg: number | null;
+  oneLiner: string | null;
+  /** 最安として選ばれたときの価格（カードの代表価格と販売店が違うことがあるので別に持つ）。 */
+  cheapest: Omit<Cheapest, 'entry'> | null;
+}
+
+export function conclusionItems(tv: Television, recommendations: Recommendations, oneLinerOf: (standId: string) => string | null): ConclusionItem[] {
+  const items: ConclusionItem[] = [];
+  const itemFor = (entry: CandidateEntry) => {
+    let item = items.find(existing => existing.entry.stand.id === entry.stand.id);
+    if (!item) {
+      item = {
+        entry, labels: [],
+        status: entry.compatibility?.status === 'confirmed' ? 'confirmed' : 'candidate',
+        marginKg: tv.weight_kg === null ? null : Math.round((entry.stand.max_weight_kg - tv.weight_kg) * 10) / 10,
+        oneLiner: oneLinerOf(entry.stand.id),
+        cheapest: null,
+      };
+      items.push(item);
+    }
+    return item;
+  };
+  for (const pick of recommendations.picks) itemFor(pick.entry).labels.push({ key: pick.category, text: `${pick.label}ならこれ` });
+  for (const [key, text, found] of [['cheapest-stand', '最安のスタンド', recommendations.cheapest.stand], ['cheapest-wall', '最安の壁掛け金具', recommendations.cheapest.wall]] as const) {
+    if (!found) continue;
+    const item = itemFor(found.entry);
+    item.labels.push({ key, text });
+    item.cheapest = { priceJpy: found.priceJpy, shopName: found.shopName, priceAt: found.priceAt };
+  }
+  return items;
+}

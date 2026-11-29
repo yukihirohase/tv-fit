@@ -1,36 +1,62 @@
 ---
-import type { Recommendations } from '../lib/recommendations';
+import type { Television } from '../lib/data';
+import { conclusionItems, type Recommendations } from '../lib/recommendations';
+import { fitBreakdown } from '../lib/fit';
+import { cardMedia } from '../lib/structured-data';
+import { displayOffer } from '../lib/offers';
+import { standSpec } from '../lib/stand-specs';
+import type { VcIds } from '../lib/direct-affiliate';
+import StatusBadge from './StatusBadge.astro';
+import StandPurchase from './StandPurchase.astro';
 /**
- * 型番ページ冒頭の結論ブロック（選び方は src/lib/recommendations.ts）。
- * 商品名は同じページの商品カードへのリンク（購入先へのリンクではないので PR 表示は要らない）。
+ * 型番ページ冒頭の結論ブロック（選び方は src/lib/recommendations.ts）。観点ごとのおすすめを1商品1ブロックで
+ * 横に並べたカルーセル。同じ商品が複数の観点で選ばれたら1ブロックにまとめる。
+ * 価格・在庫・購入ボタンは商品カードと同じ StandPurchase で出し、計測用ピクセルは商品カード側だけで読む。
+ * JS が無くても横スクロールで全ブロックを見られる（前後ボタンは src/scripts/carousel.ts が出す）。
  */
-interface Props { name: string; recommendations: Recommendations }
-const { name, recommendations: { picks, cheapest } } = Astro.props;
-const status = { confirmed: '確認済み', candidate: '仕様上適合' } as const;
+interface Props { television: Television; name: string; recommendations: Recommendations; directIds?: VcIds | null; now: Date }
+const { television, name, recommendations, directIds, now } = Astro.props;
+const items = conclusionItems(television, recommendations, id => standSpec(id)?.oneLiner ?? null);
+const standType = { floor: 'フロアスタンド', tabletop: '卓上スタンド', wall: '壁掛け金具' } as const;
 const yen = (value: number) => `¥${value.toLocaleString('ja-JP')}`;
-const cheapestRows = [
-  { key: 'cheapest-stand', label: '最安のスタンドは', item: cheapest.stand },
-  { key: 'cheapest-wall', label: '最安の壁掛け金具は', item: cheapest.wall },
-].filter(row => row.item !== null);
 ---
-{(picks.length > 0 || cheapestRows.length > 0) && <section class="conclusion" aria-labelledby="conclusion-title">
-  <h2 id="conclusion-title">{name} のおすすめ</h2>
-  <dl class="conclusion-list">
-    {picks.map(pick => <div class="conclusion-row" data-pick={pick.category}>
-      <dt>{pick.label}なら</dt>
-      <dd>
-        <a href={`#stand-${pick.entry.stand.id}`} data-conclusion-link={pick.category}>{pick.entry.stand.manufacturer} {pick.entry.stand.sku}</a>
-        <span class="conclusion-reason">{status[pick.status]}{pick.marginKg !== null && `・耐荷重に${pick.marginKg}kg余裕`}</span>
-        {pick.oneLiner && <span class="conclusion-note">{pick.oneLiner}</span>}
-      </dd>
-    </div>)}
-    {cheapestRows.map(({ key, label, item }) => <div class="conclusion-row" data-pick={key}>
-      <dt>{label}</dt>
-      <dd>
-        <a href={`#stand-${item!.entry.stand.id}`} data-conclusion-link={key}>{item!.entry.stand.manufacturer} {item!.entry.stand.sku}</a>
-        <span class="conclusion-reason">{yen(item!.priceJpy)}（税込・{item!.shopName}{item!.priceAt && `・${item!.priceAt}`}）</span>
-      </dd>
-    </div>)}
-  </dl>
+{items.length > 0 && <section class="conclusion" aria-labelledby="conclusion-title" data-carousel>
+  <div class="conclusion-head">
+    <h2 id="conclusion-title">{name} のおすすめ</h2>
+    <span class="carousel-status" aria-live="polite" hidden data-carousel-status></span>
+  </div>
+  {/* 前後ボタンはブロックの縦中央に重ねる。JS が動くときだけ出す（src/scripts/carousel.ts）。 */}
+  <div class="carousel-viewport">
+  <button type="button" class="carousel-button carousel-prev" aria-label="前のおすすめ" hidden data-carousel-prev>‹</button>
+  <button type="button" class="carousel-button carousel-next" aria-label="次のおすすめ" hidden data-carousel-next>›</button>
+  <ul class="conclusion-track" role="list" tabindex="0" aria-label={`${name} のおすすめ（横にスクロールできます）`} data-carousel-track>
+    {items.map((item, index) => {
+      const { stand } = item.entry;
+      const { image } = cardMedia(stand, item.entry.offer, item.entry.offers, now);
+      const fit = fitBreakdown(television, stand);
+      // 最安の価格がカードの価格（代表の販売店）と同じなら、同じ金額を2回出さない。
+      const sale = displayOffer(item.entry.offer, now);
+      const cheapestNote = item.cheapest && !(sale?.price_jpy === item.cheapest.priceJpy && sale.shopName === item.cheapest.shopName) ? item.cheapest : null;
+      return <li class="conclusion-card" data-pick={item.labels.map(label => label.key).join(' ')} aria-label={`${index + 1} / ${items.length}：${item.labels.map(label => label.text).join('・')}`}>
+        <p class="conclusion-labels">{item.labels.map(label => <span class:list={['conclusion-label', label.key.startsWith('cheapest') && 'conclusion-label-price']}>{label.text}</span>)}</p>
+        {image
+          ? <a class="conclusion-image" href={`#stand-${stand.id}`} tabindex="-1" aria-hidden="true"><img src={image} alt="" width="240" height="180" loading="lazy" decoding="async" referrerpolicy="no-referrer"/></a>
+          : <div class="conclusion-image conclusion-image-empty" aria-hidden="true">画像なし</div>}
+        <div class="conclusion-card-heading"><StatusBadge status={item.status}/><span class="product-type">{standType[stand.stand_type]}</span></div>
+        <p class="conclusion-maker">{stand.manufacturer}</p>
+        <h3 class="conclusion-name"><a href={`#stand-${stand.id}`} data-conclusion-link={item.labels[0]!.key}>{stand.sku}</a></h3>
+        {item.oneLiner && <p class="conclusion-note">{item.oneLiner}</p>}
+        <ul class="conclusion-facts">
+          {item.marginKg !== null && <li class:list={[item.marginKg >= 0 ? 'fit-ok' : 'fit-ng']}>耐荷重 {stand.max_weight_kg} kg（余裕 {item.marginKg} kg）</li>}
+          {fit.vesaMatch !== null && <li class:list={[fit.vesaMatch ? 'fit-ok' : 'fit-ng']}>VESA {television.vesa_width_mm}×{television.vesa_height_mm} {fit.vesaMatch ? '対応' : '対応表になし'}</li>}
+          {cheapestNote && <li class="conclusion-cheapest">最安 {yen(cheapestNote.priceJpy)}（税込・{cheapestNote.shopName}{cheapestNote.priceAt && `・${cheapestNote.priceAt}`}）</li>}
+        </ul>
+        <StandPurchase television={television} stand={stand} status={item.status} offer={item.entry.offer} offers={item.entry.offers} directIds={directIds} now={now} placement="conclusion"/>
+        <a class="conclusion-detail" href={`#stand-${stand.id}`}>適合の根拠・詳しい仕様</a>
+      </li>;
+    })}
+  </ul>
+  </div>
   <p class="conclusion-method">選び方：一覧の商品から、確認済み → 在庫あり → 耐荷重に本体重量の20%以上の余裕 → 売れ筋 → 価格の順に選んでいます。広告報酬は考慮していません。価格・在庫は表示時点のもので、最新は購入先でご確認ください。</p>
 </section>}
+<script>import '../scripts/carousel';</script>

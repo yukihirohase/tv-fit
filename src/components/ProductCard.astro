@@ -2,16 +2,15 @@
 import type {Television, Stand, Compatibility} from '../lib/data';
 import {fitBreakdown} from '../lib/fit';
 import {confirmedNotesText, candidateSpecLine, candidateFitText, candidateCondition} from '../lib/compatibility-notes';
-import {displayOffer, availabilityLabels, malls, mallSearchQuery, shopForUrl, YAHOO_SHOP, type Offer} from '../lib/offers';
-import {mallPagesFor} from '../lib/mall-links';
-import {directMyLink, type VcIds} from '../lib/direct-affiliate';
+import type {Offer} from '../lib/offers';
+import type {VcIds} from '../lib/direct-affiliate';
 import {cardMedia} from '../lib/structured-data';
 import StatusBadge from './StatusBadge.astro';
 import Icon from './Icon.astro';
+import StandPurchase from './StandPurchase.astro';
 /** now：価格の新しさの判定に使う日時。型番ページの構造化データと同じ値を渡す。 */
 interface Props { television:Television; stand:Stand; compatibility:Compatibility|null; offer?:Offer|null; offers?:readonly Offer[]; directIds?:VcIds|null; now?:Date; }
 const {television,stand,compatibility,offer,offers,directIds,now = new Date()} = Astro.props;
-const sale = displayOffer(offer, now);
 const status = compatibility?.status ?? 'unknown';
 const standType = {floor:'フロアスタンド', tabletop:'卓上スタンド', wall:'壁掛け金具'};
 const fit = fitBreakdown(television, stand);
@@ -19,37 +18,7 @@ const tvVesa = fit.vesaMatch === null ? null : `${television.vesa_width_mm} × $
 const allPatterns = stand.vesa_patterns.map(p=>`${p.width} × ${p.height}`).join(' / ');
 const notes = compatibility?.notes ? (status === 'confirmed' ? confirmedNotesText(compatibility.notes) : compatibility.notes) : '';
 const condition = status === 'candidate' && compatibility?.notes ? candidateCondition(compatibility.notes) : null;
-// offer は在庫・価格の表示に使う代表の1件。購入ボタンは販売店ごとの記録（offers）から作る。
 const shopOffers = offers ?? (offer ? [offer] : []);
-const directShop = stand.product_url ? shopForUrl(stand.product_url) : null;
-const direct = displayOffer(shopOffers.find(item => item.shop === directShop && item.shop !== YAHOO_SHOP), now);
-// ASP の商品データにアフィリエイトリンクがあればそれを使う。無ければ、提携済みの直販サイトは MyLink と同じ形の
-// アフィリエイトリンク（価格・在庫なし）、それも無ければ登録済みの販売ページへ直接リンクする。
-const myLink = direct?.affiliateUrl ? null : directMyLink(stand.product_url, directIds);
-const purchaseUrl = direct?.affiliateUrl ?? myLink?.affiliate_url ?? stand.product_url;
-const purchasePixel = direct?.affiliateUrl ? direct.pvImgUrl : myLink?.pv_img_url ?? null;
-const isAd = !!(direct?.affiliateUrl ?? myLink);
-const showPurchase = !!purchaseUrl && status !== 'incompatible' && (direct?.purchasable ?? true);
-// Amazon・楽天市場は登録済みの商品ページへ。Yahoo!ショッピングは公式ストアの商品が取れていればその商品ページ
-// （アフィリエイトリンク）へ、取れていなければ登録済みの商品ページへ。
-const yahooRecord = shopOffers.find(item => item.shop === YAHOO_SHOP && item.last_success_at) ?? null;
-const yahooSale = displayOffer(yahooRecord, now);
-const query = mallSearchQuery(stand);
-// 商品ページが登録されていれば（data/mall-links.csv）そこへ、無ければ検索結果へ。
-const mallPages = mallPagesFor(stand.id);
-const mallLinks = malls.map(mall => {
-  if (mall.id === 'yahoo' && yahooRecord && yahooSale) {
-    return { id: mall.id, name: mall.name, href: yahooSale.affiliateUrl ?? yahooRecord.url, search: false, ad: !!yahooSale.affiliateUrl, pvImgUrl: yahooSale.pvImgUrl, price: yahooSale.price_jpy, availability: yahooSale.availability };
-  }
-  const page = mallPages?.[mall.id] ?? null;
-  return { id: mall.id, name: mall.name, href: page ?? mall.search(query), search: !page, ad: false, pvImgUrl: null, price: null, availability: null };
-});
-const showMalls = status !== 'incompatible';
-// 「PR」は直販サイトのボタンの右に1つだけ出す。直販サイトがアフィリエイトでなくても、モール（Yahoo!）の
-// ボタンがアフィリエイトリンクなら同じ位置に出す（ステルスマーケティング規制の表示を欠かさない）。
-const hasAd = isAd || (showMalls && mallLinks.some(link => link.ad));
-// 直販サイトのボタンが無いときだけ、モールのボタンの下に「PR」を出す。
-const mallPr = !showPurchase && showMalls && mallLinks.some(link => link.ad);
 // 一行コメント（data/stand-specs.csv）と商品画像。構造化データ（lib/structured-data.ts）と同じ関数で選ぶ。
 const {image: imageUrl, description} = cardMedia(stand, offer, shopOffers, now);
 ---
@@ -82,27 +51,5 @@ const {image: imageUrl, description} = cardMedia(stand, offer, shopOffers, now);
       </details>
     : notes && <details class="product-more"><summary>適合の根拠と取付時の注意</summary><p class="product-notes">{notes}</p></details>}
   <div class="product-sources"><a href={stand.source_url} target="_blank" rel="noopener noreferrer">公式の商品詳細 <Icon name="external" size={13}/></a>{compatibility?.evidence_url && <a href={compatibility.evidence_url} target="_blank" rel="noopener noreferrer">適合判断の出典 <Icon name="external" size={13}/></a>}{compatibility?.checked_at && <span>確認日：<time datetime={compatibility.checked_at}>{compatibility.checked_at}</time></span>}</div>
-  <div class="product-buy">
-  {sale && status !== 'incompatible' && <div class:list={['offer-info', `offer-${sale.availability}`]}>
-    <span class="offer-availability">{availabilityLabels[sale.availability]}</span>
-    {sale.price_jpy !== null && <strong class="offer-price">¥{sale.price_jpy.toLocaleString('ja-JP')}<small>（税込）</small></strong>}
-    <span class="offer-meta">{sale.shopName}{sale.priceAt && `・${sale.priceAt}`}</span>
-    {sale.availability === 'discontinued' && <span class="offer-meta">販売先で販売終了を確認しました。</span>}
-  </div>}
-  {showPurchase && <div class="purchase-row">
-    <a class="button affiliate-button" href={purchaseUrl} target="_blank" rel="sponsored nofollow noopener" data-affiliate-link data-tv-id={television.id} data-stand-id={stand.id} data-status={status}>直販サイト <Icon name="external" size={16}/></a>
-    {hasAd && <span class="pr-label" title="アフィリエイト広告のリンクを含みます">PR</span>}
-    {isAd && purchasePixel && <img class="ad-pixel" src={purchasePixel} width="1" height="1" alt=""/>}
-  </div>}
-  {showMalls && <div class="mall-links">
-    <div class="mall-row">{mallLinks.map(link => <span class="mall-item">
-      <a class="mall-button" href={link.href} target="_blank" rel={link.ad ? 'sponsored nofollow noopener' : 'nofollow noopener'} data-mall-link={link.id} data-tv-id={television.id} data-stand-id={stand.id} data-status={status}>
-        <span>{link.name}</span>
-        {link.price !== null ? <small class="mall-price"><span>¥{link.price.toLocaleString('ja-JP')}</span>{link.availability && link.availability !== 'unknown' && <span>・{availabilityLabels[link.availability]}</span>}</small> : link.search && <small>検索結果</small>}
-      </a>
-      {link.ad && link.pvImgUrl && <img class="ad-pixel" src={link.pvImgUrl} width="1" height="1" alt=""/>}
-    </span>)}</div>
-    {mallPr && <span class="pr-label mall-pr" title="アフィリエイト広告のリンクを含みます">PR</span>}
-  </div>}
-  </div>
+  <StandPurchase television={television} stand={stand} status={status} offer={offer} offers={offers} directIds={directIds} now={now}/>
 </article>

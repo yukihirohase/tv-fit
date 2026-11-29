@@ -48,7 +48,7 @@ document.addEventListener('click', event => {
   const mallLink = target.closest<HTMLAnchorElement>('a[data-mall-link]');
   if (mallLink) {
     trackEvent('mall_click', {
-      tv_id: mallLink.dataset.tvId, stand_id: mallLink.dataset.standId, status: mallLink.dataset.status, mall: mallLink.dataset.mallLink,
+      tv_id: mallLink.dataset.tvId, stand_id: mallLink.dataset.standId, status: mallLink.dataset.status, mall: mallLink.dataset.mallLink, placement: mallLink.dataset.placement,
     });
     return;
   }
@@ -56,7 +56,7 @@ document.addEventListener('click', event => {
   if (!link) return;
   trackEvent('affiliate_click', {
     tv_id: link.dataset.tvId, stand_id: link.dataset.standId, status: link.dataset.status,
-    destination_host: new URL(link.href).hostname,
+    destination_host: new URL(link.href).hostname, placement: link.dataset.placement,
   });
 });
 
