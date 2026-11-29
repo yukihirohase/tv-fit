@@ -52,7 +52,7 @@ async function fromOAuth() {
   const tok = await readJson(OAUTH_TOKEN);
   try {
     const j = await tokenRequest({ grant_type: 'refresh_token', refresh_token: tok.refresh_token, client_id: client.id, client_secret: client.secret });
-    return { token: j.access_token, who: tok.account || 'ログイン中のアカウント', kind: 'oauth' };
+    return { token: j.access_token, who: tok.account || 'ログイン中のアカウント', kind: 'oauth', scope: j.scope || tok.scope || '' };
   } catch (e) {
     if (e.code === 'invalid_grant') throw new Error('ログインの有効期限が切れたか、許可が取り消されました。`node tools/analytics/google-login.mjs` でログインし直してください。');
     throw new Error(`アクセストークンを取得できません（${e.message}）`);

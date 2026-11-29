@@ -1,6 +1,6 @@
 # アクセス・報酬データの取得（ダッシュボード用）
 
-TV FIT ダッシュボード（https://claude.ai/artifact/EvDDZssreUegZdo8eBfaFR ）の「検索流入」タブのデータを、PC 上で API から集計してダッシュボードの非公開データベースに入れる。
+TV FIT ダッシュボード（https://claude.ai/artifact/EvDDZssreUegZdo8eBfaFR ）の「検索流入」「アクセス」タブのデータを、PC 上で API から集計してダッシュボードの非公開データベースに入れる。
 
 - アクセス数や報酬は公開リポジトリ（GitHub）に置かない。集計結果はダッシュボードの DB（`analytics` コレクション）にだけ入る。
 - 鍵・トークンは PC にだけ置く。Git・チャット・ダッシュボードには書かない。
@@ -11,7 +11,7 @@ TV FIT ダッシュボード（https://claude.ai/artifact/EvDDZssreUegZdo8eBfaFR
 
 この Google Cloud の組織では、組織ポリシー `iam.disableServiceAccountKeyCreation` によりサービスアカウントの鍵を作れない。そのため、Search Console を見られる自分のアカウントでログインし、読み取り専用の更新トークンを PC に保存する。
 
-1. Google Cloud コンソールで「API とサービス」→「ライブラリ」を開き、**Google Search Console API** を有効にする（GA4 を使うときは **Google Analytics Data API** も）。
+1. Google Cloud コンソールで「API とサービス」→「ライブラリ」を開き、**Google Search Console API** を有効にする（GA4 を使うときは **Google Analytics Data API** と **Google Analytics Admin API** も）。
 2. 「Google Auth Platform」で次を設定する。
    - ブランディング：アプリ名（例：TV FIT ダッシュボード）とサポートメールを入れる。
    - 対象：**外部**にし、公開ステータスを**本番環境**にする（「アプリを公開」）。ログインするのが組織外の Gmail アカウントだと「内部」では `org_internal` で弾かれる。「テスト中」のままだとトークンが7日で切れ、毎日の更新が止まる。審査は受けないので、ログイン時に「Google で確認されていません」と出るが、「詳細」→「（安全ではないページ）に移動」で進める。
@@ -47,6 +47,27 @@ node tools/analytics/fetch-search-console.mjs
 
 Search Console のデータは2〜3日遅れで確定する。スクリプトは確定済み（`dataState: final`）だけを使い、期間は `data_through` を終わりとして数える。
 
-### 毎朝の自動更新
+## GA4（アクセスタブ）
 
-Claude デスクトップアプリの定期タスク「【毎朝】TV FIT 検索流入データ更新」（`tv-fit-search-console-daily`、毎日 8:00）で、上のスクリプトを実行 → `analytics` に書き込む。アプリが閉じていた日は、次に開いたときに実行される。ログインが切れたと報告されたら `node tools/analytics/google-login.mjs` で再ログインする。
+ログインは Search Console と同じ（ログイン画面で「Google アナリティクスのデータの参照」にもチェックを入れる）。Google Cloud で **Google Analytics Data API** と **Google Analytics Admin API** を有効にしておく。
+
+```sh
+node tools/analytics/fetch-ga4.mjs
+```
+
+プロパティは `.env.production` の測定 ID（`PUBLIC_GA4_MEASUREMENT_ID`）を持つものを Admin API で探す。環境変数 `GA4_PROPERTY_ID`（数字）を入れると探さずにそれを使う。期間は日本時間の昨日を終わりとして数える。
+
+| 文書 | 中身 |
+| --- | --- |
+| `ga_meta` | 取得日時、データの最終日、プロパティ、期間別の合計（セッション・ユーザー・ページビュー・エンゲージメント）とイベント回数・デバイス内訳 |
+| `ga_daily` | 日別×チャネルのセッション・ユーザー・ページビュー（180日） |
+| `ga_ch7` `ga_ch28` `ga_ch90` | チャネル別（自然検索・直接・SNS など）の今期と前期 |
+| `ga_src7` `ga_src28` `ga_src90` | 参照元／メディア別（上位500件） |
+| `ga_lp7` `ga_lp28` `ga_lp90` | 入口のページ別（上位3000件） |
+| `ga_pg7` `ga_pg28` `ga_pg90` | ページ別のページビュー・閲覧時間（上位3000件） |
+
+「ストアへのクリック」はサイトが送る `affiliate_click`（購入ボタン）と `mall_click`（各ストアで探すリンク）の合計。GA4 はサイトの Cookie 同意で「同意する」を選んだ人だけを数えるので、Search Console のクリック数より少なくなる。
+
+## 毎朝の自動更新
+
+Claude デスクトップアプリの定期タスク「【毎朝】TV FIT 検索流入データ更新」（`tv-fit-search-console-daily`、毎日 8:00）で、上の2つのスクリプトを実行 → `analytics` に書き込む。アプリが閉じていた日は、次に開いたときに実行される。ログインが切れたと報告されたら `node tools/analytics/google-login.mjs` で再ログインする。

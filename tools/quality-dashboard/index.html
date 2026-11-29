@@ -102,7 +102,8 @@ a { color: var(--accent); }
 [hidden] { display: none !important; }
 .sc-split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; }
 @media (max-width: 960px) { .sc-split { grid-template-columns: minmax(0, 1fr); } }
-#sc-types td:first-child, #sc-devices td:first-child { white-space: nowrap; }
+#sc-types td:first-child, #sc-devices td:first-child, #ga-channels td:first-child, #ga-devices td:first-child { white-space: nowrap; }
+#ga-events td:first-child { min-width: 150px; }
 .view-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: start; }
 @media (max-width: 640px) { .view-head { grid-template-columns: 1fr; } .view-head .top-right { justify-items: start; } .view-head .top-right .source { justify-content: flex-start; } }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
@@ -148,7 +149,7 @@ code { font-family: var(--mono); font-size: 12px; background: var(--soft); paddi
     <nav class="views" role="tablist" aria-label="画面">
       <a href="#data" id="tab-data" role="tab" aria-controls="view-data">データ点検</a>
       <a href="#search" id="tab-search" role="tab" aria-controls="view-search">検索流入</a>
-      <a href="#traffic" id="tab-traffic" role="tab" aria-controls="view-traffic">アクセス <span class="soon">準備中</span></a>
+      <a href="#traffic" id="tab-traffic" role="tab" aria-controls="view-traffic">アクセス</a>
       <a href="#revenue" id="tab-revenue" role="tab" aria-controls="view-revenue">報酬 <span class="soon">準備中</span></a>
     </nav>
   </header>
@@ -279,10 +280,68 @@ code { font-family: var(--mono); font-size: 12px; background: var(--soft); paddi
   </div>
 
   <div class="view" id="view-traffic" role="tabpanel" aria-labelledby="tab-traffic" hidden>
-    <section class="panel empty">
-      <h2>アクセス（GA4）は準備中です</h2>
-      <p class="muted" style="margin:0">Google アナリティクス 4 と連携し、検索以外も含めた全体のアクセスを表示する予定です。参照元（検索・SNS・直接など）別のセッション、よく見られたページ、型番検索・購入ボタンのクリック（サイトで計測しているイベント）を並べます。</p>
-    </section>
+    <div class="view-head">
+      <div style="display:grid;gap:4px">
+        <h2>サイト全体のアクセス</h2>
+        <div class="muted small">Google アナリティクス 4。検索以外（直接・SNS・他サイト）も含みます。Cookie の利用に「同意する」を選んだ人だけが数えられます。</div>
+      </div>
+      <div class="top-right">
+        <div class="refresh-row">
+          <span id="ga-msg" class="small muted" role="status" aria-live="polite"></span>
+          <div class="seg" id="ga-period" role="group" aria-label="期間"><button type="button" data-n="7">7日</button><button type="button" data-n="28">28日</button><button type="button" data-n="90">90日</button></div>
+          <button id="ga-reload" type="button" title="ダッシュボードに保存された最新の取得結果を読み直す">読み直す</button>
+        </div>
+        <div class="source" id="ga-source"></div>
+      </div>
+    </div>
+
+    <section class="panel" id="ga-empty" hidden></section>
+
+    <div class="view" id="ga-body" hidden>
+      <section class="tiles" id="ga-kpis" aria-label="期間の合計"></section>
+
+      <section class="panel" aria-labelledby="ga-trend-h">
+        <div class="panel-head">
+          <h2 id="ga-trend-h">日別のセッション</h2>
+          <span class="legend"><span><i></i>選んだ期間</span><span><i class="prev"></i>その前の同じ日数</span></span>
+        </div>
+        <div class="grid2">
+          <div style="display:grid;gap:4px;min-width:0"><span class="small muted">全体</span><div class="chart" id="ga-ch-all"></div></div>
+          <div style="display:grid;gap:4px;min-width:0"><span class="small muted">自然検索（Google・Bing など）</span><div class="chart" id="ga-ch-organic"></div></div>
+        </div>
+      </section>
+
+      <div class="sc-split">
+        <section class="panel" aria-labelledby="ga-ch-h">
+          <div class="panel-head"><h2 id="ga-ch-h">流入元の種類（チャネル）</h2><span class="muted small" id="ga-ch-note"></span></div>
+          <div class="table-scroll"><table id="ga-channels"></table></div>
+        </section>
+        <div style="display:grid;gap:20px;min-width:0">
+          <section class="panel" aria-labelledby="ga-ev-h">
+            <div class="panel-head"><h2 id="ga-ev-h">サイトでの行動</h2></div>
+            <div class="table-scroll"><table id="ga-events"></table></div>
+          </section>
+          <section class="panel" aria-labelledby="ga-dev-h">
+            <div class="panel-head"><h2 id="ga-dev-h">デバイス別</h2></div>
+            <div class="table-scroll"><table id="ga-devices"></table></div>
+          </section>
+        </div>
+      </div>
+
+      <section class="panel" aria-labelledby="ga-list-h">
+        <div class="panel-head">
+          <h2 id="ga-list-h">ページと参照元</h2>
+          <span class="muted small" id="ga-count"></span>
+        </div>
+        <div class="toolbar">
+          <div class="seg" id="ga-target" role="group" aria-label="対象"><button type="button" data-v="pg">よく見られたページ</button><button type="button" data-v="lp">入口のページ</button><button type="button" data-v="src">参照元</button></div>
+          <input type="search" id="ga-q" placeholder="URL・型番・参照元で検索" aria-label="URL・型番・参照元で検索">
+        </div>
+        <div class="note" id="ga-note"></div>
+        <div class="table-scroll" style="max-height:620px"><table id="ga-list"></table></div>
+        <div class="toolbar"><button id="ga-more" type="button">さらに表示</button></div>
+      </section>
+    </div>
   </div>
 
   <div class="view" id="view-revenue" role="tabpanel" aria-labelledby="tab-revenue" hidden>
@@ -885,6 +944,7 @@ function showView(name) {
     tab.tabIndex = v === name ? 0 : -1;
   }
   if (name === 'search') renderSc();
+  if (name === 'traffic') renderGa();
 }
 window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
 
@@ -1020,7 +1080,7 @@ function niceMax(v) {
   for (const m of [1, 2, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p;
   return 10 * p;
 }
-function drawLine(el, w, field) {
+function drawLine(el, w, field, label) {
   const W = 560, H = 190, L = 46, R = 14, T = 12, B = 26, n = w.n;
   const cur = w.cur.map(c => c.row[field] || 0), prev = w.prev.map(p => p.row ? (p.row[field] || 0) : null);
   const max = niceMax(Math.max(2, ...cur, ...prev.filter(v => v !== null)));
@@ -1031,7 +1091,7 @@ function drawLine(el, w, field) {
   const xi = n >= 3 ? [0, Math.floor((n - 1) / 2), n - 1] : [0, n - 1];
   const xl = [...new Set(xi)].map((i, k, arr) => `<text class="ch-axis" x="${x(i)}" y="${H - 6}" text-anchor="${k === 0 ? 'start' : k === arr.length - 1 ? 'end' : 'middle'}">${md(w.cur[i].date)}</text>`).join('');
   const area = `${line(cur)}L${x(n - 1).toFixed(1)},${y(0)}L${x(0).toFixed(1)},${y(0)}Z`;
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${field === 'clicks' ? 'クリック' : '表示回数'}の日別推移（${md(w.curStart)}〜${md(w.end)}）">
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label || (field === 'clicks' ? 'クリック' : '表示回数')}の日別推移（${md(w.curStart)}〜${md(w.end)}）">
     ${ticks}${xl}
     <path class="ch-area" d="${area}"></path>
     <path class="ch-prev" d="${line(prev)}"></path>
@@ -1199,19 +1259,19 @@ function renderSc() {
 
 async function loadSc() {
   const msg = $('sc-msg');
-  if (!db) { SC.state = 'no-db'; renderSc(); return; }
-  msg.textContent = '読み込んでいます…';
+  if (!db) { SC.state = 'no-db'; renderSc(); renderGa(); return; }
+  msg.textContent = '読み込んでいます…'; $('ga-msg').textContent = '読み込んでいます…';
   try {
     const snap = await Promise.race([db.collection('analytics').get(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]);
     const docs = {};
     for (const d of snap.docs) docs[d.id] = d.data();
-    SC.docs = docs; SC.parsed = {}; SC.state = 'loaded';
-    msg.textContent = '';
+    SC.docs = docs; SC.parsed = {}; GA.parsed = {}; SC.state = 'loaded';
+    msg.textContent = ''; $('ga-msg').textContent = '';
   } catch {
     SC.state = SC.docs ? SC.state : 'error';
-    msg.textContent = '読み込めませんでした';
+    msg.textContent = '読み込めませんでした'; $('ga-msg').textContent = '読み込めませんでした';
   }
-  renderSc();
+  renderSc(); renderGa();
 }
 
 function wireSc() {
@@ -1232,11 +1292,217 @@ function wireSc() {
   $('sc-list').addEventListener('keydown', e => { const th = e.target.closest('th.sortable'); if (th && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sortBy(th); } });
 }
 
+/* ---------- アクセス全体（GA4） ----------
+   DB の analytics コレクションに Claude が書き込む文書（tools/analytics/fetch-ga4.mjs）：
+   ga_meta（取得日時・期間ごとの合計・イベント・デバイス）、ga_daily（日別×チャネル、180日）、
+   ga_ch{n}（チャネル）・ga_src{n}（参照元／メディア）・ga_lp{n}（入口のページ）・ga_pg{n}（ページ）。n は 7・28・90。 */
+const GA = { period: 28, target: 'pg', q: '', sort: null, dir: -1, shown: 100, parsed: {} };
+const CHANNEL_JA = {
+  'Organic Search': '自然検索', 'Direct': '直接（ブックマーク・URL 入力など）', 'Referral': '他サイトのリンク', 'Organic Social': 'SNS',
+  'Organic Video': '動画サイト', 'Organic Shopping': 'ショッピングサイト', 'Email': 'メール', 'Unassigned': '分類できない',
+  'Paid Search': '検索広告', 'Paid Social': 'SNS 広告', 'Display': 'ディスプレイ広告', 'Affiliates': 'アフィリエイト', 'Cross-network': '複数の広告網',
+  'Paid Shopping': 'ショッピング広告', 'Paid Video': '動画広告', 'Paid Other': 'その他の広告', 'Audio': '音声広告', 'SMS': 'SMS', 'Mobile Push Notifications': 'プッシュ通知',
+};
+const EVENT_JA = {
+  tv_search: ['型番の検索', 'サイト内の型番検索'],
+  tv_result_click: ['検索結果のクリック', '一覧からテレビを選んだ回数'],
+  compatibility_view: ['適合情報の表示', '型番ページの適合情報が画面に出た回数'],
+  affiliate_click: ['購入ボタンのクリック', 'Amazon・楽天などの商品リンク（アフィリエイト）'],
+  mall_click: ['ストア検索のクリック', '各ストアで探すリンク'],
+};
+const DEVICE_JA = { mobile: 'スマートフォン', desktop: 'パソコン', tablet: 'タブレット' };
+const chName = k => CHANNEL_JA[k] || k;
+
+function gaParse(id) {
+  if (GA.parsed[id]) return GA.parsed[id];
+  const doc = SC.docs && SC.docs[id];
+  let rows = [];
+  if (doc && typeof doc.rows === 'string' && typeof doc.cols === 'string') {
+    const cols = doc.cols.split('\t');
+    rows = doc.rows.split('\n').filter(Boolean).map(line => {
+      const v = line.split('\t'), o = {};
+      cols.forEach((c, i) => { o[c] = (c === 'key' || c === 'date' || c === 'channel') ? (v[i] ?? '') : (v[i] === undefined || v[i] === '' ? null : Number(v[i])); });
+      if ('sessions' in o) { o.d = o.sessions - (o.prev_sessions || 0); o.er = o.sessions ? o.engaged / o.sessions : null; o.sr = o.sessions ? o.store / o.sessions : null; }
+      if ('views' in o) { o.d = o.views - (o.prev_views || 0); o.et = o.users ? o.engagement_sec / o.users : null; o.sr = o.views ? o.store / o.views : null; }
+      return o;
+    });
+  }
+  return (GA.parsed[id] = rows);
+}
+
+// 日別×チャネルを日ごとにまとめ、検索流入と同じ形（cur / prev）にして drawLine に渡す
+function gaWindow() {
+  const n = GA.period, end = SC.docs.ga_meta.data_through, daily = gaParse('ga_daily');
+  const by = new Map();
+  for (const r of daily) {
+    const o = by.get(r.date) || { date: r.date, all: 0, organic: 0 };
+    o.all += r.sessions || 0;
+    if (r.channel === 'Organic Search') o.organic += r.sessions || 0;
+    by.set(r.date, o);
+  }
+  const first = addDay(end, -179), curStart = addDay(end, -n + 1), prevStart = addDay(end, -2 * n + 1);
+  const cur = [], prev = [];
+  for (let i = 0; i < n; i++) {
+    const a = addDay(curStart, i), b = addDay(prevStart, i);
+    cur.push({ date: a, row: by.get(a) || { date: a, all: 0, organic: 0 } });
+    prev.push({ date: b, row: b < first ? null : (by.get(b) || { date: b, all: 0, organic: 0 }) });
+  }
+  return { n, end, curStart, prevStart, cur, prev };
+}
+
+function renderGaKpis() {
+  const m = SC.docs.ga_meta, n = GA.period, t = (m.totals || {})[n], ev = (m.events || {})[n] || {};
+  if (!t) { $('ga-kpis').innerHTML = ''; return; }
+  const a = t.cur, b = t.prev, hasPrev = b && b.sessions > 0;
+  const er = x => x.sessions ? x.engagedSessions / x.sessions : null;
+  const store = k => (m.store_events || ['affiliate_click', 'mall_click']).reduce((s, e) => s + ((ev[e] || {})[k] || 0), 0);
+  const sa = store('cur'), sb = store('prev');
+  const tile = (label, value, delta, prevText, extra = '') => `<div class="tile"><span class="label">${label}</span><span class="big">${value}</span><span class="sub">${delta}<span>前の${n}日 ${prevText}</span>${extra}</span></div>`;
+  const dp = (x, y) => hasPrev ? deltaPct(x, y) : deltaPct();
+  $('ga-kpis').innerHTML = [
+    tile('セッション', fmtN(a.sessions), dp(a.sessions, b.sessions), fmtN(b.sessions)),
+    tile('ユーザー', fmtN(a.activeUsers), dp(a.activeUsers, b.activeUsers), fmtN(b.activeUsers), `<span>うち新規 ${fmtN(a.newUsers)}</span>`),
+    tile('ページビュー', fmtN(a.screenPageViews), dp(a.screenPageViews, b.screenPageViews), fmtN(b.screenPageViews), `<span>1セッション ${a.sessions ? (a.screenPageViews / a.sessions).toFixed(1) : '—'} ページ</span>`),
+    tile('エンゲージメント率', fmtPct(er(a)), hasPrev ? deltaPt(er(a), er(b)) : deltaPt(), fmtPct(er(b)), '<span title="10秒以上の滞在・2ページ以上の閲覧・キーイベントのどれかがあったセッションの割合">10秒以上など</span>'),
+    tile('ストアへのクリック', fmtN(sa), sb ? deltaPct(sa, sb) : deltaPct(), fmtN(sb), `<span>セッションの ${fmtPct(a.sessions ? sa / a.sessions : null)}</span>`),
+  ].join('');
+}
+
+function renderGaChannels() {
+  const rows = gaParse(`ga_ch${GA.period}`).filter(r => r.sessions > 0 || r.prev_sessions > 0);
+  const total = rows.reduce((s, r) => s + r.sessions, 0);
+  const body = rows.map(r => {
+    const share = total ? r.sessions / total : 0;
+    return `<tr><td>${esc(chName(r.key))}<span class="share" title="セッションの ${fmtPct(share)}"><span style="width:${(share * 100).toFixed(1)}%"></span></span></td><td class="num">${fmtN(r.sessions)}<div>${r.prev_sessions ? deltaPct(r.sessions, r.prev_sessions) : '<span class="delta flat">比較なし</span>'}</div></td><td class="num">${fmtPct(r.er)}</td><td class="num">${fmtN(r.store)}</td><td class="num">${fmtPct(r.sr)}</td></tr>`;
+  }).join('');
+  $('ga-channels').innerHTML = `<thead><tr><th>チャネル</th><th class="num">セッション</th><th class="num">エンゲージ率</th><th class="num">ストアへ</th><th class="num">クリック率</th></tr></thead><tbody>${body || '<tr><td colspan="5" class="muted">この期間のセッションはありません。</td></tr>'}</tbody>`;
+  // Search Console のクリックと並べ、GA4 が同意した人だけを数えていることを見えるようにする
+  const sc = SC.docs.sc_meta && SC.docs.sc_daily ? scWindowFor(GA.period) : null;
+  const org = rows.find(r => r.key === 'Organic Search');
+  $('ga-ch-note').textContent = sc && org ? `自然検索 ${fmtN(org.sessions)} セッション／Search Console のクリック ${fmtN(sc)}` : '';
+}
+function scWindowFor(n) {
+  const keep = SC.period; SC.period = n;
+  try { return scWindow().a.clicks; } finally { SC.period = keep; }
+}
+
+function renderGaEvents() {
+  const m = SC.docs.ga_meta, ev = (m.events || {})[GA.period] || {}, ses = (((m.totals || {})[GA.period] || {}).cur || {}).sessions || 0;
+  const body = Object.keys(EVENT_JA).filter(k => ev[k] && (ev[k].cur || ev[k].prev)).map(k => {
+    const e = ev[k], [name, note] = EVENT_JA[k];
+    return `<tr><td>${name}<div class="key-sub">${note}</div></td><td class="num">${fmtN(e.cur)}<div>${e.prev ? deltaPct(e.cur, e.prev) : '<span class="delta flat">比較なし</span>'}</div></td><td class="num">${fmtPct(ses ? e.cur / ses : null)}</td></tr>`;
+  }).join('');
+  $('ga-events').innerHTML = `<thead><tr><th>行動</th><th class="num">回数</th><th class="num">セッションあたり</th></tr></thead><tbody>${body || '<tr><td colspan="3" class="muted">この期間に記録された行動はありません。</td></tr>'}</tbody>`;
+}
+
+function renderGaDevices() {
+  const d = (SC.docs.ga_meta.devices || {})[GA.period];
+  if (!d) { $('ga-devices').innerHTML = '<tbody><tr><td class="muted">デバイス別のデータがありません。</td></tr></tbody>'; return; }
+  const total = Object.values(d).reduce((s, r) => s + (r.sessions || 0), 0);
+  const body = ['mobile', 'desktop', 'tablet'].filter(k => d[k] && (d[k].sessions || d[k].prev_sessions)).map(k => {
+    const r = d[k], share = total ? r.sessions / total : 0;
+    return `<tr><td>${DEVICE_JA[k]}<span class="share" title="セッションの ${fmtPct(share)}"><span style="width:${(share * 100).toFixed(1)}%"></span></span></td><td class="num">${fmtN(r.sessions)}<div>${r.prev_sessions ? deltaPct(r.sessions, r.prev_sessions) : '<span class="delta flat">比較なし</span>'}</div></td><td class="num">${fmtPct(r.sessions ? r.engaged / r.sessions : null)}</td></tr>`;
+  }).join('');
+  $('ga-devices').innerHTML = `<thead><tr><th>デバイス</th><th class="num">セッション</th><th class="num">エンゲージ率</th></tr></thead><tbody>${body}</tbody>`;
+}
+
+const fmtSec = v => fin(v) ? (v >= 60 ? `${Math.floor(v / 60)}分${String(Math.round(v % 60)).padStart(2, '0')}秒` : `${Math.round(v)}秒`) : '—';
+const GA_COLS = {
+  pg: [['views', 'ページビュー', -1, fmtN], ['d', '増減', -1, deltaInt], ['users', 'ユーザー', -1, fmtN], ['et', '平均の閲覧時間', -1, fmtSec], ['store', 'ストアへ', -1, fmtN], ['sr', 'クリック率', -1, fmtPct]],
+  ses: [['sessions', 'セッション', -1, fmtN], ['d', '増減', -1, deltaInt], ['users', 'ユーザー', -1, fmtN], ['er', 'エンゲージ率', -1, fmtPct], ['store', 'ストアへ', -1, fmtN], ['sr', 'クリック率', -1, fmtPct]],
+};
+const gaCols = () => GA_COLS[GA.target === 'pg' ? 'pg' : 'ses'];
+function gaListRows() {
+  const id = `ga_${GA.target}${GA.period}`, cols = gaCols();
+  let rows = gaParse(id).filter(r => (r.views ?? r.sessions) > 0 || (r.prev_views ?? r.prev_sessions) > 0);
+  const q = GA.q.trim().toLowerCase();
+  if (q) rows = rows.filter(r => r.key.toLowerCase().includes(q) || (GA.target !== 'src' && r.key.startsWith('/') && pageInfo(r.key).label.toLowerCase().includes(q)));
+  const sort = GA.sort && cols.some(c => c[0] === GA.sort) ? GA.sort : cols[0][0];
+  const dir = GA.sort === sort ? GA.dir : -1;
+  rows = rows.slice().sort((a, b) => {
+    const va = a[sort], vb = b[sort];
+    if (!fin(va) && !fin(vb)) return 0;
+    if (!fin(va)) return 1;
+    if (!fin(vb)) return -1;
+    return (va - vb) * dir || ((b.views ?? b.sessions) - (a.views ?? a.sessions));
+  });
+  return { rows, sort, dir, doc: SC.docs[id] || {}, cols };
+}
+
+function renderGaList() {
+  const { rows, sort, dir, doc, cols } = gaListRows();
+  const notes = {
+    pg: 'ページごとの表示回数。「ストアへ」はそのページで押された購入ボタン・ストア検索のリンクの数、「クリック率」はページビューあたり。',
+    lp: 'セッションの最初に開かれたページ（サイトへの入口）。検索や SNS から最初にどこへ来ているかがわかります。「ストアへ」はそのセッション中のクリック。',
+    src: '参照元とメディア（例：google / organic は Google の自然検索、(direct) / (none) は直接）。',
+  };
+  $('ga-note').textContent = notes[GA.target] + (doc.count < doc.total_rows ? `（容量の都合で上位 ${doc.count.toLocaleString()} 行まで）` : '');
+  $('ga-count').textContent = `${rows.length.toLocaleString()} 件`;
+  const what = GA.target === 'src' ? '参照元 / メディア' : 'ページ';
+  const head = `<tr><th>${what}</th>${cols.map(([k, label]) => `<th class="num sortable" data-sort="${k}" tabindex="0"${k === sort ? ` aria-sort="${dir > 0 ? 'ascending' : 'descending'}"` : ''}>${label}${k === sort ? (dir > 0 ? ' ↑' : ' ↓') : ''}</th>`).join('')}</tr>`;
+  const body = rows.slice(0, GA.shown).map(r => {
+    let keyCell;
+    if (GA.target !== 'src' && r.key.startsWith('/')) {
+      const info = pageInfo(r.key), tname = (PAGE_TYPES.find(t => t[0] === info.type) || [, 'その他'])[1];
+      keyCell = `<a class="mono small" href="${esc(info.url)}" target="_blank" rel="noopener">${esc(info.path)}</a><div class="key-sub"><span class="pill plain">${tname}</span>${info.label ? `<span>${esc(info.label)}</span>` : ''}</div>`;
+    } else keyCell = `<span class="mono small">${esc(r.key)}</span>`;
+    return `<tr><td class="key">${keyCell}</td>${cols.map(([k, , , f]) => `<td class="num">${f(r[k])}</td>`).join('')}</tr>`;
+  }).join('');
+  $('ga-list').innerHTML = `<thead>${head}</thead><tbody>${body || `<tr><td colspan="7" class="muted">該当する行はありません。</td></tr>`}</tbody>`;
+  $('ga-more').hidden = rows.length <= GA.shown;
+}
+
+function renderGaEmpty() {
+  const el = $('ga-empty');
+  $('ga-body').hidden = true; el.hidden = false;
+  if (SC.state === 'waiting') { el.innerHTML = '<div class="muted">読み込んでいます…</div>'; return; }
+  if (SC.state === 'no-db') { el.innerHTML = '<div class="empty"><h2>claude.ai にサインインして開いてください</h2><p class="muted" style="margin:0">アクセスのデータはダッシュボードの非公開データベースに入っていて、サインインした人だけが読めます。</p></div>'; return; }
+  if (SC.state === 'error') { el.innerHTML = '<div class="empty"><h2>データを読み込めませんでした</h2><p class="muted" style="margin:0">通信が切れたか、時間がかかっています。右上の「読み直す」を押してください。</p></div>'; return; }
+  el.innerHTML = `<div class="empty">
+    <h2>GA4 のデータはまだありません</h2>
+    <p class="muted" style="margin:0">Claude が PC 上で Google アナリティクスの API から集計して、ここに保存します。検索流入と同じログインを使います（手順の詳細はリポジトリの <code>tools/analytics/README.md</code>）。</p>
+    <ol>
+      <li>Google Cloud で「Google Analytics Data API」と「Google Analytics Admin API」を有効にする。</li>
+      <li><code>node tools/analytics/google-login.mjs</code> でログインし、「Google アナリティクスのデータの参照」にもチェックを入れる。</li>
+      <li>Claude に「アクセスを更新して」と頼む。毎朝の定期タスクでも更新されます。</li>
+    </ol>
+  </div>`;
+}
+
+function renderGa() {
+  if ($('view-traffic').hidden) return;
+  for (const [id, key] of [['ga-period', 'period'], ['ga-target', 'target']]) {
+    for (const b of $(id).querySelectorAll('button')) b.setAttribute('aria-pressed', String(String(GA[key]) === (b.dataset.n || b.dataset.v)));
+  }
+  const meta = SC.docs && SC.docs.ga_meta;
+  if (!meta || !SC.docs.ga_daily) { $('ga-source').textContent = ''; renderGaEmpty(); return; }
+  $('ga-empty').hidden = true; $('ga-body').hidden = false;
+  const w = gaWindow();
+  $('ga-source').innerHTML = `<span>期間 <b class="mono">${esc(md(w.curStart))}〜${esc(md(w.end))}</b></span><span>比較 <b class="mono">${esc(md(w.prevStart))}〜${esc(md(addDay(w.curStart, -1)))}</b></span><span>取得 <b class="mono">${esc(fmtTime(meta.fetched_at))}</b></span>`;
+  $('ga-source').title = `GA4 ${meta.property_name || ''}（${meta.measurement_id || meta.property || ''}）・昨日までのデータ（直近の1〜2日は後から少し増えることがあります）`;
+  renderGaKpis();
+  drawLine($('ga-ch-all'), w, 'all', 'セッション（全体）');
+  drawLine($('ga-ch-organic'), w, 'organic', 'セッション（自然検索）');
+  renderGaChannels(); renderGaEvents(); renderGaDevices(); renderGaList();
+}
+
+function wireGa() {
+  $('ga-period').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; GA.period = Number(b.dataset.n); GA.shown = 100; renderGa(); });
+  $('ga-target').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; GA.target = b.dataset.v; GA.sort = null; GA.shown = 100; renderGa(); });
+  let t; $('ga-q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { GA.q = e.target.value; GA.shown = 100; renderGaList(); }, 200); });
+  $('ga-more').addEventListener('click', () => { GA.shown += 200; renderGaList(); });
+  $('ga-reload').addEventListener('click', loadSc);
+  const sortBy = th => { const k = th.dataset.sort, cur = gaListRows(); GA.dir = cur.sort === k ? -cur.dir : -1; GA.sort = k; renderGaList(); };
+  $('ga-list').addEventListener('click', e => { const th = e.target.closest('th.sortable'); if (th) sortBy(th); });
+  $('ga-list').addEventListener('keydown', e => { const th = e.target.closest('th.sortable'); if (th && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sortBy(th); } });
+}
+
 wireSc();
+wireGa();
 showView(location.hash.slice(1));
 boot();
 (async () => {
-  if (!window.claude || !window.claude.use) { startRequests(); SC.state = 'no-db'; renderSc(); return; }
+  if (!window.claude || !window.claude.use) { startRequests(); SC.state = 'no-db'; renderSc(); renderGa(); return; }
   [downloads, db, user] = await Promise.all([claude.use('downloads'), claude.use('db'), claude.use('user')]);
   startRequests();
   loadSc();
