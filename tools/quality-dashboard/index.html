@@ -1005,7 +1005,8 @@ function pageInfo(key) {
   let p = String(key), external = false;
   if (/^https?:\/\//.test(p)) { try { const u = new URL(p); external = !/(^|\.)tv-fit\.com$/.test(u.hostname); p = u.pathname; } catch { /* そのまま */ } }
   try { p = decodeURIComponent(p); } catch { /* そのまま */ }
-  const segs = p.split('/').filter(Boolean), lower = p.toLowerCase();
+  // GA4 の入口ページは末尾の / が付かないので、サイトの URL の形にそろえて引く
+  const segs = p.split('/').filter(Boolean), lower = ('/' + segs.join('/') + (segs.length ? '/' : '')).toLowerCase();
   let type = 'other', label = '';
   if (external) type = 'other';
   else if (!segs.length) { type = 'top'; label = 'トップページ'; }
