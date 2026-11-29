@@ -1173,8 +1173,8 @@ function renderScEmpty() {
     <h2>Search Console のデータはまだありません</h2>
     <p class="muted" style="margin:0">Claude が PC 上で Search Console API から集計して、ここに保存します。最初に一度だけ次の設定が要ります（手順の詳細はリポジトリの <code>tools/analytics/README.md</code>）。</p>
     <ol>
-      <li>Google Cloud でサービスアカウントを作り、Search Console API を有効にする。鍵（JSON）を <code>%USERPROFILE%\\.tv-fit\\google-service-account.json</code> に保存する（Git やチャットには貼らない）。</li>
-      <li>Search Console の tv-fit.com のプロパティで、サービスアカウントのメールアドレスをユーザー（制限付き）に追加する。</li>
+      <li>Google Cloud で Search Console API を有効にし、Google Auth Platform で「デスクトップ アプリ」のクライアントを作る。JSON を <code>%USERPROFILE%\\.tv-fit\\google-oauth-client.json</code> に保存する（Git やチャットには貼らない）。</li>
+      <li><code>node tools/analytics/google-login.mjs</code> を実行し、Search Console を見られるアカウントで「許可」を押す（読み取りだけの許可）。</li>
       <li>Claude に「検索流入を更新して」と頼む。毎朝の自動更新も Claude の定期タスクで設定できます。</li>
     </ol>
   </div>`;

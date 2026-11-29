@@ -7,15 +7,25 @@ TV FIT ダッシュボード（https://claude.ai/artifact/EvDDZssreUegZdo8eBfaFR
 
 ## Search Console（検索流入タブ）
 
-### 最初に一度だけ
+### 最初に一度だけ（自分の Google アカウントでログインする方式）
 
-1. Google Cloud コンソールでプロジェクトを選び（無ければ作る）、「API とサービス」→「ライブラリ」で **Google Search Console API** を有効にする。
-2. 「IAM と管理」→「サービスアカウント」で作成する（ロールは不要）。作ったアカウントの「鍵」→「鍵を追加」→「JSON」で鍵をダウンロードする。
-3. 鍵を `%USERPROFILE%\.tv-fit\google-service-account.json` に保存する（フォルダが無ければ作る）。別の場所に置くときは環境変数 `GOOGLE_APPLICATION_CREDENTIALS` に場所を入れる。
-4. Search Console で tv-fit.com のプロパティを開き、「設定」→「ユーザーと権限」→「ユーザーを追加」で、サービスアカウントのメールアドレス（`…@….iam.gserviceaccount.com`）を **制限付き** で追加する。
-5. プロパティがドメインプロパティ（`sc-domain:tv-fit.com`）でない場合は、環境変数 `SC_SITE_URL` に `https://tv-fit.com/` のように入れる。
+この Google Cloud の組織では、組織ポリシー `iam.disableServiceAccountKeyCreation` によりサービスアカウントの鍵を作れない。そのため、Search Console を見られる自分のアカウントでログインし、読み取り専用の更新トークンを PC に保存する。
 
-GA4 を連携するときは、同じサービスアカウントを GA4 のプロパティにも「閲覧者」で追加すれば鍵を使い回せる。
+1. Google Cloud コンソールで「API とサービス」→「ライブラリ」を開き、**Google Search Console API** を有効にする（GA4 を使うときは **Google Analytics Data API** も）。
+2. 「Google Auth Platform」で次を設定する。
+   - ブランディング：アプリ名（例：TV FIT ダッシュボード）とサポートメールを入れる。
+   - 対象：**内部**（組織内のアカウントだけが使うので Google の審査は不要）。
+   - クライアント：「クライアントを作成」→ 種類「**デスクトップ アプリ**」。作成後に JSON をダウンロードし、`%USERPROFILE%\.tv-fit\google-oauth-client.json` に保存する。
+3. ログインする。ブラウザで Google の画面が開くので、Search Console（と GA4）を見られるアカウントで「許可」を押す。
+
+   ```sh
+   node tools/analytics/google-login.mjs
+   ```
+
+   更新トークンが `%USERPROFILE%\.tv-fit\google-oauth-token.json` に保存される。権限は Search Console と GA4 の**読み取りだけ**。不要になったら https://myaccount.google.com/permissions で取り消せる（取り消すと再ログインが要る）。
+4. プロパティがドメインプロパティ（`sc-domain:tv-fit.com`）でない場合は、環境変数 `SC_SITE_URL` に `https://tv-fit.com/` のように入れる。
+
+サービスアカウントの鍵を使える環境では、鍵を `%USERPROFILE%\.tv-fit\google-service-account.json` に置き、そのメールアドレスを Search Console のユーザー（制限付き）に追加してもよい（ログインのトークンがあればそちらを優先する）。
 
 ### 取得とダッシュボードへの反映
 

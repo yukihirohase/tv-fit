@@ -3,42 +3,19 @@
 //
 //   node tools/analytics/fetch-search-console.mjs [出力先（既定: tools/analytics/out）]
 //
-// 認証は Google のサービスアカウント鍵（JSON）。鍵は Git に入れず、PC の
-// %USERPROFILE%\.tv-fit\google-service-account.json に置く（GOOGLE_APPLICATION_CREDENTIALS で変更可）。
+// 認証は google-auth.mjs（自分の Google アカウントでのログイン、またはサービスアカウントの鍵）。
+// 鍵・トークンは Git に入れず、PC の %USERPROFILE%\.tv-fit\ に置く。
 // プロパティは既定で sc-domain:tv-fit.com（SC_SITE_URL で変更可。URL プレフィックスなら https://tv-fit.com/）。
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { createSign } from 'node:crypto';
-import { homedir } from 'node:os';
+import { writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import { accessToken } from './google-auth.mjs';
 
 const OUT = path.resolve(process.argv[2] || 'tools/analytics/out');
-const KEY_PATH = process.env.GOOGLE_APPLICATION_CREDENTIALS || path.join(homedir(), '.tv-fit', 'google-service-account.json');
 const SITE = process.env.SC_SITE_URL || 'sc-domain:tv-fit.com';
-const SCOPE = 'https://www.googleapis.com/auth/webmasters.readonly';
 const PERIODS = [7, 28, 90];
 const QUERY_LIMIT = 1000;    // キーワードは期間ごとに上位1000件
 const PAGE_LIMIT = 3000;     // ページは期間ごとに上位3000件
 const DOC_BYTES = 240_000;   // DB の1文書は 256KiB まで。余裕を見て切り詰める
-
-const b64url = (b) => Buffer.from(b).toString('base64url');
-
-async function accessToken() {
-  let key;
-  try { key = JSON.parse(await readFile(KEY_PATH, 'utf8')); }
-  catch (e) { throw new Error(`サービスアカウント鍵を読めません: ${KEY_PATH}（${e.code || e.message}）`); }
-  const now = Math.floor(Date.now() / 1000);
-  const head = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
-  const claim = b64url(JSON.stringify({ iss: key.client_email, scope: SCOPE, aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 }));
-  const sig = createSign('RSA-SHA256').update(`${head}.${claim}`).sign(key.private_key, 'base64url');
-  const res = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${head}.${claim}.${sig}` }),
-  });
-  const j = await res.json();
-  if (!res.ok) throw new Error(`アクセストークンを取得できません（${j.error || res.status}: ${j.error_description || ''}）`);
-  return { token: j.access_token, email: key.client_email };
-}
 
 async function query(auth, body) {
   const url = `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(SITE)}/searchAnalytics/query`;
@@ -52,7 +29,8 @@ async function query(auth, body) {
     const j = await res.json();
     if (!res.ok) {
       const msg = j.error?.message || res.status;
-      if (res.status === 403) throw new Error(`Search Console の権限がありません（${msg}）。${auth.email} を ${SITE} のユーザー（制限付きで可）に追加してください。`);
+      if (res.status === 403 && /has not been used|is disabled|SERVICE_DISABLED/i.test(JSON.stringify(j))) throw new Error(`Google Search Console API が有効になっていません。Google Cloud の「API とサービス」→「ライブラリ」で有効にしてください（${msg}）。`);
+      if (res.status === 403) throw new Error(`Search Console の権限がありません（${msg}）。${auth.who} が ${SITE} のユーザーになっているか確認してください。`);
       throw new Error(`Search Console API エラー（${msg}）`);
     }
     rows.push(...(j.rows || []));
