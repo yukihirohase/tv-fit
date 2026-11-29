@@ -1,4 +1,4 @@
-<title>TV FIT データ点検</title>
+<title>TV FIT ダッシュボード</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -92,12 +92,71 @@ a { color: var(--accent); }
 .kind-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .kind-list li { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
 @media (prefers-reduced-motion: no-preference) { button { transition: border-color .15s; } }
+/* 画面の切り替え（データ点検・検索流入・アクセス・報酬） */
+.views { display: flex; gap: 2px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.views a { display: inline-flex; gap: 6px; align-items: center; padding: 8px 14px; margin-bottom: -1px; color: var(--muted); text-decoration: none; font-weight: 500; white-space: nowrap; border-bottom: 2px solid transparent; }
+.views a:hover { color: var(--ink); }
+.views a[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.views a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.view { display: grid; gap: 20px; min-width: 0; }
+[hidden] { display: none !important; }
+.sc-split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; }
+@media (max-width: 960px) { .sc-split { grid-template-columns: minmax(0, 1fr); } }
+#sc-types td:first-child, #sc-devices td:first-child { white-space: nowrap; }
+.view-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: start; }
+@media (max-width: 640px) { .view-head { grid-template-columns: 1fr; } .view-head .top-right { justify-items: start; } .view-head .top-right .source { justify-content: flex-start; } }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; border-right: 1px solid var(--line); }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); font-weight: 500; }
+.tile .sub { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.up { color: var(--ok); } .down { color: var(--err); } .flat { color: var(--muted); }
+.delta { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+.chart { position: relative; min-width: 0; }
+.chart svg { display: block; width: 100%; height: auto; }
+.ch-grid { stroke: var(--line); stroke-width: 1; }
+.ch-axis { fill: var(--muted); font-size: 11px; font-family: var(--mono); }
+.ch-cur { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.ch-area { fill: var(--accent); fill-opacity: .12; stroke: none; }
+.ch-prev { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.ch-dot { fill: var(--accent); stroke: var(--panel); stroke-width: 2; }
+.ch-dot.prev { fill: var(--muted); }
+.ch-hair { stroke: var(--muted); stroke-width: 1; }
+.ch-hit { fill: transparent; }
+.tip { position: absolute; top: 4px; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 12px; line-height: 1.5; box-shadow: 0 2px 8px rgb(0 0 0 / .14); white-space: nowrap; z-index: 2; }
+.tip b { font-family: var(--mono); font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); align-items: center; }
+.legend i { display: inline-block; width: 18px; border-top: 2px solid var(--accent); vertical-align: middle; margin-right: 5px; }
+.legend i.prev { border-top: 1.5px dashed var(--muted); }
+.share { display: block; height: 6px; border-radius: 3px; background: var(--soft); min-width: 64px; overflow: hidden; margin-top: 7px; }
+.share span { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+th.sortable { cursor: pointer; user-select: none; }
+th.sortable:hover, th.sortable[aria-sort] { color: var(--ink); }
+tr.clickable { cursor: pointer; }
+tr.clickable:hover td { background: var(--soft); }
+td.key { min-width: 200px; overflow-wrap: anywhere; }
+.key-sub { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.empty { display: grid; gap: 10px; max-width: 72ch; }
+.empty ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+code { font-family: var(--mono); font-size: 12px; background: var(--soft); padding: 0 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.soon { font-size: 11px; padding: 0 6px; border-radius: 999px; background: var(--soft); color: var(--muted); font-weight: 400; }
 </style>
 
 <div class="wrap">
-  <header class="top">
+  <header style="display:grid;gap:12px">
+    <h1>TV FIT ダッシュボード</h1>
+    <nav class="views" role="tablist" aria-label="画面">
+      <a href="#data" id="tab-data" role="tab" aria-controls="view-data">データ点検</a>
+      <a href="#search" id="tab-search" role="tab" aria-controls="view-search">検索流入</a>
+      <a href="#traffic" id="tab-traffic" role="tab" aria-controls="view-traffic">アクセス <span class="soon">準備中</span></a>
+      <a href="#revenue" id="tab-revenue" role="tab" aria-controls="view-revenue">報酬 <span class="soon">準備中</span></a>
+    </nav>
+  </header>
+
+  <div class="view" id="view-data" role="tabpanel" aria-labelledby="tab-data">
+  <div class="view-head">
     <div style="display:grid;gap:4px">
-      <h1>TV FIT データ点検</h1>
+      <h2>データ点検</h2>
       <div class="muted small">tv-fit.com の CMS に登録されたテレビ・スタンド・適合情報の空欄と要確認の値</div>
     </div>
     <div class="top-right">
@@ -107,7 +166,7 @@ a { color: var(--accent); }
       </div>
       <div class="source" id="source"><span>データを読み込んでいます…</span></div>
     </div>
-  </header>
+  </div>
 
   <section class="tiles" id="tiles" aria-label="件数の概要"></section>
 
@@ -156,6 +215,82 @@ a { color: var(--accent); }
     </div>
     <div id="requests"><div class="muted small">読み込んでいます…</div></div>
   </section>
+  </div>
+
+  <div class="view" id="view-search" role="tabpanel" aria-labelledby="tab-search" hidden>
+    <div class="view-head">
+      <div style="display:grid;gap:4px">
+        <h2>Google 検索からの流入</h2>
+        <div class="muted small">Search Console の検索パフォーマンス（ウェブ検索）。Claude が毎朝 API から取得して更新します。</div>
+      </div>
+      <div class="top-right">
+        <div class="refresh-row">
+          <span id="sc-msg" class="small muted" role="status" aria-live="polite"></span>
+          <div class="seg" id="sc-period" role="group" aria-label="期間"><button type="button" data-n="7">7日</button><button type="button" data-n="28">28日</button><button type="button" data-n="90">90日</button></div>
+          <button id="sc-reload" type="button" title="ダッシュボードに保存された最新の取得結果を読み直す">読み直す</button>
+        </div>
+        <div class="source" id="sc-source"></div>
+      </div>
+    </div>
+
+    <section class="panel" id="sc-empty" hidden></section>
+
+    <div class="view" id="sc-body" hidden>
+      <section class="tiles" id="sc-kpis" aria-label="期間の合計"></section>
+
+      <section class="panel" aria-labelledby="sc-trend-h">
+        <div class="panel-head">
+          <h2 id="sc-trend-h">日別の推移</h2>
+          <span class="legend"><span><i></i>選んだ期間</span><span><i class="prev"></i>その前の同じ日数</span></span>
+        </div>
+        <div class="grid2">
+          <div style="display:grid;gap:4px;min-width:0"><span class="small muted">クリック</span><div class="chart" id="sc-ch-clicks"></div></div>
+          <div style="display:grid;gap:4px;min-width:0"><span class="small muted">表示回数</span><div class="chart" id="sc-ch-impr"></div></div>
+        </div>
+      </section>
+
+      <div class="sc-split">
+        <section class="panel" aria-labelledby="sc-types-h">
+          <div class="panel-head"><h2 id="sc-types-h">ページの種類別</h2><span class="muted small" id="sc-cover"></span></div>
+          <div class="table-scroll"><table id="sc-types"></table></div>
+        </section>
+        <section class="panel" aria-labelledby="sc-dev-h">
+          <div class="panel-head"><h2 id="sc-dev-h">デバイス別</h2></div>
+          <div class="table-scroll"><table id="sc-devices"></table></div>
+        </section>
+      </div>
+
+      <section class="panel" aria-labelledby="sc-list-h">
+        <div class="panel-head">
+          <h2 id="sc-list-h">キーワードとページ</h2>
+          <span class="muted small" id="sc-count"></span>
+        </div>
+        <div class="toolbar">
+          <div class="seg" id="sc-target" role="group" aria-label="対象"><button type="button" data-v="query">キーワード</button><button type="button" data-v="page">ページ</button></div>
+          <div class="seg" id="sc-mode" role="group" aria-label="絞り込み"><button type="button" data-v="all">すべて</button><button type="button" data-v="opportunity">伸びしろ</button><button type="button" data-v="drop">クリック減</button></div>
+          <input type="search" id="sc-q" placeholder="キーワード・URL・型番で検索" aria-label="キーワード・URL・型番で検索">
+        </div>
+        <div class="note" id="sc-mode-note"></div>
+        <div class="table-scroll" style="max-height:620px"><table id="sc-list"></table></div>
+        <div class="toolbar"><button id="sc-more" type="button">さらに表示</button></div>
+        <div id="sc-detail" hidden></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="view" id="view-traffic" role="tabpanel" aria-labelledby="tab-traffic" hidden>
+    <section class="panel empty">
+      <h2>アクセス（GA4）は準備中です</h2>
+      <p class="muted" style="margin:0">Google アナリティクス 4 と連携し、検索以外も含めた全体のアクセスを表示する予定です。参照元（検索・SNS・直接など）別のセッション、よく見られたページ、型番検索・購入ボタンのクリック（サイトで計測しているイベント）を並べます。</p>
+    </section>
+  </div>
+
+  <div class="view" id="view-revenue" role="tabpanel" aria-labelledby="tab-revenue" hidden>
+    <section class="panel empty">
+      <h2>報酬（バリューコマース）は準備中です</h2>
+      <p class="muted" style="margin:0">バリューコマースと連携し、発生・確定した報酬とクリック数を表示する予定です。</p>
+    </section>
+  </div>
 </div>
 
 <script>
@@ -707,6 +842,8 @@ function applyData(data, meta) {
   state.data = data; state.meta = meta; state.shown = 200;
   analyse();
   renderSource(); renderTiles(); renderMakers(); renderAll();
+  pageIndex = null; SC.parsed = {};
+  if (SC.docs) renderSc();
 }
 async function refresh() {
   const btn = $('refresh'), msg = $('refresh-msg');
@@ -737,10 +874,371 @@ async function boot() {
     $('source').innerHTML = `<span class="status bad">データを読み込めませんでした：${esc(e.message || e)}</span>`;
   }
 }
+/* ---------- 画面の切り替え ---------- */
+const VIEWS = ['data', 'search', 'traffic', 'revenue'];
+function showView(name) {
+  if (!VIEWS.includes(name)) name = 'data';
+  for (const v of VIEWS) {
+    $('view-' + v).hidden = v !== name;
+    const tab = $('tab-' + v);
+    tab.setAttribute('aria-selected', String(v === name));
+    tab.tabIndex = v === name ? 0 : -1;
+  }
+  if (name === 'search') renderSc();
+}
+window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
+
+/* ---------- 検索流入（Search Console） ----------
+   DB の analytics コレクションに Claude が書き込む文書：
+   sc_meta（取得日時・データの最終日・デバイス別）、sc_daily（日別）、
+   sc_q{7,28,90}・sc_p{7,28,90}（キーワード・ページ別の今期と前期）、sc_pq28（ページ×キーワード、直近28日）。
+   行は TSV 文字列（cols に列名）。 */
+const SC = { docs: null, state: 'waiting', period: 28, target: 'query', mode: 'all', q: '', sort: null, dir: -1, shown: 100, sel: null, parsed: {} };
+const PAGE_TYPES = [['model', '型番ページ'], ['maker', 'メーカー一覧'], ['top', 'トップ'], ['guide', 'ガイド'], ['other', 'その他']];
+const OPP_MIN_IMPR = { 7: 10, 28: 30, 90: 80 };
+const TEXT_COLS = new Set(['key', 'page', 'query', 'date']);
+const WD = '日月火水木金土';
+const addDay = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const md = s => { const p = s.split('-'); return `${Number(p[1])}/${Number(p[2])}`; };
+const mdw = s => `${md(s)}（${WD[new Date(s + 'T00:00:00Z').getUTCDay()]}）`;
+const fin = v => typeof v === 'number' && isFinite(v);
+const fmtN = v => fin(v) ? Math.round(v).toLocaleString('ja-JP') : '—';
+const fmtPct = v => fin(v) ? (v * 100).toFixed(1) + '%' : '—';
+const fmtPos = v => fin(v) ? v.toFixed(1) : '—';
+
+function scParse(id) {
+  if (SC.parsed[id]) return SC.parsed[id];
+  const doc = SC.docs && SC.docs[id];
+  let rows = [];
+  if (doc && typeof doc.rows === 'string' && typeof doc.cols === 'string') {
+    const cols = doc.cols.split('\t');
+    rows = doc.rows.split('\n').filter(Boolean).map(line => {
+      const v = line.split('\t'), o = {};
+      cols.forEach((c, i) => { o[c] = TEXT_COLS.has(c) ? (v[i] ?? '') : (v[i] === undefined || v[i] === '' ? null : Number(v[i])); });
+      if ('prev_clicks' in o) {
+        o.ctr = o.impressions ? o.clicks / o.impressions : null;
+        o.dc = o.clicks - (o.prev_clicks || 0);
+        o.dpos = fin(o.position) && fin(o.prev_position) ? o.position - o.prev_position : null;
+      }
+      return o;
+    });
+  }
+  return (SC.parsed[id] = rows);
+}
+
+// サイトと同じ規則で型番ページの URL を作り、ページ → テレビを引けるようにする
+const siteSlug = v => String(v).normalize('NFKC').toLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/gu, '');
+let pageIndex = null;
+const infoCache = new Map();
+function pageInfo(key) {
+  if (!pageIndex) {
+    pageIndex = { tv: new Map(), maker: new Map() };
+    infoCache.clear();
+    for (const tv of (state.data ? state.data.televisions : [])) {
+      if (!tv.manufacturer || !tv.model) continue;
+      const m = siteSlug(tv.manufacturer);
+      pageIndex.tv.set(`/${m}/${siteSlug(tv.model)}/`, tv);
+      pageIndex.maker.set(`/${m}/`, tv.manufacturer);
+    }
+  }
+  if (infoCache.has(key)) return infoCache.get(key);
+  let p = String(key), external = false;
+  if (/^https?:\/\//.test(p)) { try { const u = new URL(p); external = !/(^|\.)tv-fit\.com$/.test(u.hostname); p = u.pathname; } catch { /* そのまま */ } }
+  try { p = decodeURIComponent(p); } catch { /* そのまま */ }
+  const segs = p.split('/').filter(Boolean), lower = p.toLowerCase();
+  let type = 'other', label = '';
+  if (external) type = 'other';
+  else if (!segs.length) { type = 'top'; label = 'トップページ'; }
+  else if (segs[0] === 'guides') { type = 'guide'; label = segs[1] === 'vesa' ? 'VESA 規格のガイド' : ''; }
+  else if (segs.length === 1 && !['about', 'privacy'].includes(segs[0]) && !segs[0].includes('.')) { type = 'maker'; label = pageIndex.maker.get(lower) || ''; }
+  else if (segs.length === 2) {
+    type = 'model';
+    const tv = pageIndex.tv.get(lower);
+    if (tv) label = `${tv.manufacturer} ${tv.model}${tv.screen_inches ? `（${tv.screen_inches}型）` : ''}`;
+  }
+  const info = { path: p, type, label, url: external ? String(key) : 'https://tv-fit.com' + (p.startsWith('/') ? p : '/' + p) };
+  infoCache.set(key, info);
+  return info;
+}
+
+function sumDaily(rows) {
+  let c = 0, i = 0, pw = 0;
+  for (const r of rows) { c += r.clicks || 0; i += r.impressions || 0; pw += (r.position || 0) * (r.impressions || 0); }
+  return { clicks: c, impressions: i, ctr: i ? c / i : null, position: i ? pw / i : null, days: rows.length };
+}
+function scWindow() {
+  const daily = scParse('sc_daily'), n = SC.period, end = SC.docs.sc_meta.data_through;
+  const curStart = addDay(end, -n + 1), prevStart = addDay(end, -2 * n + 1), first = daily.length ? daily[0].date : end;
+  const byDate = new Map(daily.map(r => [r.date, r]));
+  const cur = [], prev = [];
+  for (let i = 0; i < n; i++) {
+    const a = addDay(curStart, i), b = addDay(prevStart, i);
+    cur.push({ date: a, row: byDate.get(a) || { date: a, clicks: 0, impressions: 0, position: null } });
+    prev.push({ date: b, row: b < first ? null : (byDate.get(b) || { date: b, clicks: 0, impressions: 0, position: null }) });
+  }
+  const prevRows = prev.filter(p => p.row).map(p => p.row);
+  return { n, end, curStart, prevStart, cur, prev, a: sumDaily(cur.map(c => c.row)), b: prevRows.length === n ? sumDaily(prevRows) : null };
+}
+
+function deltaPct(a, b) {
+  if (!fin(a) || !fin(b) || b === 0) return '<span class="delta flat">比較なし</span>';
+  const d = (a - b) / b * 100;
+  if (Math.abs(d) < 0.05) return '<span class="delta flat">± 0%</span>';
+  return `<span class="delta ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲ +' : '▼ −'}${Math.abs(d).toFixed(1)}%</span>`;
+}
+function deltaPt(a, b) {
+  if (!fin(a) || !fin(b)) return '<span class="delta flat">比較なし</span>';
+  const d = (a - b) * 100;
+  if (Math.abs(d) < 0.05) return '<span class="delta flat">± 0pt</span>';
+  return `<span class="delta ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲ +' : '▼ −'}${Math.abs(d).toFixed(1)}pt</span>`;
+}
+// 掲載順位は数字が小さいほど上。上がったら ▲
+function deltaPos(a, b) {
+  if (!fin(a) || !fin(b)) return '<span class="delta flat">—</span>';
+  const d = a - b;
+  if (Math.abs(d) < 0.05) return '<span class="delta flat">± 0</span>';
+  return d < 0 ? `<span class="delta up">▲ ${Math.abs(d).toFixed(1)} 上昇</span>` : `<span class="delta down">▼ ${d.toFixed(1)} 下降</span>`;
+}
+function deltaInt(d) {
+  if (!fin(d) || d === 0) return '<span class="delta flat">± 0</span>';
+  return `<span class="delta ${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲ +' : '▼ −'}${Math.abs(d).toLocaleString('ja-JP')}</span>`;
+}
+
+function renderScKpis(w) {
+  const { a, b, n } = w;
+  const tile = (label, value, delta, prevText) => `<div class="tile"><span class="label">${label}</span><span class="big">${value}</span><span class="sub">${delta}<span>前の${n}日 ${prevText}</span></span></div>`;
+  $('sc-kpis').innerHTML = [
+    tile('クリック', fmtN(a.clicks), b ? deltaPct(a.clicks, b.clicks) : deltaPct(), b ? fmtN(b.clicks) : '—'),
+    tile('表示回数', fmtN(a.impressions), b ? deltaPct(a.impressions, b.impressions) : deltaPct(), b ? fmtN(b.impressions) : '—'),
+    tile('クリック率（CTR）', fmtPct(a.ctr), b ? deltaPt(a.ctr, b.ctr) : deltaPt(), b ? fmtPct(b.ctr) : '—'),
+    tile('平均掲載順位', fmtPos(a.position), b ? deltaPos(a.position, b.position) : deltaPos(), b ? fmtPos(b.position) : '—'),
+  ].join('');
+}
+
+function niceMax(v) {
+  const p = 10 ** Math.floor(Math.log10(v));
+  for (const m of [1, 2, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p;
+  return 10 * p;
+}
+function drawLine(el, w, field) {
+  const W = 560, H = 190, L = 46, R = 14, T = 12, B = 26, n = w.n;
+  const cur = w.cur.map(c => c.row[field] || 0), prev = w.prev.map(p => p.row ? (p.row[field] || 0) : null);
+  const max = niceMax(Math.max(2, ...cur, ...prev.filter(v => v !== null)));
+  const x = i => L + (n === 1 ? (W - L - R) / 2 : i * (W - L - R) / (n - 1));
+  const y = v => T + (H - T - B) * (1 - v / max);
+  const line = arr => { let d = '', pen = false; arr.forEach((v, i) => { if (v === null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`; pen = true; }); return d; };
+  const ticks = [0, max / 2, max].map(t => `<line class="ch-grid" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"></line><text class="ch-axis" x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t.toLocaleString('ja-JP')}</text>`).join('');
+  const xi = n >= 3 ? [0, Math.floor((n - 1) / 2), n - 1] : [0, n - 1];
+  const xl = [...new Set(xi)].map((i, k, arr) => `<text class="ch-axis" x="${x(i)}" y="${H - 6}" text-anchor="${k === 0 ? 'start' : k === arr.length - 1 ? 'end' : 'middle'}">${md(w.cur[i].date)}</text>`).join('');
+  const area = `${line(cur)}L${x(n - 1).toFixed(1)},${y(0)}L${x(0).toFixed(1)},${y(0)}Z`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${field === 'clicks' ? 'クリック' : '表示回数'}の日別推移（${md(w.curStart)}〜${md(w.end)}）">
+    ${ticks}${xl}
+    <path class="ch-area" d="${area}"></path>
+    <path class="ch-prev" d="${line(prev)}"></path>
+    <path class="ch-cur" d="${line(cur)}"></path>
+    <circle class="ch-dot" cx="${x(n - 1)}" cy="${y(cur[n - 1])}" r="3.5"></circle>
+    <g class="hover" visibility="hidden"><line class="ch-hair" y1="${T}" y2="${H - B}"></line><circle class="ch-dot prev" r="3.5"></circle><circle class="ch-dot" r="4"></circle></g>
+    <rect class="ch-hit" x="${L}" y="0" width="${W - L - R}" height="${H}"></rect>
+  </svg><div class="tip" hidden></div>`;
+  const svg = el.querySelector('svg'), g = svg.querySelector('.hover'), tip = el.querySelector('.tip');
+  const [hair, dPrev, dCur] = g.children;
+  const move = e => {
+    const r = svg.getBoundingClientRect(), sx = (e.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(n - 1, Math.round(n === 1 ? 0 : (sx - L) / ((W - L - R) / (n - 1)))));
+    g.setAttribute('visibility', 'visible');
+    hair.setAttribute('x1', x(i)); hair.setAttribute('x2', x(i));
+    dCur.setAttribute('cx', x(i)); dCur.setAttribute('cy', y(cur[i]));
+    if (prev[i] === null) dPrev.setAttribute('visibility', 'hidden');
+    else { dPrev.removeAttribute('visibility'); dPrev.setAttribute('cx', x(i)); dPrev.setAttribute('cy', y(prev[i])); }
+    tip.textContent = '';
+    const l1 = document.createElement('div'), l2 = document.createElement('div');
+    l1.innerHTML = `${mdw(w.cur[i].date)} <b>${fmtN(cur[i])}</b>`;
+    l2.className = 'muted';
+    l2.innerHTML = w.prev[i].row ? `${mdw(w.prev[i].date)} <b>${fmtN(prev[i])}</b>` : `${mdw(w.prev[i].date)} データなし`;
+    tip.append(l1, l2); tip.hidden = false;
+    const px = x(i) * r.width / W, tw = tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(r.width - tw, px + (px > r.width / 2 ? -tw - 10 : 10))) + 'px';
+  };
+  const hit = svg.querySelector('.ch-hit');
+  hit.addEventListener('pointermove', move);
+  hit.addEventListener('pointerdown', move);
+  hit.addEventListener('pointerleave', () => { g.setAttribute('visibility', 'hidden'); tip.hidden = true; });
+}
+
+function renderScTypes() {
+  const id = `sc_p${SC.period}`, rows = scParse(id), doc = SC.docs[id] || {};
+  const agg = new Map(PAGE_TYPES.map(([k]) => [k, { pages: 0, clicks: 0, impressions: 0, pw: 0 }]));
+  for (const r of rows) {
+    if (!r.impressions) continue;
+    const t = agg.get(pageInfo(r.key).type);
+    t.pages++; t.clicks += r.clicks; t.impressions += r.impressions; t.pw += (r.position || 0) * r.impressions;
+  }
+  const total = [...agg.values()].reduce((s, t) => s + t.clicks, 0);
+  const body = PAGE_TYPES.map(([k, label]) => {
+    const t = agg.get(k);
+    if (!t.impressions && k !== 'model') return '';
+    const share = total ? t.clicks / total : 0;
+    return `<tr><td>${label}<span class="share" title="クリックの ${fmtPct(share)}"><span style="width:${(share * 100).toFixed(1)}%"></span></span></td><td class="num">${fmtN(t.pages)}</td><td class="num">${fmtN(t.clicks)}</td><td class="num">${fmtN(t.impressions)}</td><td class="num">${fmtPct(t.impressions ? t.clicks / t.impressions : null)}</td><td class="num">${fmtPos(t.impressions ? t.pw / t.impressions : null)}</td></tr>`;
+  }).join('');
+  $('sc-types').innerHTML = `<thead><tr><th>種類</th><th class="num">表示されたページ</th><th class="num">クリック</th><th class="num">表示回数</th><th class="num">CTR</th><th class="num">掲載順位</th></tr></thead><tbody>${body}</tbody>`;
+  const models = agg.get('model').pages, tvs = state.data ? state.data.televisions.length : 0;
+  $('sc-cover').textContent = (tvs ? `型番ページ ${models.toLocaleString()} / 登録テレビ ${tvs.toLocaleString()} 機種が検索に表示（${fmtPct(models / tvs)}）` : '')
+    + (doc.cur_capped ? '・ページ別の上位分で集計' : '');
+}
+
+function renderScDevices() {
+  const d = (SC.docs.sc_meta.devices || {})[SC.period];
+  if (!d) { $('sc-devices').innerHTML = '<tbody><tr><td class="muted">デバイス別のデータがありません。</td></tr></tbody>'; return; }
+  const names = { mobile: 'スマートフォン', desktop: 'パソコン', tablet: 'タブレット' };
+  const total = Object.values(d).reduce((s, r) => s + (r.clicks || 0), 0);
+  const body = ['mobile', 'desktop', 'tablet'].filter(k => d[k]).map(k => {
+    const r = d[k], share = total ? r.clicks / total : 0;
+    return `<tr><td>${names[k]}<span class="share" title="クリックの ${fmtPct(share)}"><span style="width:${(share * 100).toFixed(1)}%"></span></span></td><td class="num">${fmtN(r.clicks)}<div>${deltaPct(r.clicks, r.prev_clicks)}</div></td><td class="num">${fmtN(r.impressions)}</td><td class="num">${fmtPct(r.impressions ? r.clicks / r.impressions : null)}</td></tr>`;
+  }).join('');
+  $('sc-devices').innerHTML = `<thead><tr><th>デバイス</th><th class="num">クリック</th><th class="num">表示回数</th><th class="num">CTR</th></tr></thead><tbody>${body}</tbody>`;
+}
+
+const LIST_COLS = [['clicks', 'クリック', -1], ['dc', '増減', -1], ['impressions', '表示回数', -1], ['ctr', 'CTR', -1], ['position', '掲載順位', 1], ['dpos', '順位の変化', 1]];
+function scListRows() {
+  const id = `sc_${SC.target === 'query' ? 'q' : 'p'}${SC.period}`;
+  let rows = scParse(id);
+  const min = OPP_MIN_IMPR[SC.period] || 30;
+  if (SC.mode === 'all') rows = rows.filter(r => r.clicks > 0 || r.impressions > 0);
+  else if (SC.mode === 'opportunity') rows = rows.filter(r => r.impressions >= min && fin(r.position) && r.position >= 4 && r.position <= 20);
+  else rows = rows.filter(r => r.dc < 0);
+  const q = SC.q.trim().toLowerCase();
+  if (q) rows = rows.filter(r => r.key.toLowerCase().includes(q) || (SC.target === 'page' && (pageInfo(r.key).path.toLowerCase().includes(q) || pageInfo(r.key).label.toLowerCase().includes(q))));
+  const sort = SC.sort || (SC.mode === 'opportunity' ? 'impressions' : SC.mode === 'drop' ? 'dc' : 'clicks');
+  const dir = SC.sort ? SC.dir : (sort === 'dc' ? 1 : -1);
+  rows = rows.slice().sort((a, b) => {
+    const va = a[sort], vb = b[sort];
+    if (!fin(va) && !fin(vb)) return 0;
+    if (!fin(va)) return 1;
+    if (!fin(vb)) return -1;
+    return (va - vb) * dir || (b.impressions - a.impressions);
+  });
+  return { rows, sort, dir, doc: SC.docs[id] || {} };
+}
+
+function renderScList() {
+  const { rows, sort, dir, doc } = scListRows();
+  const what = SC.target === 'query' ? 'キーワード' : 'ページ';
+  const notes = {
+    all: `選んだ期間に表示かクリックがあった${what}。${SC.target === 'query' ? 'Google が個人を特定しうる語句を伏せるため、合計は上の数字より少なくなります。' : ''}`,
+    opportunity: `掲載順位 4〜20 位で、表示回数 ${OPP_MIN_IMPR[SC.period]} 回以上の${what}。1ページ目の下や2ページ目にいるので、タイトル・説明文・内容を見直すとクリックが増えやすい行です。`,
+    drop: `前の${SC.period}日よりクリックが減った${what}（減った数が大きい順）。前の期間にだけあった行も含みます。`,
+  };
+  $('sc-mode-note').textContent = notes[SC.mode] + (doc.count < doc.total_rows ? `（容量の都合で上位 ${doc.count.toLocaleString()} 行まで）` : '');
+  $('sc-count').textContent = `${rows.length.toLocaleString()} 件`;
+  const head = `<tr><th>${what}</th>${LIST_COLS.map(([k, label]) => `<th class="num sortable" data-sort="${k}" tabindex="0"${k === sort ? ` aria-sort="${dir > 0 ? 'ascending' : 'descending'}"` : ''}>${label}${k === sort ? (dir > 0 ? ' ↑' : ' ↓') : ''}</th>`).join('')}</tr>`;
+  const body = rows.slice(0, SC.shown).map(r => {
+    let keyCell;
+    if (SC.target === 'page') {
+      const info = pageInfo(r.key), tname = (PAGE_TYPES.find(t => t[0] === info.type) || [, 'その他'])[1];
+      keyCell = `<a class="mono small" href="${esc(info.url)}" target="_blank" rel="noopener">${esc(info.path)}</a><div class="key-sub"><span class="pill plain">${tname}</span>${info.label ? `<span>${esc(info.label)}</span>` : ''}</div>`;
+    } else keyCell = esc(r.key);
+    return `<tr class="clickable${SC.sel === r.key ? ' sel' : ''}" data-key="${esc(r.key)}"><td class="key">${keyCell}</td><td class="num">${fmtN(r.clicks)}</td><td class="num">${deltaInt(r.dc)}</td><td class="num">${fmtN(r.impressions)}</td><td class="num">${fmtPct(r.ctr)}</td><td class="num">${fmtPos(r.position)}</td><td class="num">${deltaPos(r.position, r.prev_position)}</td></tr>`;
+  }).join('');
+  $('sc-list').innerHTML = `<thead>${head}</thead><tbody>${body || `<tr><td colspan="7" class="muted">該当する${what}はありません。</td></tr>`}</tbody>`;
+  $('sc-more').hidden = rows.length <= SC.shown;
+  renderScDetail();
+}
+
+function renderScDetail() {
+  const box = $('sc-detail');
+  if (!SC.sel) { box.hidden = true; box.textContent = ''; return; }
+  const all = scParse('sc_pq28'), isQ = SC.target === 'query';
+  const rows = all.filter(r => (isQ ? r.query : r.page) === SC.sel).slice(0, 50);
+  const title = isQ ? `「${SC.sel}」で表示されたページ` : `${pageInfo(SC.sel).path} が表示されたキーワード`;
+  const body = rows.map(r => {
+    let cell;
+    if (isQ) { const info = pageInfo(r.page); cell = `<a class="mono small" href="${esc(info.url)}" target="_blank" rel="noopener">${esc(info.path)}</a>${info.label ? `<div class="key-sub">${esc(info.label)}</div>` : ''}`; }
+    else cell = esc(r.query);
+    return `<tr><td class="key">${cell}</td><td class="num">${fmtN(r.clicks)}</td><td class="num">${fmtN(r.impressions)}</td><td class="num">${fmtPct(r.impressions ? r.clicks / r.impressions : null)}</td><td class="num">${fmtPos(r.position)}</td></tr>`;
+  }).join('');
+  box.hidden = false;
+  box.innerHTML = `<div class="panel-head" style="margin-top:8px"><h2 style="font-size:14px"></h2><span class="toolbar"><span class="muted small">直近28日・上位 ${rows.length} 件</span><button type="button" id="sc-detail-close">閉じる</button></span></div>
+    <div class="table-scroll" style="max-height:420px;margin-top:8px"><table><thead><tr><th>${isQ ? 'ページ' : 'キーワード'}</th><th class="num">クリック</th><th class="num">表示回数</th><th class="num">CTR</th><th class="num">掲載順位</th></tr></thead><tbody>${body || `<tr><td colspan="5" class="muted">直近28日の${isQ ? 'ページ' : 'キーワード'}別データにありません（表示が少ない組み合わせは Google が返しません）。</td></tr>`}</tbody></table></div>`;
+  box.querySelector('h2').textContent = title;
+  $('sc-detail-close').addEventListener('click', () => { SC.sel = null; renderScList(); });
+}
+
+function renderScEmpty() {
+  const el = $('sc-empty');
+  $('sc-body').hidden = true; el.hidden = false;
+  if (SC.state === 'waiting') { el.innerHTML = '<div class="muted">読み込んでいます…</div>'; return; }
+  if (SC.state === 'no-db') { el.innerHTML = '<div class="empty"><h2>claude.ai にサインインして開いてください</h2><p class="muted" style="margin:0">検索流入のデータはダッシュボードの非公開データベースに入っていて、サインインした人だけが読めます。</p></div>'; return; }
+  if (SC.state === 'error') { el.innerHTML = '<div class="empty"><h2>データを読み込めませんでした</h2><p class="muted" style="margin:0">通信が切れたか、時間がかかっています。右上の「読み直す」を押してください。</p></div>'; return; }
+  el.innerHTML = `<div class="empty">
+    <h2>Search Console のデータはまだありません</h2>
+    <p class="muted" style="margin:0">Claude が PC 上で Search Console API から集計して、ここに保存します。最初に一度だけ次の設定が要ります（手順の詳細はリポジトリの <code>tools/analytics/README.md</code>）。</p>
+    <ol>
+      <li>Google Cloud でサービスアカウントを作り、Search Console API を有効にする。鍵（JSON）を <code>%USERPROFILE%\\.tv-fit\\google-service-account.json</code> に保存する（Git やチャットには貼らない）。</li>
+      <li>Search Console の tv-fit.com のプロパティで、サービスアカウントのメールアドレスをユーザー（制限付き）に追加する。</li>
+      <li>Claude に「検索流入を更新して」と頼む。毎朝の自動更新も Claude の定期タスクで設定できます。</li>
+    </ol>
+  </div>`;
+}
+
+function renderSc() {
+  if ($('view-search').hidden) return;
+  for (const [id, key] of [['sc-period', 'period'], ['sc-target', 'target'], ['sc-mode', 'mode']]) {
+    for (const b of $(id).querySelectorAll('button')) b.setAttribute('aria-pressed', String(String(SC[key]) === (b.dataset.n || b.dataset.v)));
+  }
+  const meta = SC.docs && SC.docs.sc_meta;
+  if (!meta || !SC.docs.sc_daily) { $('sc-source').textContent = ''; renderScEmpty(); return; }
+  $('sc-empty').hidden = true; $('sc-body').hidden = false;
+  const w = scWindow();
+  $('sc-source').innerHTML = `<span>期間 <b class="mono">${esc(md(w.curStart))}〜${esc(md(w.end))}</b></span><span>比較 <b class="mono">${esc(md(w.prevStart))}〜${esc(md(addDay(w.curStart, -1)))}</b></span><span>取得 <b class="mono">${esc(fmtTime(meta.fetched_at))}</b></span>`;
+  $('sc-source').title = `${meta.site || ''}・確定済みのデータ（Search Console は2〜3日遅れで確定します）`;
+  renderScKpis(w);
+  drawLine($('sc-ch-clicks'), w, 'clicks');
+  drawLine($('sc-ch-impr'), w, 'impressions');
+  renderScTypes(); renderScDevices(); renderScList();
+}
+
+async function loadSc() {
+  const msg = $('sc-msg');
+  if (!db) { SC.state = 'no-db'; renderSc(); return; }
+  msg.textContent = '読み込んでいます…';
+  try {
+    const snap = await Promise.race([db.collection('analytics').get(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]);
+    const docs = {};
+    for (const d of snap.docs) docs[d.id] = d.data();
+    SC.docs = docs; SC.parsed = {}; SC.state = 'loaded';
+    msg.textContent = '';
+  } catch {
+    SC.state = SC.docs ? SC.state : 'error';
+    msg.textContent = '読み込めませんでした';
+  }
+  renderSc();
+}
+
+function wireSc() {
+  $('sc-period').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; SC.period = Number(b.dataset.n); SC.shown = 100; SC.sel = null; renderSc(); });
+  $('sc-target').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; SC.target = b.dataset.v; SC.sort = null; SC.shown = 100; SC.sel = null; renderSc(); });
+  $('sc-mode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; SC.mode = b.dataset.v; SC.sort = null; SC.shown = 100; renderSc(); });
+  let t; $('sc-q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { SC.q = e.target.value; SC.shown = 100; renderScList(); }, 200); });
+  $('sc-more').addEventListener('click', () => { SC.shown += 200; renderScList(); });
+  $('sc-reload').addEventListener('click', loadSc);
+  const sortBy = th => { const k = th.dataset.sort, def = LIST_COLS.find(c => c[0] === k)[2]; const cur = scListRows(); SC.dir = cur.sort === k ? -cur.dir : def; SC.sort = k; renderScList(); };
+  $('sc-list').addEventListener('click', e => {
+    const th = e.target.closest('th.sortable'); if (th) { sortBy(th); return; }
+    if (e.target.closest('a')) return;
+    const tr = e.target.closest('tr[data-key]'); if (!tr) return;
+    SC.sel = SC.sel === tr.dataset.key ? null : tr.dataset.key; renderScList();
+    if (SC.sel) $('sc-detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  $('sc-list').addEventListener('keydown', e => { const th = e.target.closest('th.sortable'); if (th && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sortBy(th); } });
+}
+
+wireSc();
+showView(location.hash.slice(1));
 boot();
 (async () => {
-  if (!window.claude || !window.claude.use) { startRequests(); return; }
+  if (!window.claude || !window.claude.use) { startRequests(); SC.state = 'no-db'; renderSc(); return; }
   [downloads, db, user] = await Promise.all([claude.use('downloads'), claude.use('db'), claude.use('user')]);
   startRequests();
+  loadSc();
 })();
 </script>

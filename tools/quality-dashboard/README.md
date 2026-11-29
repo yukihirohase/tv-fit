@@ -1,6 +1,19 @@
-# データ点検ダッシュボード
+# TV FIT ダッシュボード
 
-tv-fit.com の CMS に登録されたテレビ・スタンド・適合情報について、空欄・要確認の値・CSV との食い違いを一覧にする Claude 上のアーティファクト。
+Claude 上のアーティファクト。画面上部のタブで切り替える（URL の `#data` `#search` `#traffic` `#revenue`）。
+
+| タブ | 中身 | データ |
+| --- | --- | --- |
+| データ点検 | CMS の空欄・要確認の値・CSV との食い違い（下記） | GitHub の `cms-snapshot` と `main` |
+| 検索流入 | Search Console のクリック・表示回数・CTR・掲載順位、日別推移、ページの種類別、デバイス別、キーワード・ページ別（伸びしろ・クリック減） | DB の `analytics/sc_*`（`tools/analytics/README.md`） |
+| アクセス | 準備中（GA4） | |
+| 報酬 | 準備中（バリューコマース） | |
+
+DB の `analytics` は閲覧できる人が読み、編集者（＝Claude が持ち主として）だけが書ける（`rules: [{path: "analytics", read: "view", write: "admin"}]`）。
+
+## データ点検
+
+tv-fit.com の CMS に登録されたテレビ・スタンド・適合情報について、空欄・要確認の値・CSV との食い違いを一覧にする。
 
 - 公開先：https://claude.ai/artifact/EvDDZssreUegZdo8eBfaFR （非公開。共有は画面の Share メニューから）
 - 修正用 CSV の書き出し（data/*.csv と同じ列、Excel 用に BOM 付き UTF-8）

@@ -19,3 +19,4 @@ emdash-env.d.ts
 # Python のキャッシュ
 __pycache__/
 tools/quality-dashboard/out/
+tools/analytics/out/
