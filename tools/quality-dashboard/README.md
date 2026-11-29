@@ -9,7 +9,8 @@ tv-fit.com の CMS に登録されたテレビ・スタンド・適合情報に�
 ## データの流れ
 
 1. GitHub Actions「CMS snapshot」が CMS の全件（下書き・公開済み）を `cms-snapshot` ブランチに書き出す（毎日 4:00、CMS import の後、手動実行）。
-2. Claude が `git fetch origin cms-snapshot` → `node tools/quality-dashboard/build-data.mjs tools/quality-dashboard/out` で集計し、`out/` をアーティファクトの `data/` として公開し直す。
+2. 画面右上の「更新」ボタンは、GitHub（公開リポジトリ）の `cms-snapshot` ブランチと `main` の data/*.csv をその場で読み直し、点検と CSV・CMS の食い違いを計算し直す（公開し直さなくても最新の書き出しが見られる）。
+   公開し直すときは、Claude が `git fetch origin cms-snapshot` → `node tools/quality-dashboard/build-data.mjs tools/quality-dashboard/out` で集計し、`out/` をアーティファクトの `data/` として公開し直す。
 3. 修正依頼は Claude が ArtifactData で `requests`（本体）と `requests/<id>/chunks`（行）を読み、data/*.csv に反映して PR を作る。反映後に依頼の `status` を `applied`（見送りは `rejected`）にし、`note` に PR を書く。
 
 ## 反映方法の決まり（CMS import の制約）

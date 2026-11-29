@@ -30,6 +30,16 @@ h2 { font-size: 16px; margin: 0; text-wrap: balance; }
 header.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
 .source { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); }
 .source b { color: var(--ink); font-weight: 500; }
+header.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.top-right { display: grid; gap: 6px; justify-items: end; max-width: 560px; }
+.top-right .source { justify-content: flex-end; }
+.refresh-row { display: flex; gap: 8px; align-items: center; }
+#refresh-msg { font-size: 12px; color: var(--muted); }
+#refresh-msg.bad { color: var(--err); }
+#refresh svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
+@media (prefers-reduced-motion: no-preference) { #refresh.busy svg { animation: spin 1s linear infinite; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 640px) { header.top { grid-template-columns: 1fr; } .top-right { justify-items: start; } .top-right .source { justify-content: flex-start; } }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
 .panel-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
@@ -90,7 +100,13 @@ a { color: var(--accent); }
       <h1>TV FIT データ点検</h1>
       <div class="muted small">tv-fit.com の CMS に登録されたテレビ・スタンド・適合情報の空欄と要確認の値</div>
     </div>
-    <div class="source" id="source"><span>データを読み込んでいます…</span></div>
+    <div class="top-right">
+      <div class="refresh-row">
+        <span id="refresh-msg" role="status" aria-live="polite"></span>
+        <button id="refresh" type="button" title="GitHub の cms-snapshot と main から最新のデータを読み直す"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/></svg>更新</button>
+      </div>
+      <div class="source" id="source"><span>データを読み込んでいます…</span></div>
+    </div>
   </header>
 
   <section class="tiles" id="tiles" aria-label="件数の概要"></section>
@@ -623,6 +639,7 @@ function wire() {
   $('f-maker').addEventListener('change', e => { state.maker = e.target.value; state.shown = 200; renderRows(); });
   $('f-sev').addEventListener('change', e => { state.sev = e.target.value; state.shown = 200; renderRows(); });
   let t; $('f-q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; state.shown = 200; renderRows(); }, 200); });
+  $('refresh').addEventListener('click', refresh);
   $('more').addEventListener('click', () => { state.shown += 300; renderRows(); });
   $('clear-filter').addEventListener('click', () => { state.code = ''; state.maker = ''; state.sev = ''; state.q = ''; $('f-q').value = ''; $('f-sev').value = ''; renderMakers(); renderAll(); });
   $('export-view').addEventListener('click', () => { if (state.view && state.view.length) exportKeys(state.coll, state.view.map(v => v.key), `${state.coll}-selected`); });
@@ -633,6 +650,78 @@ function wire() {
   drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) handleFile(f); });
 }
 
+/* ---------- 更新：GitHub（公開リポジトリ）から最新を読む ---------- */
+const GH = 'https://raw.githubusercontent.com/yukihirohase/tv-fit';
+const GH_API = 'https://api.github.com/repos/yukihirohase/tv-fit';
+function computeDiff(cmsData, csvData) {
+  const diff = [];
+  for (const collection of ['televisions', 'stands', 'compatibility']) {
+    const key = r => collection === 'compatibility' ? `${r.television_id}|${r.stand_id}` : r.id;
+    const cms = new Map(cmsData[collection].map(r => [key(r), r]));
+    const csv = new Map(csvData[collection].map(r => [key(r), r]));
+    for (const [id, row] of csv) {
+      const other = cms.get(id);
+      if (!other) { diff.push({ collection, id, kind: 'missing_in_cms' }); continue; }
+      const fields = [];
+      for (const [field, value] of Object.entries(row)) {
+        const a = String(value ?? '').trim(), b = String(other[field] ?? '').trim();
+        const same = NUMERIC.has(field) && a !== '' && b !== '' ? Number(a) === Number(b) : a === b;
+        if (!same) fields.push({ field, csv: a, cms: b });
+      }
+      if (fields.length) diff.push({ collection, id, kind: 'changed', fields });
+    }
+    for (const id of cms.keys()) if (!csv.has(id)) diff.push({ collection, id, kind: 'missing_in_csv' });
+  }
+  return diff;
+}
+async function ghCommit(ref) {
+  try {
+    const r = await fetch(`${GH_API}/commits/${ref}`, { cache: 'no-store' });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return { sha: j.sha, message: ((j.commit && j.commit.message) || '').split(String.fromCharCode(10))[0] };
+  } catch { return null; }
+}
+async function loadLive() {
+  // コミットの SHA で読むと、raw の CDN キャッシュの古い版を避けられる
+  const [snap, main] = await Promise.all([ghCommit('cms-snapshot'), ghCommit('main')]);
+  const snapRef = snap ? snap.sha : 'cms-snapshot', mainRef = main ? main.sha : 'main';
+  const bust = `?t=${Date.now()}`;
+  const get = p => getText(`${GH}/${p}${snap && main ? '' : bust}`);
+  const [tv, st, cp, det, spec, meta, mtv, mst, mcp] = await Promise.all([
+    get(`${snapRef}/televisions.csv`), get(`${snapRef}/stands.csv`), get(`${snapRef}/compatibility.csv`),
+    get(`${mainRef}/data/tv-details.csv`), get(`${mainRef}/data/stand-specs.csv`), get(`${snapRef}/meta.json`),
+    get(`${mainRef}/data/televisions.csv`), get(`${mainRef}/data/stands.csv`), get(`${mainRef}/data/compatibility.csv`),
+  ]);
+  const data = {
+    televisions: parseCsv(tv).rows, stands: parseCsv(st).rows, compatibility: parseCsv(cp).rows,
+    details: parseCsv(det).rows, specs: parseCsv(spec).rows,
+  };
+  data.diff = computeDiff(data, { televisions: parseCsv(mtv).rows, stands: parseCsv(mst).rows, compatibility: parseCsv(mcp).rows });
+  const m = { ...JSON.parse(meta), source_kind: 'cms', built_at: new Date().toISOString() };
+  if (snap) m.snapshot_commit = snap.message;
+  m.main_commit = main ? `${main.sha.slice(0, 7)} ${main.message}` : 'main';
+  return { data, meta: m };
+}
+function applyData(data, meta) {
+  state.data = data; state.meta = meta; state.shown = 200;
+  analyse();
+  renderSource(); renderTiles(); renderMakers(); renderAll();
+}
+async function refresh() {
+  const btn = $('refresh'), msg = $('refresh-msg');
+  btn.disabled = true; btn.classList.add('busy'); msg.className = ''; msg.textContent = '最新のデータを読んでいます…';
+  try {
+    const before = state.meta && state.meta.exported_at;
+    const { data, meta } = await loadLive();
+    applyData(data, meta);
+    msg.textContent = before && meta.exported_at === before ? '最新です（CMS の書き出しは前回と同じ）' : 'CMS の最新の書き出しに更新しました';
+  } catch (e) {
+    msg.className = 'bad';
+    msg.textContent = `更新できませんでした：${e.message || e}`;
+  } finally { btn.disabled = false; btn.classList.remove('busy'); }
+}
+
 async function boot() {
   wire();
   try {
@@ -640,13 +729,10 @@ async function boot() {
       getText('data/televisions.csv'), getText('data/stands.csv'), getText('data/compatibility.csv'),
       getText('data/tv-details.csv'), getText('data/stand-specs.csv'), getText('data/csv-diff.json'), getText('data/meta.json'),
     ]);
-    state.meta = JSON.parse(meta);
-    state.data = {
+    applyData({
       televisions: parseCsv(tv).rows, stands: parseCsv(st).rows, compatibility: parseCsv(cp).rows,
       details: parseCsv(det).rows, specs: parseCsv(spec).rows, diff: JSON.parse(diff),
-    };
-    analyse();
-    renderSource(); renderTiles(); renderMakers(); renderAll();
+    }, JSON.parse(meta));
   } catch (e) {
     $('source').innerHTML = `<span class="status bad">データを読み込めませんでした：${esc(e.message || e)}</span>`;
   }
