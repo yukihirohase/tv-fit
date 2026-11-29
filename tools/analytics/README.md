@@ -1,0 +1,73 @@
+# アクセス・報酬データの取得（ダッシュボード用）
+
+TV FIT ダッシュボード（https://claude.ai/artifact/EvDDZssreUegZdo8eBfaFR ）の「検索流入」「アクセス」タブのデータを、PC 上で API から集計してダッシュボードの非公開データベースに入れる。
+
+- アクセス数や報酬は公開リポジトリ（GitHub）に置かない。集計結果はダッシュボードの DB（`analytics` コレクション）にだけ入る。
+- 鍵・トークンは PC にだけ置く。Git・チャット・ダッシュボードには書かない。
+
+## Search Console（検索流入タブ）
+
+### 最初に一度だけ（自分の Google アカウントでログインする方式）
+
+この Google Cloud の組織では、組織ポリシー `iam.disableServiceAccountKeyCreation` によりサービスアカウントの鍵を作れない。そのため、Search Console を見られる自分のアカウントでログインし、読み取り専用の更新トークンを PC に保存する。
+
+1. Google Cloud コンソールで「API とサービス」→「ライブラリ」を開き、**Google Search Console API** を有効にする（GA4 を使うときは **Google Analytics Data API** と **Google Analytics Admin API** も）。
+2. 「Google Auth Platform」で次を設定する。
+   - ブランディング：アプリ名（例：TV FIT ダッシュボード）とサポートメールを入れる。
+   - 対象：**外部**にし、公開ステータスを**本番環境**にする（「アプリを公開」）。ログインするのが組織外の Gmail アカウントだと「内部」では `org_internal` で弾かれる。「テスト中」のままだとトークンが7日で切れ、毎日の更新が止まる。審査は受けないので、ログイン時に「Google で確認されていません」と出るが、「詳細」→「（安全ではないページ）に移動」で進める。
+   - クライアント：「クライアントを作成」→ 種類「**デスクトップ アプリ**」。作成後に JSON をダウンロードし、`%USERPROFILE%\.tv-fit\google-oauth-client.json` に保存する。
+3. ログインする。ブラウザで Google の画面が開くので、Search Console（と GA4）を見られるアカウントで「許可」を押す。
+
+   ```sh
+   node tools/analytics/google-login.mjs
+   ```
+
+   更新トークンが `%USERPROFILE%\.tv-fit\google-oauth-token.json` に保存される。権限は Search Console と GA4 の**読み取りだけ**。不要になったら https://myaccount.google.com/permissions で取り消せる（取り消すと再ログインが要る）。
+4. プロパティがドメインプロパティ（`sc-domain:tv-fit.com`）でない場合は、環境変数 `SC_SITE_URL` に `https://tv-fit.com/` のように入れる。
+
+サービスアカウントの鍵を使える環境では、鍵を `%USERPROFILE%\.tv-fit\google-service-account.json` に置き、そのメールアドレスを Search Console のユーザー（制限付き）に追加してもよい（ログインのトークンがあればそちらを優先する）。
+
+### 取得とダッシュボードへの反映
+
+```sh
+node tools/analytics/fetch-search-console.mjs
+```
+
+`tools/analytics/out/`（Git 管理外）に次の JSON ができる。Claude が ArtifactData でダッシュボードの `analytics` コレクションに同じ ID の文書として書き込む。既存の文書は `version` を `if_version` に指定して置き換える。各文書の `version` は、ArtifactData の `list`（collection `analytics`）に `out_dir` を付けると中身を読み込まずに一覧で分かる。1回の batch は 1MiB までなので2〜3回に分ける。
+
+| 文書 | 中身 |
+| --- | --- |
+| `sc_meta` | 取得日時、データの最終日（`data_through`）、プロパティ、期間別のデバイス内訳 |
+| `sc_daily` | 日別のクリック・表示回数・平均掲載順位（約16か月） |
+| `sc_q7` `sc_q28` `sc_q90` | キーワード別の今期と前期（上位1000件） |
+| `sc_p7` `sc_p28` `sc_p90` | ページ別の今期と前期（上位3000件、tv-fit.com はパスだけ） |
+| `sc_pq28` | ページ×キーワード（直近28日、上位3000件） |
+
+行は容量を抑えるため TSV 文字列（`cols` が列名、`rows` が行）。1文書 256KiB の上限に収まるよう、超える場合は下位の行を切り詰める（`count` / `total_rows`）。
+
+Search Console のデータは2〜3日遅れで確定する。スクリプトは確定済み（`dataState: final`）だけを使い、期間は `data_through` を終わりとして数える。
+
+## GA4（アクセスタブ）
+
+ログインは Search Console と同じ（ログイン画面で「Google アナリティクスのデータの参照」にもチェックを入れる）。Google Cloud で **Google Analytics Data API** と **Google Analytics Admin API** を有効にしておく。
+
+```sh
+node tools/analytics/fetch-ga4.mjs
+```
+
+プロパティは `.env.production` の測定 ID（`PUBLIC_GA4_MEASUREMENT_ID`）を持つものを Admin API で探す。環境変数 `GA4_PROPERTY_ID`（数字）を入れると探さずにそれを使う。期間は日本時間の昨日を終わりとして数える。
+
+| 文書 | 中身 |
+| --- | --- |
+| `ga_meta` | 取得日時、データの最終日、プロパティ、期間別の合計（セッション・ユーザー・ページビュー・エンゲージメント）とイベント回数・デバイス内訳 |
+| `ga_daily` | 日別×チャネルのセッション・ユーザー・ページビュー（180日） |
+| `ga_ch7` `ga_ch28` `ga_ch90` | チャネル別（自然検索・直接・SNS など）の今期と前期 |
+| `ga_src7` `ga_src28` `ga_src90` | 参照元／メディア別（上位500件） |
+| `ga_lp7` `ga_lp28` `ga_lp90` | 入口のページ別（上位3000件） |
+| `ga_pg7` `ga_pg28` `ga_pg90` | ページ別のページビュー・閲覧時間（上位3000件） |
+
+「ストアへのクリック」はサイトが送る `affiliate_click`（購入ボタン）と `mall_click`（各ストアで探すリンク）の合計。GA4 はサイトの Cookie 同意で「同意する」を選んだ人だけを数えるので、Search Console のクリック数より少なくなる。
+
+## 毎朝の自動更新
+
+Claude デスクトップアプリの定期タスク「【毎朝】TV FIT 検索流入データ更新」（`tv-fit-search-console-daily`、毎日 8:00）で、上の2つのスクリプトを実行 → `analytics` に書き込む。アプリが閉じていた日は、次に開いたときに実行される。ログインが切れたと報告されたら `node tools/analytics/google-login.mjs` で再ログインする。
