@@ -4,9 +4,9 @@ Claude 上のアーティファクト。画面上部のタブで切り替える�
 
 | タブ | 中身 | データ |
 | --- | --- | --- |
-| データ点検 | CMS の空欄・要確認の値・CSV との食い違い（下記） | GitHub の `cms-snapshot` と `main` |
+| データ点検 | CMS の空欄・要確認の値・CSV との食い違い（下記） | 公開した `data/`（GitHub の `cms-snapshot` と `main` から毎朝集計） |
 | 検索流入 | Search Console のクリック・表示回数・CTR・掲載順位、日別推移、ページの種類別、デバイス別、キーワード・ページ別（伸びしろ・クリック減） | DB の `analytics/sc_*`（`tools/analytics/README.md`） |
-| アクセス | 準備中（GA4） | |
+| アクセス | GA4 のセッション・チャネル・ページ・ストアへのクリック | DB の `analytics/ga_*` |
 | 報酬 | 準備中（バリューコマース） | |
 
 DB の `analytics` は閲覧できる人が読み、編集者（＝Claude が持ち主として）だけが書ける（`rules: [{path: "analytics", read: "view", write: "admin"}]`）。
@@ -22,8 +22,9 @@ tv-fit.com の CMS に登録されたテレビ・スタンド・適合情報に�
 ## データの流れ
 
 1. GitHub Actions「CMS snapshot」が CMS の全件（下書き・公開済み）を `cms-snapshot` ブランチに書き出す（毎日 4:00、CMS import の後、手動実行）。
-2. 画面右上の「更新」ボタンは、GitHub（公開リポジトリ）の `cms-snapshot` ブランチと `main` の data/*.csv をその場で読み直し、点検と CSV・CMS の食い違いを計算し直す（公開し直さなくても最新の書き出しが見られる）。
-   公開し直すときは、Claude が `git fetch origin cms-snapshot` → `node tools/quality-dashboard/build-data.mjs tools/quality-dashboard/out` で集計し、`out/` をアーティファクトの `data/` として公開し直す。
+2. 毎朝の定期タスク（`tv-fit-search-console-daily`）が `git fetch origin main cms-snapshot` → `node tools/quality-dashboard/build-data.mjs tools/quality-dashboard/out` で集計し、`origin/main` の `tools/quality-dashboard/index.html` と `out/` をアーティファクトの `data/` として公開し直す。手動で公開し直すときも同じ。
+   - 画面右上の「更新」ボタンは、公開済みの `data/` を読み直すだけ。アーティファクトの画面からは claude.ai 以外（GitHub など）へ通信できないため、GitHub を直接読むことはできない。
+   - `build-data.mjs` は main の CSV を `origin/main` から読む（作業ツリーが別ブランチでもよい）。
 3. 修正依頼は Claude が ArtifactData で `requests`（本体）と `requests/<id>/chunks`（行）を読み、data/*.csv に反映して PR を作る。反映後に依頼の `status` を `applied`（見送りは `rejected`）にし、`note` に PR を書く。
 
 ## 反映方法の決まり（CMS import の制約）
