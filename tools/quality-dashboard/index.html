@@ -163,7 +163,7 @@ code { font-family: var(--mono); font-size: 12px; background: var(--soft); paddi
     <div class="top-right">
       <div class="refresh-row">
         <span id="refresh-msg" role="status" aria-live="polite"></span>
-        <button id="refresh" type="button" title="GitHub の cms-snapshot と main から最新のデータを読み直す"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/></svg>更新</button>
+        <button id="refresh" type="button" title="毎朝集計して載せ直しているデータを読み直す"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/></svg>更新</button>
       </div>
       <div class="source" id="source"><span>データを読み込んでいます…</span></div>
     </div>
@@ -405,11 +405,6 @@ const httpsUrl = v => !blank(v) && /^https:\/\/[^\s]+$/.test(String(v).trim());
 function parseCsv(text) {
   const r = Papa.parse(text.replace(/^﻿/, ''), { header: true, skipEmptyLines: true });
   return { rows: r.data, fields: r.meta.fields || [], errors: r.errors };
-}
-async function getText(path) {
-  const res = await fetch(path);
-  if (!res.ok) throw new Error(`${path} を読めませんでした（HTTP ${res.status}）`);
-  return res.text();
 }
 
 function vesaSet(patterns) {
@@ -844,58 +839,29 @@ function wire() {
   drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) handleFile(f); });
 }
 
-/* ---------- 更新：GitHub（公開リポジトリ）から最新を読む ---------- */
-const GH = 'https://raw.githubusercontent.com/yukihirohase/tv-fit';
-const GH_API = 'https://api.github.com/repos/yukihirohase/tv-fit';
-function computeDiff(cmsData, csvData) {
-  const diff = [];
-  for (const collection of ['televisions', 'stands', 'compatibility']) {
-    const key = r => collection === 'compatibility' ? `${r.television_id}|${r.stand_id}` : r.id;
-    const cms = new Map(cmsData[collection].map(r => [key(r), r]));
-    const csv = new Map(csvData[collection].map(r => [key(r), r]));
-    for (const [id, row] of csv) {
-      const other = cms.get(id);
-      if (!other) { diff.push({ collection, id, kind: 'missing_in_cms' }); continue; }
-      const fields = [];
-      for (const [field, value] of Object.entries(row)) {
-        const a = String(value ?? '').trim(), b = String(other[field] ?? '').trim();
-        const same = NUMERIC.has(field) && a !== '' && b !== '' ? Number(a) === Number(b) : a === b;
-        if (!same) fields.push({ field, csv: a, cms: b });
-      }
-      if (fields.length) diff.push({ collection, id, kind: 'changed', fields });
-    }
-    for (const id of cms.keys()) if (!csv.has(id)) diff.push({ collection, id, kind: 'missing_in_csv' });
-  }
-  return diff;
-}
-async function ghCommit(ref) {
-  try {
-    const r = await fetch(`${GH_API}/commits/${ref}`, { cache: 'no-store' });
-    if (!r.ok) return null;
-    const j = await r.json();
-    return { sha: j.sha, message: ((j.commit && j.commit.message) || '').split(String.fromCharCode(10))[0] };
-  } catch { return null; }
-}
-async function loadLive() {
-  // コミットの SHA で読むと、raw の CDN キャッシュの古い版を避けられる
-  const [snap, main] = await Promise.all([ghCommit('cms-snapshot'), ghCommit('main')]);
-  const snapRef = snap ? snap.sha : 'cms-snapshot', mainRef = main ? main.sha : 'main';
-  const bust = `?t=${Date.now()}`;
-  const get = p => getText(`${GH}/${p}${snap && main ? '' : bust}`);
-  const [tv, st, cp, det, spec, meta, mtv, mst, mcp] = await Promise.all([
-    get(`${snapRef}/televisions.csv`), get(`${snapRef}/stands.csv`), get(`${snapRef}/compatibility.csv`),
-    get(`${mainRef}/data/tv-details.csv`), get(`${mainRef}/data/stand-specs.csv`), get(`${snapRef}/meta.json`),
-    get(`${mainRef}/data/televisions.csv`), get(`${mainRef}/data/stands.csv`), get(`${mainRef}/data/compatibility.csv`),
-  ]);
-  const data = {
-    televisions: parseCsv(tv).rows, stands: parseCsv(st).rows, compatibility: parseCsv(cp).rows,
-    details: parseCsv(det).rows, specs: parseCsv(spec).rows,
+/* ---------- 更新：このダッシュボードに載せたデータを読み直す ----------
+   アーティファクトの画面からは claude.ai 以外（GitHub など）へ通信できない。
+   最新の CMS 書き出しは毎朝の定期タスクが集計して data/ として公開し直すので、
+   ボタンはその公開済みのデータを読み直すだけ。 */
+async function loadPublished(fresh) {
+  const q = fresh ? `?t=${Date.now()}` : '';
+  const opt = fresh ? { cache: 'no-store' } : undefined;
+  const get = async p => {
+    const res = await fetch(p + q, opt);
+    if (!res.ok) throw new Error(`${p} を読めませんでした（HTTP ${res.status}）`);
+    return res.text();
   };
-  data.diff = computeDiff(data, { televisions: parseCsv(mtv).rows, stands: parseCsv(mst).rows, compatibility: parseCsv(mcp).rows });
-  const m = { ...JSON.parse(meta), source_kind: 'cms', built_at: new Date().toISOString() };
-  if (snap) m.snapshot_commit = snap.message;
-  m.main_commit = main ? `${main.sha.slice(0, 7)} ${main.message}` : 'main';
-  return { data, meta: m };
+  const [tv, st, cp, det, spec, diff, meta] = await Promise.all([
+    get('data/televisions.csv'), get('data/stands.csv'), get('data/compatibility.csv'),
+    get('data/tv-details.csv'), get('data/stand-specs.csv'), get('data/csv-diff.json'), get('data/meta.json'),
+  ]);
+  return {
+    data: {
+      televisions: parseCsv(tv).rows, stands: parseCsv(st).rows, compatibility: parseCsv(cp).rows,
+      details: parseCsv(det).rows, specs: parseCsv(spec).rows, diff: JSON.parse(diff),
+    },
+    meta: JSON.parse(meta),
+  };
 }
 function applyData(data, meta) {
   state.data = data; state.meta = meta; state.shown = 200;
@@ -906,12 +872,14 @@ function applyData(data, meta) {
 }
 async function refresh() {
   const btn = $('refresh'), msg = $('refresh-msg');
-  btn.disabled = true; btn.classList.add('busy'); msg.className = ''; msg.textContent = '最新のデータを読んでいます…';
+  btn.disabled = true; btn.classList.add('busy'); msg.className = ''; msg.textContent = 'データを読み直しています…';
   try {
-    const before = state.meta && state.meta.exported_at;
-    const { data, meta } = await loadLive();
+    const before = state.meta && state.meta.built_at;
+    const { data, meta } = await loadPublished(true);
     applyData(data, meta);
-    msg.textContent = before && meta.exported_at === before ? '最新です（CMS の書き出しは前回と同じ）' : 'CMS の最新の書き出しに更新しました';
+    msg.textContent = before && meta.built_at === before
+      ? '最新です（毎朝、定期タスクが CMS の書き出しを集計して載せ直します）'
+      : '最新の集計に更新しました';
   } catch (e) {
     msg.className = 'bad';
     msg.textContent = `更新できませんでした：${e.message || e}`;
@@ -921,14 +889,8 @@ async function refresh() {
 async function boot() {
   wire();
   try {
-    const [tv, st, cp, det, spec, diff, meta] = await Promise.all([
-      getText('data/televisions.csv'), getText('data/stands.csv'), getText('data/compatibility.csv'),
-      getText('data/tv-details.csv'), getText('data/stand-specs.csv'), getText('data/csv-diff.json'), getText('data/meta.json'),
-    ]);
-    applyData({
-      televisions: parseCsv(tv).rows, stands: parseCsv(st).rows, compatibility: parseCsv(cp).rows,
-      details: parseCsv(det).rows, specs: parseCsv(spec).rows, diff: JSON.parse(diff),
-    }, JSON.parse(meta));
+    const { data, meta } = await loadPublished(false);
+    applyData(data, meta);
   } catch (e) {
     $('source').innerHTML = `<span class="status bad">データを読み込めませんでした：${esc(e.message || e)}</span>`;
   }

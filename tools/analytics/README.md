@@ -70,4 +70,4 @@ node tools/analytics/fetch-ga4.mjs
 
 ## 毎朝の自動更新
 
-Claude デスクトップアプリの定期タスク「【毎朝】TV FIT 検索流入データ更新」（`tv-fit-search-console-daily`、毎日 8:00）で、上の2つのスクリプトを実行 → `analytics` に書き込む。アプリが閉じていた日は、次に開いたときに実行される。ログインが切れたと報告されたら `node tools/analytics/google-login.mjs` で再ログインする。
+Claude デスクトップアプリの定期タスク「【毎朝】TV FIT 検索流入データ更新」（`tv-fit-search-console-daily`、毎日 8:00）で、上の2つのスクリプトを実行 → `analytics` に書き込む。続けて「データ点検」タブの CMS データも集計して載せ直す（`tools/quality-dashboard/README.md`）。アプリが閉じていた日は、次に開いたときに実行される。ログインが切れたと報告されたら `node tools/analytics/google-login.mjs` で再ログインする。
