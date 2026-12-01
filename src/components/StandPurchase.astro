@@ -6,7 +6,7 @@
  * ボタンがページ内に二重に並ぶため、ピクセルは商品カード側の1回だけにする。
  */
 import type {Television, Stand, Compatibility} from '../lib/data';
-import {displayOffer, availabilityLabels, malls, shopForUrl, YAHOO_SHOP, type Offer} from '../lib/offers';
+import {displayOffer, availabilityLabels, malls, shopForUrl, YAHOO_SHOP, type Availability, type MallId, type Offer} from '../lib/offers';
 import {mallPagesFor} from '../lib/mall-links';
 import {directMyLink, type VcIds} from '../lib/direct-affiliate';
 import Icon from './Icon.astro';
@@ -31,7 +31,8 @@ const showPurchase = !!purchaseUrl && status !== 'incompatible' && (direct?.purc
 const yahooRecord = shopOffers.find(item => item.shop === YAHOO_SHOP && item.last_success_at) ?? null;
 const yahooSale = displayOffer(yahooRecord, now);
 const mallPages = mallPagesFor(stand.id);
-const mallLinks = malls.flatMap(mall => {
+interface MallButton { id:MallId; name:string; href:string; ad:boolean; pvImgUrl:string|null; price:number|null; availability:Availability|null }
+const mallLinks: MallButton[] = malls.flatMap((mall): MallButton[] => {
   if (mall.id === 'yahoo' && yahooRecord && yahooSale) {
     return [{ id: mall.id, name: mall.name, href: yahooSale.affiliateUrl ?? yahooRecord.url, ad: !!yahooSale.affiliateUrl, pvImgUrl: yahooSale.pvImgUrl, price: yahooSale.price_jpy, availability: yahooSale.availability }];
   }
