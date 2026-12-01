@@ -63,19 +63,15 @@ export function isAutoCheckedShop(shop: string, credentials: { vcToken?: string 
 }
 
 /**
- * Amazon・楽天市場・Yahoo!ショッピングの検索結果ページ。商品ページURL（data/mall-links.csv）が
- * 登録されていないスタンドだけ、メーカー名＋型番での検索結果へリンクする（推測でURLを作らない）。
+ * Amazon・楽天市場・Yahoo!ショッピング。商品ページ（data/mall-links.csv、Yahoo!は商品検索APIで取れた出品）が
+ * あるモールだけボタンを出す。推測でURLを作らず、検索結果へもリンクしない。
  */
 export const malls = [
-  { id: 'amazon', name: 'Amazon', search: (q: string) => `https://www.amazon.co.jp/s?k=${encodeURIComponent(q)}` },
-  { id: 'rakuten', name: '楽天市場', search: (q: string) => `https://search.rakuten.co.jp/search/mall/${encodeURIComponent(q)}/` },
-  { id: 'yahoo', name: 'Yahoo!', search: (q: string) => `https://shopping.yahoo.co.jp/search?p=${encodeURIComponent(q)}` },
+  { id: 'amazon', name: 'Amazon' },
+  { id: 'rakuten', name: '楽天市場' },
+  { id: 'yahoo', name: 'Yahoo!' },
 ] as const;
 export type MallId = typeof malls[number]['id'];
-
-export function mallSearchQuery(stand: { manufacturer: string; sku: string }): string {
-  return `${stand.manufacturer} ${stand.sku}`.trim();
-}
 
 /** 何回続けて「ページがない」と確認されたら販売終了とみなすか。一時的な障害で誤って隠さないため。 */
 export const DISCONTINUED_AFTER_MISSES = 3;
