@@ -31,6 +31,7 @@ export interface YahooHit {
   inStock?: unknown;
   image?: YahooImage;
   exImage?: { url?: unknown };
+  janCode?: unknown;
   seller?: { sellerId?: unknown };
 }
 
@@ -127,4 +128,40 @@ export async function observeYahooShopping(sku: string, credentials: YahooCreden
   if (!hit) return { kind: 'error', detail: `Yahoo API: 公式ストアに該当商品なし（検索結果 ${hits.length}件）` };
   const { url: _itemUrl, ...offer } = yahooHitOffer(hit, credentials);
   return { kind: 'found', offer };
+}
+
+/**
+ * 公式ストアの無い商品（ハヤミ工産など）を JAN コードで検索し、在庫ありで最安の出品を選ぶ。
+ * 在庫ありの出品が無ければ、最安の出品を「在庫なし」として記録する。JAN コードが一致しない出品は使わない。
+ * 返す url は選んだ出品の商品ページ（毎回変わりうる）。見つからない・API の不調は一時的なエラー。
+ */
+export function pickLowestYahooHit(hits: readonly YahooHit[], jan: string): YahooHit | null {
+  const priceOf = (hit: YahooHit) => yahooHitOffer(hit).price_jpy;
+  const candidates = hits.filter(hit => hit.janCode === jan && priceOf(hit) !== null && httpsUrl(hit.url, ITEM_HOST));
+  const cheapest = (list: YahooHit[]) => list.reduce<YahooHit | null>((best, hit) => best && priceOf(best)! <= priceOf(hit)! ? best : hit, null);
+  return cheapest(candidates.filter(hit => hit.inStock === true)) ?? cheapest(candidates);
+}
+
+export async function observeYahooLowest(jan: string, credentials: YahooCredentials, fetcher: typeof fetch = fetch): Promise<{ observation: Observation; url: string | null }> {
+  const url = new URL(YAHOO_SEARCH_URL);
+  url.searchParams.set('appid', credentials.appId);
+  url.searchParams.set('jan_code', jan);
+  url.searchParams.set('sort', '+price');
+  url.searchParams.set('results', '50');
+  url.searchParams.set('image_size', '600');
+  const failed = (detail: string) => ({ observation: { kind: 'error', detail } as Observation, url: null });
+  let response: Response;
+  try {
+    response = await fetcher(url.href, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(20_000) });
+  } catch (error) {
+    return failed(error instanceof Error ? `Yahoo API ${error.name}: ${error.message}`.slice(0, 200) : 'Yahoo API fetch failed');
+  }
+  if (!response.ok) return failed(await yahooErrorDetail(response));
+  let data: { hits?: unknown };
+  try { data = await response.json() as typeof data; } catch { return failed('Yahoo API: JSON を読めませんでした'); }
+  const hits = Array.isArray(data.hits) ? data.hits.filter((hit): hit is YahooHit => hit !== null && typeof hit === 'object') : [];
+  const hit = pickLowestYahooHit(hits, jan);
+  if (!hit) return failed(`Yahoo API: JAN ${jan} の出品なし（検索結果 ${hits.length}件）`);
+  const { url: itemUrl, ...offer } = yahooHitOffer(hit, credentials);
+  return { observation: { kind: 'found', offer }, url: itemUrl };
 }

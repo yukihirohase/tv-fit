@@ -47,6 +47,7 @@ export type OfferSource = 'page' | 'valuecommerce' | 'yahoo' | 'none';
 export const shops: Record<string, { name: string; hosts: readonly string[]; source: OfferSource }> = {
   sanwa_direct: { name: 'サンワダイレクト', hosts: ['direct.sanwa.co.jp'], source: 'valuecommerce' },
   // サンワダイレクトの Yahoo!店。バリューコマース経由で提携済み（2026-11-25）。
+  // 直販サイトの無い商品は、JAN で選んだ在庫ありで最安の出品もこの行に記録する（2026-12-01）。
   yahoo_sanwa: { name: 'Yahoo!ショッピング', hosts: ['store.shopping.yahoo.co.jp'], source: 'yahoo' },
 };
 
