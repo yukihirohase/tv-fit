@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { load } from 'cheerio';
 import { isAutoCheckedShop, nextOffer, type Offer } from '../src/lib/offers';
-import { matchYahooHit, observeYahooShopping, vcAffiliate, yahooHitOffer, yahooItemUrl, YAHOO_SEARCH_URL, type YahooHit } from '../src/lib/yahoo-shopping';
+import { matchYahooHit, observeYahooLowest, observeYahooShopping, pickLowestYahooHit, vcAffiliate, yahooHitOffer, yahooItemUrl, YAHOO_SEARCH_URL, type YahooHit } from '../src/lib/yahoo-shopping';
 import { runOfferCheck } from '../src/lib/offer-check';
 import type { OfferDatabase } from '../src/lib/offer-store';
 import ProductCard from '../src/components/ProductCard.astro';
@@ -97,22 +97,69 @@ describe('Yahoo!ショッピング商品検索API', () => {
   });
 });
 
+describe('Yahoo!ショッピング（公式ストアの無い商品：JAN で在庫ありの最安）', () => {
+  const jan = '4991829128036';
+  const listing = (seller: string, price: number, inStock: boolean, code = jan): YahooHit => ({
+    code: `${seller}_mh-453b`, url: `https://store.shopping.yahoo.co.jp/${seller}/mh-453b.html`, price, inStock, janCode: code,
+    image: { medium: `https://item-shopping.c.yimg.jp/i/j/${seller}_mh-453b` }, seller: { sellerId: seller },
+  });
+
+  it('JAN が一致する出品のうち、在庫ありで最安を選ぶ。在庫ありが無ければ最安', () => {
+    const hits = [listing('a', 9000, false), listing('b', 9800, true), listing('c', 9500, true), listing('d', 5000, true, '4991829128043')];
+    expect(pickLowestYahooHit(hits, jan)?.seller?.sellerId).toBe('c');
+    expect(pickLowestYahooHit([listing('a', 9000, false), listing('b', 9800, false)], jan)?.seller?.sellerId).toBe('a');
+    expect(pickLowestYahooHit([listing('d', 5000, true, '4991829128043')], jan)).toBeNull();
+  });
+
+  it('JAN で検索し、選んだ出品の商品ページと価格・在庫・画像を返す。無ければ一時的なエラー', async () => {
+    const found = json({ hits: [listing('b', 9800, true), listing('c', 9500, true)] });
+    const result = await observeYahooLowest(jan, { appId: 'APP', vcSid: '1', vcPid: '2' }, found);
+    expect(result.url).toBe('https://store.shopping.yahoo.co.jp/c/mh-453b.html');
+    expect(result.observation).toMatchObject({ kind: 'found', offer: { price_jpy: 9500, availability: 'in_stock', image_url: 'https://item-shopping.c.yimg.jp/i/j/c_mh-453b' } });
+    expect(Object.fromEntries(new URL(found.mock.calls[0]![0] as string).searchParams)).toMatchObject({ appid: 'APP', jan_code: jan });
+    expect((await observeYahooLowest(jan, { appId: 'APP' }, json({ hits: [] }))).observation).toEqual({ kind: 'error', detail: `Yahoo API: JAN ${jan} の出品なし（検索結果 0件）` });
+  });
+
+  it('定期チェックは、直販サイトの登録が無いスタンドを JAN で確認する', async () => {
+    const saved: unknown[][] = [];
+    const db: OfferDatabase = {
+      prepare(query: string) {
+        const statement = {
+          bind(...values: unknown[]) { if (query.startsWith('INSERT')) saved.push(values); return statement; },
+          async run() { return undefined; },
+          async all<T>() { return { results: [] as T[] }; },
+        };
+        return statement;
+      },
+    };
+    const fetcher = json({ hits: [listing('c', 9500, true)] });
+    const stands = [{ id: 'hayami-mh-453b', sku: 'MH-453B', product_url: null }];
+    const result = await runOfferCheck({ db, stands, yahoo: { appId: 'APP' }, fetcher, sleep: async () => {} });
+    expect(result).toMatchObject({ checked: 1, found: 1 });
+    expect(saved[0]!.slice(0, 3)).toEqual(['hayami-mh-453b', 'yahoo_sanwa', 'https://store.shopping.yahoo.co.jp/c/mh-453b.html']);
+    // JAN が無い・アプリケーションIDが無いときは確認しない
+    expect((await runOfferCheck({ db, stands, yahoo: { appId: 'APP' }, fetcher, sleep: async () => {}, janOf: () => null })).checked).toBe(0);
+    expect((await runOfferCheck({ db, stands, fetcher, sleep: async () => {} })).checked).toBe(0);
+  });
+});
+
 describe('商品カード（モールのボタン）', () => {
   const television: Television = { id: 'tv', manufacturer: 'SONY', model: 'KJ-1', screen_inches: 50, weight_kg: 12, vesa_width_mm: 300, vesa_height_mm: 300, source_url: null, release_date: null };
   const stand: Stand = { id: 'sanwa-cr-last1', manufacturer: 'サンワサプライ', sku: 'CR-LAST1', stand_type: 'floor', max_weight_kg: 30, vesa_patterns: [{ width: 300, height: 300 }], source_url: 'https://www.sanwa.co.jp/product/syohin?code=CR-LAST1', product_url: 'https://direct.sanwa.co.jp/ItemPage/CR-LAST1' };
   const yahooOffer: Offer = nextOffer(null, { stand_id: stand.id, shop: 'yahoo_sanwa', url: itemUrl }, { kind: 'found', offer: yahooHitOffer(hit(), { vcSid: '1', vcPid: '2' }) }, new Date());
   const render = async (props: Record<string, unknown>) => load(await (await AstroContainer.create()).renderToString(ProductCard, { props: { television, stand, compatibility: null, ...props } }));
 
-  it('商品ページが未登録なら、Amazon・楽天・Yahoo!は型番の検索結果へリンクし、PRは付けない', async () => {
+  it('商品ページが未登録のモールはボタンを出さず、検索結果へもリンクしない', async () => {
     const $ = await render({ stand: { ...stand, id: 'not-registered' } });
-    expect($('[data-mall-link]').map((_, a) => $(a).attr('data-mall-link')).get()).toEqual(['amazon', 'rakuten', 'yahoo']);
-    const q = encodeURIComponent('サンワサプライ CR-LAST1');
-    expect($('[data-mall-link="amazon"]').attr('href')).toBe(`https://www.amazon.co.jp/s?k=${q}`);
-    expect($('[data-mall-link="rakuten"]').attr('href')).toBe(`https://search.rakuten.co.jp/search/mall/${q}/`);
-    expect($('[data-mall-link="yahoo"]').attr('href')).toBe(`https://shopping.yahoo.co.jp/search?p=${q}`);
-    expect($('[data-mall-link="amazon"]').attr('rel')).not.toContain('sponsored');
+    expect($('[data-mall-link]').length).toBe(0);
+    expect($('.mall-links').length).toBe(0);
+    expect($('a[href*="search"]').length).toBe(0);
     expect($('.pr-label').length).toBe(0);
     expect($('[data-affiliate-link]').attr('href')).toBe(stand.product_url);
+    // Amazon だけ商品ページがあるスタンドは、Amazon のボタンだけ
+    const $amazon = await render({ stand: { ...stand, id: 'hayami-mh-453b', product_url: null } });
+    expect($amazon('[data-mall-link]').map((_, a) => $amazon(a).attr('data-mall-link')).get()).toEqual(['amazon']);
+    expect($amazon('[data-mall-link="amazon"]').attr('href')).toBe('https://www.amazon.co.jp/dp/B01JA9LZH8/');
   });
 
   it('登録済みの商品ページへリンクする（PRなし）', async () => {
