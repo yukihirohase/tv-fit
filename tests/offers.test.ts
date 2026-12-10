@@ -3,7 +3,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { load } from 'cheerio';
 import {
   DISCONTINUED_AFTER_MISSES, displayOffer, nextOffer, observeOffer, offerTargetUrl, parseJsonLdOffer,
-  primaryOffer, shopForUrl, sortByAvailability, type Offer,
+  offersByPriority, primaryOffer, shopForUrl, sortByAvailability, type Offer,
 } from '../src/lib/offers';
 import { runOfferCheck } from '../src/lib/offer-check';
 import type { OfferDatabase } from '../src/lib/offer-store';
@@ -106,6 +106,15 @@ describe('表示', () => {
     const stocked: Offer = { ...offer, shop: 'c', price_jpy: 35000 };
     expect(primaryOffer([cheap, stocked], t0)?.shop).toBe('c');
     expect(primaryOffer([], t0)).toBeNull();
+    // 価格を表示できる販売店は、直販サイト ＞ 楽天市場 ＞ Yahoo!ショッピングの順（在庫・価格より優先）
+    const direct: Offer = { ...offer, shop: 'sanwa_direct', price_jpy: 40000, availability: 'out_of_stock' };
+    const rakuten: Offer = { ...offer, shop: 'rakuten', price_jpy: 30000 };
+    const yahoo: Offer = { ...offer, shop: 'yahoo_sanwa', price_jpy: 20000 };
+    expect(primaryOffer([yahoo, rakuten, direct], t0)?.shop).toBe('sanwa_direct');
+    expect(primaryOffer([yahoo, rakuten], t0)?.shop).toBe('rakuten');
+    // 価格の無い直販サイトより、価格のある楽天市場
+    expect(primaryOffer([{ ...direct, price_jpy: null }, rakuten], t0)?.shop).toBe('rakuten');
+    expect(offersByPriority([yahoo, rakuten, { ...offer, shop: 'amazon' }, direct]).map(item => item.shop)).toEqual(['sanwa_direct', 'amazon', 'rakuten', 'yahoo_sanwa']);
     const sorted = sortByAvailability(['out', 'in', 'none'], value => ({ out: 'out_of_stock', in: 'in_stock' } as const)[value as 'out' | 'in']);
     expect(sorted).toEqual(['in', 'none', 'out']);
   });

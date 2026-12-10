@@ -37,7 +37,16 @@
 >
 > - `pid` は Cloudflare のシークレット `AMAZON_VC_PID`・`RAKUTEN_VC_PID`（それぞれの MyLink のコードの `pid=`）。`sid` は `SANWA_VC_SID`、無ければ `YAHOO_VC_SID`。未設定のモールは商品ページへ直接リンク（「PR」なし）。
 > - 包むのは `www.amazon.co.jp` と `item.rakuten.co.jp` の商品ページだけ。商品ページが無いモールのボタンは出さない。
-> - 価格・在庫・画像はまだ取らない（Amazon は PA-API が必要で、商品ページの機械読み取りは規約で禁止。楽天は楽天ウェブサービスのアプリIDが必要）。
+> - Amazon の価格・在庫・画像は取らない。バリューコマースの商品API（`VC_API_TOKEN`）の対象ECサイト（EC_CODE 一覧、2026-12-10 確認）は Yahoo!ショッピングとサンワダイレクトだけで、Amazon・楽天市場は含まれない。Amazon は Amazon アソシエイトの PA-API が必要で、商品ページの機械読み取りは規約で禁止。
+
+> **楽天市場の価格・在庫・画像（2026-12-10）**：楽天ウェブサービスの楽天市場商品検索API（`src/lib/rakuten-shopping.ts`）で定期チェックする。販売店キーは `rakuten`。
+>
+> - Cloudflare のシークレット `RAKUTEN_APP_ID`（アプリID）と `RAKUTEN_ACCESS_KEY`（アクセスキー）が両方あるときだけ動く（売れ筋順と共用）。楽天ウェブサービスのアプリ設定で「許可されたWebサイト」に `tv-fit.com` を登録する（リクエストに `Referer`/`Origin: https://tv-fit.com/` を付ける）。
+> - `data/mall-links.csv` に楽天の商品ページがあれば、その商品（`ショップ:商品管理番号`）だけを使う。無ければ JAN コードで検索し、商品名に型番を含む出品のうち在庫ありで最安（無ければ最安）を選ぶ。
+> - ボタンのリンク先は、選んだ商品ページを MyLink 形式で包んだもの。価格・在庫をボタンに添える。
+> - 見つからない・APIの不調は一時的なエラー（販売終了とは数えない）。
+
+> **表示の優先順位（2026-12-10）**：代表として出す価格・画像は、価格を取れている販売店のうち **直販サイト ＞ Amazon ＞ 楽天市場 ＞ Yahoo!ショッピング** の順（`shopPriority`・`primaryOffer`・`offersByPriority`、`src/lib/offers.ts`）。同じ順位どうしは在庫あり・安い順。どこも価格が無いときは在庫の状態で選ぶ。商品画像も同じ順で最初に取れたもの。
 
 ## 仕組み
 
@@ -68,5 +77,5 @@
 ## 販売店を追加するとき
 
 1. `src/lib/offers.ts` の `shops` に販売店IDと表示名・ホスト名を足す。販売ページを直接読んでよい（拒否されない）販売店だけ `source: 'page'` にする（JSON-LD を持つ直販サイトはこれだけで動く）。バリューコマースの広告主なら `source: 'valuecommerce'`。
-2. JSON-LD を持たない販売店（楽天・Yahoo!・Amazon など）は、各社の商品APIから同じ `Offer` 形式を作る取得部品を追加する。
+2. JSON-LD を持たない販売店（Amazon など）は、各社の商品APIから同じ `Offer` 形式を作る取得部品を追加する。
 3. アフィリエイトの転送URLは `affiliateRedirectors` に足すと、中の販売ページを確認する。

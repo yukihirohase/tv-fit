@@ -43,13 +43,30 @@ export interface Offer {
  */
 // 'yahoo' は Yahoo!ショッピング商品検索API（シークレット YAHOO_APP_ID があるときだけ）。販売ページURLからではなく、
 // 直販サイトで売っている商品の型番から公式ストアの出品を引く。
-export type OfferSource = 'page' | 'valuecommerce' | 'yahoo' | 'none';
+// 'rakuten' は楽天市場商品検索API（シークレット RAKUTEN_APP_ID・RAKUTEN_ACCESS_KEY があるときだけ）。
+// 登録済みの楽天の商品ページ（無ければ JAN で探した出品）を確認する。販売ページURLから引く販売店ではないので hosts は空。
+export type OfferSource = 'page' | 'valuecommerce' | 'yahoo' | 'rakuten' | 'none';
 export const shops: Record<string, { name: string; hosts: readonly string[]; source: OfferSource }> = {
   sanwa_direct: { name: 'サンワダイレクト', hosts: ['direct.sanwa.co.jp'], source: 'valuecommerce' },
   // サンワダイレクトの Yahoo!店。バリューコマース経由で提携済み（2026-11-25）。
   // 直販サイトの無い商品は、JAN で選んだ在庫ありで最安の出品もこの行に記録する（2026-12-01）。
   yahoo_sanwa: { name: 'Yahoo!ショッピング', hosts: ['store.shopping.yahoo.co.jp'], source: 'yahoo' },
+  // 楽天市場。バリューコマース経由で提携済み（2026-12-10）。価格・在庫・画像は楽天ウェブサービスから取る。
+  rakuten: { name: '楽天市場', hosts: [], source: 'rakuten' },
 };
+
+/** 楽天市場の記録の販売店ID。 */
+export const RAKUTEN_SHOP = 'rakuten';
+/** Amazon の記録の販売店ID（価格を取る手段がまだ無いため、現在は記録しない）。 */
+export const AMAZON_SHOP = 'amazon';
+
+/**
+ * 価格・画像を表示する販売店の優先順位：直販サイト ＞ Amazon ＞ 楽天市場 ＞ Yahoo!ショッピング。
+ * 直販サイト（モール以外の販売店）は 0。
+ */
+export function shopPriority(shop: string): number {
+  return shop === AMAZON_SHOP ? 1 : shop === RAKUTEN_SHOP ? 2 : shop === YAHOO_SHOP ? 3 : 0;
+}
 
 /** Yahoo!ショッピングの公式ストア（サンワダイレクト Yahoo!店）。 */
 export const YAHOO_SHOP = 'yahoo_sanwa';
@@ -57,9 +74,10 @@ export const YAHOO_SHOP = 'yahoo_sanwa';
 export const yahooMirroredShops: readonly string[] = ['sanwa_direct'];
 
 /** その販売店を今回確認するか。APIを使う販売店は、トークン・アプリケーションIDがあるときだけ。 */
-export function isAutoCheckedShop(shop: string, credentials: { vcToken?: string | null; yahooAppId?: string | null } = {}): boolean {
+export function isAutoCheckedShop(shop: string, credentials: { vcToken?: string | null; yahooAppId?: string | null; rakutenAppId?: string | null } = {}): boolean {
   const source = shops[shop]?.source;
-  return source === 'page' || (source === 'valuecommerce' && !!credentials.vcToken) || (source === 'yahoo' && !!credentials.yahooAppId);
+  return source === 'page' || (source === 'valuecommerce' && !!credentials.vcToken) || (source === 'yahoo' && !!credentials.yahooAppId)
+    || (source === 'rakuten' && !!credentials.rakutenAppId);
 }
 
 /**
@@ -303,16 +321,27 @@ export function displayOffer(offer: Offer | null | undefined, now: Date = new Da
 }
 
 /**
- * 複数の販売店があるとき、カードに出す1件を選ぶ：在庫あり → 取り寄せ → 不明 → 在庫なし → 販売終了、
- * 同じ状態なら安い順。すべての販売店で販売終了のときだけ販売終了になる。
+ * 複数の販売店があるとき、カードに出す1件を選ぶ。
+ * 価格を表示できる販売店があれば、優先順位（直販サイト ＞ Amazon ＞ 楽天市場 ＞ Yahoo!ショッピング）の最上位
+ * （同じ順位どうしは在庫あり・安い順）。
+ * どこも価格を表示できなければ、在庫あり → 取り寄せ → 不明 → 在庫なし → 販売終了、同じ状態なら優先順位の順。
+ * すべての販売店で販売終了のときだけ販売終了になる。
  */
 export function primaryOffer(offers: readonly Offer[] | undefined, now: Date = new Date()): Offer | null {
   if (!offers || offers.length === 0) return null;
-  return [...offers].sort((a, b) => {
+  const byState = (a: Offer, b: Offer) => {
     const da = displayOffer(a, now)!, db = displayOffer(b, now)!;
     return availabilityOrder[da.availability] - availabilityOrder[db.availability]
       || (da.price_jpy ?? Number.MAX_SAFE_INTEGER) - (db.price_jpy ?? Number.MAX_SAFE_INTEGER);
-  })[0] ?? null;
+  };
+  const priced = offers.filter(offer => displayOffer(offer, now)?.price_jpy != null);
+  if (priced.length > 0) return [...priced].sort((a, b) => shopPriority(a.shop) - shopPriority(b.shop) || byState(a, b))[0] ?? null;
+  return [...offers].sort((a, b) => byState(a, b) || shopPriority(a.shop) - shopPriority(b.shop))[0] ?? null;
+}
+
+/** 優先順位の順に並べた販売店の記録（画像を選ぶとき・価格を並べるときに使う）。 */
+export function offersByPriority(offers: readonly Offer[]): Offer[] {
+  return [...offers].sort((a, b) => shopPriority(a.shop) - shopPriority(b.shop));
 }
 
 export const availabilityLabels: Record<Availability, string> = {

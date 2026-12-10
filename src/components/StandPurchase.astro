@@ -6,7 +6,7 @@
  * ボタンがページ内に二重に並ぶため、ピクセルは商品カード側の1回だけにする。
  */
 import type {Television, Stand, Compatibility} from '../lib/data';
-import {displayOffer, availabilityLabels, malls, shopForUrl, YAHOO_SHOP, type Availability, type MallId, type Offer} from '../lib/offers';
+import {displayOffer, availabilityLabels, malls, RAKUTEN_SHOP, shopForUrl, YAHOO_SHOP, type Availability, type MallId, type Offer} from '../lib/offers';
 import {mallPagesFor} from '../lib/mall-links';
 import {directMyLink, mallMyLink, type VcIds} from '../lib/direct-affiliate';
 import Icon from './Icon.astro';
@@ -30,11 +30,18 @@ const showPurchase = !!purchaseUrl && status !== 'incompatible' && (direct?.purc
 // 商品ページが無いモールのボタンは出さない（検索結果へはリンクしない）。
 const yahooRecord = shopOffers.find(item => item.shop === YAHOO_SHOP && item.last_success_at) ?? null;
 const yahooSale = displayOffer(yahooRecord, now);
+const rakutenRecord = shopOffers.find(item => item.shop === RAKUTEN_SHOP && item.last_success_at) ?? null;
+const rakutenSale = displayOffer(rakutenRecord, now);
 const mallPages = mallPagesFor(stand.id);
 interface MallButton { id:MallId; name:string; href:string; ad:boolean; pvImgUrl:string|null; price:number|null; availability:Availability|null }
 const mallLinks: MallButton[] = malls.flatMap((mall): MallButton[] => {
   if (mall.id === 'yahoo' && yahooRecord && yahooSale) {
     return [{ id: mall.id, name: mall.name, href: yahooSale.affiliateUrl ?? yahooRecord.url, ad: !!yahooSale.affiliateUrl, pvImgUrl: yahooSale.pvImgUrl, price: yahooSale.price_jpy, availability: yahooSale.availability }];
+  }
+  // 楽天市場：商品検索APIで取れていれば、その商品ページ（提携済みならアフィリエイトリンク）と価格・在庫。
+  if (mall.id === 'rakuten' && rakutenRecord && rakutenSale) {
+    const affiliate = mallMyLink(mall.id, rakutenRecord.url, directIds);
+    return [{ id: mall.id, name: mall.name, href: affiliate?.affiliate_url ?? rakutenRecord.url, ad: !!affiliate, pvImgUrl: affiliate?.pv_img_url ?? null, price: rakutenSale.price_jpy, availability: rakutenSale.availability }];
   }
   const page = mallPages?.[mall.id] ?? null;
   if (!page) return [];
