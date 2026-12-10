@@ -171,10 +171,11 @@ describe('商品カード（モールのボタン）', () => {
     expect($('a[href*="search"]').length).toBe(0);
     expect($('.pr-label').length).toBe(0);
     expect($('[data-affiliate-link]').attr('href')).toBe(stand.product_url);
-    // Amazon だけ商品ページがあるスタンドは、Amazon のボタンだけ
+    // 公式ストアの無いスタンドは、登録済みのモール（Amazon・楽天市場）のボタンだけ
     const $amazon = await render({ stand: { ...stand, id: 'hayami-mh-453b', product_url: null } });
-    expect($amazon('[data-mall-link]').map((_, a) => $amazon(a).attr('data-mall-link')).get()).toEqual(['amazon']);
+    expect($amazon('[data-mall-link]').map((_, a) => $amazon(a).attr('data-mall-link')).get()).toEqual(['amazon', 'rakuten']);
     expect($amazon('[data-mall-link="amazon"]').attr('href')).toBe('https://www.amazon.co.jp/dp/B01JA9LZH8/');
+    expect($amazon('[data-mall-link="rakuten"]').attr('href')).toBe('https://item.rakuten.co.jp/biccamera/4991829128036/');
   });
 
   it('登録済みの商品ページへリンクする（PRなし）', async () => {

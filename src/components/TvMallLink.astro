@@ -1,0 +1,12 @@
+---
+import Icon from './Icon.astro';
+import { tvMallNames, type TvMall } from '../lib/tv-mall-links';
+
+/** 型番ページ：テレビ本体の Amazon・楽天市場の商品ページへのリンク。pr は商品カードの「PR」と同じく1つだけ出す。 */
+interface Props { mall: TvMall; href: string; televisionId: string; sponsored: boolean; pr: boolean }
+const { mall, href, televisionId, sponsored, pr } = Astro.props;
+---
+<span class="tv-visual-buy">
+  <a href={href} target="_blank" rel={sponsored ? 'sponsored nofollow noopener' : 'nofollow noopener'} data-mall-link={`${mall}-tv`} data-tv-id={televisionId}>このテレビを {tvMallNames[mall]} で見る <Icon name="external" size={14}/></a>
+  {pr && <span class="pr-label" title="アフィリエイト広告のリンクを含みます">PR</span>}
+</span>

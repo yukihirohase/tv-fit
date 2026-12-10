@@ -1,25 +1,32 @@
 ---
 import Icon from './Icon.astro';
-import TvAmazonLink from './TvAmazonLink.astro';
+import TvMallLink from './TvMallLink.astro';
 import type { Television } from '../lib/data';
 import type { TvOffer } from '../lib/tv-offers';
-import { tvAmazonPage } from '../lib/tv-amazon-links';
+import { tvMallPage, type TvMall } from '../lib/tv-mall-links';
 import { mallMyLink, type VcIds } from '../lib/direct-affiliate';
 
 /**
  * 型番ページの見出し横：テレビ本体の商品画像（Yahoo!ショッピング）。
  * 画像が無いときは、画面サイズと VESA から描いた「背面の取付穴の配置」の図（概略）。
- * Amazon の商品ページが登録済み（data/tv-amazon-links.csv）なら「Amazon で見る」リンクを添える（バリューコマースの MyLink）。
- * Amazon の画像は使わない（PA-API が必要）。何も描けず Amazon も無ければ何も出さない。
+ * Amazon・楽天市場の商品ページが登録済み（data/tv-amazon-links.csv・data/tv-rakuten-links.csv）なら
+ * 「Amazon／楽天市場で見る」リンクを添える（バリューコマースの MyLink）。
+ * 「PR」は最後のリンクの右に1つだけ。モールの画像は使わない。何も描けずリンクも無ければ何も出さない。
  */
-interface Props { television: Television; offer: TvOffer | null; directIds?: VcIds | null | undefined; amazonPage?: string | null | undefined }
+interface Props { television: Television; offer: TvOffer | null; directIds?: VcIds | null | undefined; amazonPage?: string | null | undefined; rakutenPage?: string | null | undefined }
 const { television: tv, offer, directIds } = Astro.props;
-const amazonPage = Astro.props.amazonPage !== undefined ? Astro.props.amazonPage : tvAmazonPage(tv.id);
-const amazonAd = amazonPage ? mallMyLink('amazon', amazonPage, directIds) : null;
-const amazonHref = amazonAd?.affiliate_url ?? amazonPage;
+const overrides: Record<TvMall, string | null | undefined> = { amazon: Astro.props.amazonPage, rakuten: Astro.props.rakutenPage };
+const mallLinks = (['amazon', 'rakuten'] as const).flatMap(mall => {
+  const page = overrides[mall] !== undefined ? overrides[mall] : tvMallPage(mall, tv.id);
+  if (!page) return [];
+  const ad = mallMyLink(mall, page, directIds);
+  return [{ mall, href: ad?.affiliate_url ?? page, ad }];
+});
 const name = `${tv.manufacturer} ${tv.model}`;
 const href = offer ? offer.affiliate_url ?? offer.item_url : null;
 const isAd = !!offer?.affiliate_url;
+const mallAd = mallLinks.some(link => link.ad);
+const lastMall = mallLinks.length - 1;
 
 // 背面の図：16:9 の画面の横幅（mm）を画面サイズから求め、取付穴の間隔を同じ縮尺で描く。
 const vesa = tv.screen_inches !== null && tv.vesa_width_mm !== null && tv.vesa_height_mm !== null
@@ -43,13 +50,13 @@ const vesa = tv.screen_inches !== null && tv.vesa_width_mm !== null && tv.vesa_h
     <figcaption>
       <span class="tv-visual-buy">
         <a href={href} target="_blank" rel={isAd ? 'sponsored nofollow noopener' : 'nofollow noopener'} data-mall-link="yahoo-tv" data-tv-id={tv.id}>このテレビを Yahoo!ショッピングで見る <Icon name="external" size={14}/></a>
-        {isAd && !amazonAd && <span class="pr-label" title="アフィリエイト広告のリンクを含みます">PR</span>}
+        {isAd && mallLinks.length === 0 && <span class="pr-label" title="アフィリエイト広告のリンクを含みます">PR</span>}
       </span>
-      {amazonHref && <TvAmazonLink href={amazonHref} televisionId={tv.id} sponsored={!!amazonAd} pr={!!amazonAd || isAd}/>}
+      {mallLinks.map((link, index) => <TvMallLink mall={link.mall} href={link.href} televisionId={tv.id} sponsored={!!link.ad} pr={index === lastMall && (isAd || mallAd)}/>)}
       <span class="tv-visual-credit">画像：Yahoo!ショッピング</span>
     </figcaption>
     {isAd && offer.pv_img_url && <img class="ad-pixel" src={offer.pv_img_url} width="1" height="1" alt=""/>}
-    {amazonAd && <img class="ad-pixel" src={amazonAd.pv_img_url} width="1" height="1" alt=""/>}
+    {mallLinks.map(link => link.ad && <img class="ad-pixel" src={link.ad.pv_img_url} width="1" height="1" alt=""/>)}
   </figure>
 ) : vesa ? (
   <figure class="tv-visual tv-visual-vesa">
@@ -62,12 +69,12 @@ const vesa = tv.screen_inches !== null && tv.vesa_width_mm !== null && tv.vesa_h
       <text class="tv-visual-dim" x={vesa.left + vesa.vw + 10} y={vesa.top + vesa.vh / 2 + 4}>{tv.vesa_height_mm} mm</text>
       <text class="tv-visual-label" x="150" y={vesa.y0 + vesa.h + 24} text-anchor="middle">{`背面の取付穴（VESA） ${tv.screen_inches}型`}</text>
     </svg>
-    <figcaption>{amazonHref && <TvAmazonLink href={amazonHref} televisionId={tv.id} sponsored={!!amazonAd} pr={!!amazonAd}/>}<span class="tv-visual-credit">画面サイズとVESAから描いた概略図です。</span></figcaption>
-    {amazonAd && <img class="ad-pixel" src={amazonAd.pv_img_url} width="1" height="1" alt=""/>}
+    <figcaption>{mallLinks.map((link, index) => <TvMallLink mall={link.mall} href={link.href} televisionId={tv.id} sponsored={!!link.ad} pr={index === lastMall && mallAd}/>)}<span class="tv-visual-credit">画面サイズとVESAから描いた概略図です。</span></figcaption>
+    {mallLinks.map(link => link.ad && <img class="ad-pixel" src={link.ad.pv_img_url} width="1" height="1" alt=""/>)}
   </figure>
-) : amazonHref && (
+) : mallLinks.length > 0 && (
   <figure class="tv-visual tv-visual-links">
-    <figcaption><TvAmazonLink href={amazonHref} televisionId={tv.id} sponsored={!!amazonAd} pr={!!amazonAd}/></figcaption>
-    {amazonAd && <img class="ad-pixel" src={amazonAd.pv_img_url} width="1" height="1" alt=""/>}
+    <figcaption>{mallLinks.map((link, index) => <TvMallLink mall={link.mall} href={link.href} televisionId={tv.id} sponsored={!!link.ad} pr={index === lastMall && mallAd}/>)}</figcaption>
+    {mallLinks.map(link => link.ad && <img class="ad-pixel" src={link.ad.pv_img_url} width="1" height="1" alt=""/>)}
   </figure>
 )}

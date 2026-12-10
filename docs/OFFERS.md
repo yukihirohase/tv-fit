@@ -31,7 +31,7 @@
 >
 > - JAN コードはメーカー公式の商品ページの「JANコード」から取る。
 > - Amazon の商品ページ（`/dp/ASIN/`）は登録済み。見つからなかった型番は空欄（ボタンなし）。
-> - 楽天市場は公式店が無く、楽天ウェブサービスも使っていないため、商品ページは未登録（ボタンなし）。
+> - 楽天市場の商品ページ（`item.rakuten.co.jp/<店>/<商品>/`）も登録済み（2026-12-11）。楽天市場の検索で型番を引き、商品名に型番がそのまま含まれ、URL に JAN コードを含む新品の出品から、大手家電量販店（ビックカメラ・エディオン・Joshin・コジマ・ケーズデンキ・ノジマ・ヤマダ）を優先して選ぶ。見つからなかった型番は空欄（ボタンなし）。
 >
 > **Amazon・楽天市場（2026-12-10 バリューコマース経由で提携）**：登録済みの商品ページ（`data/mall-links.csv`）を、MyLink と同じ形（`ck.jp.ap.valuecommerce.com/servlet/referral?sid=…&pid=…&vc_url=<商品ページ>`）で包んでアフィリエイトリンクにし、表示数計測タグと対で出す（`mallMyLink`、`src/lib/direct-affiliate.ts`）。「PR」の表示はほかのアフィリエイトリンクと同じ。
 >
@@ -48,10 +48,11 @@
 
 > **表示の優先順位（2026-12-10）**：代表として出す価格・画像は、価格を取れている販売店のうち **直販サイト ＞ Amazon ＞ 楽天市場 ＞ Yahoo!ショッピング** の順（`shopPriority`・`primaryOffer`・`offersByPriority`、`src/lib/offers.ts`）。同じ順位どうしは在庫あり・安い順。どこも価格が無いときは在庫の状態で選ぶ。商品画像も同じ順で最初に取れたもの。
 
-> **テレビ本体の Amazon ボタン（2026-12-10）**：型番ページの見出し横（テレビの画像、無ければ VESA の図）に「このテレビを Amazon で見る」を出す（`src/components/TvAmazonLink.astro`）。
+> **テレビ本体の Amazon・楽天市場ボタン（2026-12-10、楽天は 2026-12-11）**：型番ページの見出し横（テレビの画像、無ければ VESA の図）に「このテレビを Amazon で見る」「このテレビを 楽天市場 で見る」を出す（`src/components/TvMallLink.astro`、読み込みは `src/lib/tv-mall-links.ts`）。
 >
-> - 商品ページは `data/tv-amazon-links.csv`（`television_id,model,amazon_url`）。商品名に型番がそのまま含まれる新品の商品ページ（`/dp/ASIN/`）だけを登録する。セット品・海外版・中古だけの出品は使わない。見つからない機種は行を作らない（ボタンなし）。型番は `data/televisions.csv` と一致することをテストで確かめる。
-> - リンクはスタンドの Amazon ボタンと同じく MyLink で包む（`AMAZON_VC_PID`）。表示数計測タグと対で出し、「PR」は1つだけ。
+> - 楽天市場の商品ページは `data/tv-rakuten-links.csv`（`television_id,model,rakuten_url`、URL は `https://item.rakuten.co.jp/<店>/<商品>/` の形だけ。検索結果・クエリ付きは不可）。商品名に型番がそのまま含まれる新品の出品から、大手家電量販店（ビックカメラ・エディオン・Joshin・コジマ・ケーズデンキ・ノジマ・ヤマダ・ソフマップ）を優先して選ぶ。中古・展示品・アウトレット・「初期不良対応不可」・セット品・後継機（例：`K-65XR80` に対する `K-65XR80M2`）は使わない。見つからない機種は行を作らない。楽天は MyLink（`RAKUTEN_VC_PID`）で包む。楽天ウェブサービスが止まっている間は価格を出さない。
+> - Amazon の商品ページは `data/tv-amazon-links.csv`（`television_id,model,amazon_url`）。商品名に型番がそのまま含まれる新品の商品ページ（`/dp/ASIN/`）だけを登録する。セット品・海外版・中古だけの出品は使わない。見つからない機種は行を作らない（ボタンなし）。型番は `data/televisions.csv` と一致することをテストで確かめる。
+> - リンクはスタンドの Amazon ボタンと同じく MyLink で包む（`AMAZON_VC_PID`）。表示数計測タグと対で出し、「PR」はモールのボタンの最後に1つだけ（Yahoo!の画像の「PR」と合わせて1つ）。
 > - 画像は Yahoo!ショッピングのまま（Amazon の商品画像は PA-API 経由でしか使えないため）。
 
 ## 仕組み
