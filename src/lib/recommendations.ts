@@ -10,7 +10,7 @@
  * 広告報酬は考慮しない。最安は「スタンド（床置き・卓上）」と「壁掛け金具」に分けて、表示中（48時間以内に確認）の価格だけで決める。
  */
 import type { Compatibility, Stand, Television } from './data';
-import { displayOffer, primaryOffer, shops, YAHOO_SHOP, type Offer } from './offers';
+import { displayOffer, primaryOffer, RAKUTEN_SHOP, shops, YAHOO_SHOP, type Offer } from './offers';
 import type { StandSpec } from './stand-specs';
 
 export const MARGIN_RATIO = 0.2;
@@ -63,9 +63,9 @@ export function categoryOf(stand: Stand, spec: StandSpec | null): PickCategory |
 
 const availabilityRank = { in_stock: 0, unknown: 0, backorder: 1, out_of_stock: 2, discontinued: 3 } as const;
 
-/** カードに表示している価格（代表の販売店と Yahoo!ショッピング）。古い・不明な価格は含めない。 */
+/** カードに表示している価格（代表の販売店と楽天市場・Yahoo!ショッピング）。古い・不明な価格は含めない。 */
 export function shownPrices(entry: CandidateEntry, now: Date): { priceJpy: number; shopName: string; priceAt: string | null }[] {
-  const records = [entry.offer ?? primaryOffer(entry.offers, now), entry.offers.find(item => item.shop === YAHOO_SHOP && item.last_success_at)];
+  const records = [entry.offer ?? primaryOffer(entry.offers, now), ...[RAKUTEN_SHOP, YAHOO_SHOP].map(shop => entry.offers.find(item => item.shop === shop && item.last_success_at))];
   const seen = new Set<string>();
   const prices: { priceJpy: number; shopName: string; priceAt: string | null }[] = [];
   for (const record of records) {

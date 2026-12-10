@@ -7,7 +7,7 @@
  * - URL は正規URL（canonical）の絶対URL。
  */
 import { formatReleaseDate, televisionPath, type Stand, type Television } from './data';
-import { displayOffer, shopForUrl, shops, YAHOO_SHOP, type Availability, type Offer } from './offers';
+import { displayOffer, offersByPriority, RAKUTEN_SHOP, shops, YAHOO_SHOP, type Availability, type Offer } from './offers';
 import { canonicalUrl, getSeoConfig } from './seo';
 import { standSpec } from './stand-specs';
 
@@ -140,7 +140,7 @@ export interface ShownOffer {
 /**
  * 商品カード（components/ProductCard.astro）に価格・在庫として表示している販売店。
  * - カード下部の価格・在庫欄：代表の1件（primaryOffer で選んだもの）
- * - 「Yahoo!」ボタン：Yahoo!ショッピングの記録があり、読み取れたことがあるとき
+ * - 「楽天市場」「Yahoo!」ボタン：その記録があり、読み取れたことがあるとき
  * どちらも displayOffer を通した値（古い価格は出さない）を使う。
  */
 export function shownOffers(primary: Offer | null, offers: readonly Offer[], now: Date): ShownOffer[] {
@@ -151,6 +151,7 @@ export function shownOffers(primary: Offer | null, offers: readonly Offer[], now
     shown.push({ shop: offer.shop, shopName: shops[offer.shop]?.name ?? offer.shop, url: offer.url, price_jpy: view.price_jpy, availability: view.availability });
   };
   add(primary);
+  add(offers.find(item => item.shop === RAKUTEN_SHOP && item.last_success_at));
   add(offers.find(item => item.shop === YAHOO_SHOP && item.last_success_at));
   return shown;
 }
@@ -180,15 +181,12 @@ export interface StandEntry {
 
 /**
  * 商品カードに表示する商品画像と一行コメント。ProductCard.astro と構造化データの両方がこれを使う。
- * 画像は直販サイト（サンワダイレクトの商品フィード）を優先し、無ければ他の販売店の画像。
+ * 画像は優先順位（直販サイト ＞ Amazon ＞ 楽天市場 ＞ Yahoo!ショッピング）で最初に画像がある販売店のもの。
  * 説明は運営者が書いた一行コメント（data/stand-specs.csv の one_liner）。販売店の説明文は転載しない。
  */
-export function cardMedia(stand: Stand, offer: Offer | null | undefined, offers: readonly Offer[], now: Date = new Date()): { image: string | null; description: string | null } {
-  const directShop = stand.product_url ? shopForUrl(stand.product_url) : null;
-  const direct = displayOffer(offers.find(item => item.shop === directShop && item.shop !== YAHOO_SHOP), now);
-  const sale = displayOffer(offer, now);
+export function cardMedia(stand: Stand, _offer: Offer | null | undefined, offers: readonly Offer[], _now: Date = new Date()): { image: string | null; description: string | null } {
   return {
-    image: direct?.imageUrl ?? sale?.imageUrl ?? offers.map(item => item.image_url).find(Boolean) ?? null,
+    image: offersByPriority(offers).map(item => item.image_url).find(Boolean) ?? null,
     description: standSpec(stand.id)?.oneLiner ?? null,
   };
 }

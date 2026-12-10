@@ -25,7 +25,10 @@ export const POST: APIRoute = async () => {
   // Yahoo!ショッピング：アプリケーションIDがあれば公式ストアの価格・在庫を確認し、sid/pid があればアフィリエイトにする。
   const yahooAppId = secret(env.YAHOO_APP_ID);
   const yahoo = yahooAppId ? { appId: yahooAppId, vcSid: secret(env.YAHOO_VC_SID), vcPid: secret(env.YAHOO_VC_PID) } : null;
-  const result = await runOfferCheck({ db, stands: catalog.stands, vcToken, yahoo });
+  // 楽天市場：アプリIDとアクセスキーがあれば価格・在庫・画像を確認する（売れ筋順と共用）。
+  const rakutenAppId = secret(env.RAKUTEN_APP_ID), rakutenAccessKey = secret(env.RAKUTEN_ACCESS_KEY);
+  const rakuten = rakutenAppId && rakutenAccessKey ? { appId: rakutenAppId, accessKey: rakutenAccessKey } : null;
+  const result = await runOfferCheck({ db, stands: catalog.stands, vcToken, yahoo, rakuten });
   clearPublishedOffersCache();
   console.log('[offers] check finished', JSON.stringify(result));
   // テレビの売れ筋順（楽天市場ランキング、楽天が未設定なら Yahoo!ショッピングのランキング）。
