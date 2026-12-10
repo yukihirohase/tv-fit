@@ -1477,14 +1477,34 @@ function renderSc() {
   renderScTypes(); renderScDevices(); renderScList();
 }
 
+// 集計結果は毎朝の定期タスクがアーティファクトのファイル analytics/<文書>.json として公開する。
+// ファイルが1つも無いときだけ、以前の置き場所（DB の analytics）を読む。
+const ANALYTICS_DOCS = [
+  'sc_meta', 'sc_daily', 'sc_q7', 'sc_q28', 'sc_q90', 'sc_p7', 'sc_p28', 'sc_p90', 'sc_pq28',
+  'ga_meta', 'ga_daily', 'ga_ch7', 'ga_ch28', 'ga_ch90', 'ga_src7', 'ga_src28', 'ga_src90', 'ga_lp7', 'ga_lp28', 'ga_lp90', 'ga_pg7', 'ga_pg28', 'ga_pg90',
+  'vc_meta', 'vc_orders',
+];
+async function loadAnalyticsFiles() {
+  const t = Date.now(), docs = {};
+  await Promise.all(ANALYTICS_DOCS.map(async id => {
+    try {
+      const res = await fetch(`analytics/${id}.json?t=${t}`, { cache: 'no-store' });
+      if (res.ok) docs[id] = await res.json();
+    } catch { /* 無いファイルは飛ばす */ }
+  }));
+  return Object.keys(docs).length ? docs : null;
+}
 async function loadSc() {
   const msg = $('sc-msg');
-  if (!db) { SC.state = 'no-db'; renderSc(); renderGa(); renderVc(); return; }
   msg.textContent = '読み込んでいます…'; $('ga-msg').textContent = '読み込んでいます…'; $('vc-msg').textContent = '読み込んでいます…';
   try {
-    const snap = await Promise.race([db.collection('analytics').get(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]);
-    const docs = {};
-    for (const d of snap.docs) docs[d.id] = d.data();
+    let docs = await loadAnalyticsFiles();
+    if (!docs) {
+      if (!db) { SC.state = 'no-db'; msg.textContent = ''; $('ga-msg').textContent = ''; $('vc-msg').textContent = ''; renderSc(); renderGa(); renderVc(); return; }
+      const snap = await Promise.race([db.collection('analytics').get(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]);
+      docs = {};
+      for (const d of snap.docs) docs[d.id] = d.data();
+    }
     SC.docs = docs; SC.parsed = {}; GA.parsed = {}; VC.rows = null; SC.state = 'loaded';
     msg.textContent = ''; $('ga-msg').textContent = ''; $('vc-msg').textContent = '';
   } catch {
@@ -1919,7 +1939,7 @@ wireVc();
 showView(location.hash.slice(1));
 boot();
 (async () => {
-  if (!window.claude || !window.claude.use) { startRequests(); SC.state = 'no-db'; renderSc(); renderGa(); renderVc(); return; }
+  if (!window.claude || !window.claude.use) { startRequests(); loadSc(); return; }
   [downloads, db, user] = await Promise.all([claude.use('downloads'), claude.use('db'), claude.use('user')]);
   startRequests();
   loadSc();

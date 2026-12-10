@@ -1,8 +1,8 @@
 # アクセス・報酬データの取得（ダッシュボード用）
 
-TV FIT ダッシュボード（https://claude.ai/artifact/EvDDZssreUegZdo8eBfaFR ）の「検索流入」「アクセス」タブのデータを、PC 上で API から集計してダッシュボードの非公開データベースに入れる。
+TV FIT ダッシュボード（https://claude.ai/artifact/EvDDZssreUegZdo8eBfaFR ）の「検索流入」「アクセス」「報酬」タブのデータを、PC 上で API から集計してダッシュボードの非公開のファイル（`analytics/*.json`）として公開する。
 
-- アクセス数や報酬は公開リポジトリ（GitHub）に置かない。集計結果はダッシュボードの DB（`analytics` コレクション）にだけ入る。
+- アクセス数や報酬は公開リポジトリ（GitHub）に置かない。集計結果はダッシュボード（非公開のアーティファクト）のファイルにだけ置く。
 - 鍵・トークンは PC にだけ置く。Git・チャット・ダッシュボードには書かない。
 
 ## Search Console（検索流入タブ）
@@ -33,7 +33,7 @@ TV FIT ダッシュボード（https://claude.ai/artifact/EvDDZssreUegZdo8eBfaFR
 node tools/analytics/fetch-search-console.mjs
 ```
 
-`tools/analytics/out/`（Git 管理外）に次の JSON ができる。Claude が ArtifactData でダッシュボードの `analytics` コレクションに同じ ID の文書として書き込む。既存の文書は `version` を `if_version` に指定して置き換える。各文書の `version` は、ArtifactData の `list`（collection `analytics`）に `out_dir` を付けると中身を読み込まずに一覧で分かる。1回の batch は 1MiB までなので2〜3回に分ける。
+`tools/analytics/out/`（Git 管理外）に次の JSON ができる。Claude が claude-artifacts の `publish_files`（patch モード）で、ダッシュボードのファイル `analytics/<文書名>.json` として公開する（ファイルの中身は会話を通らない）。ダッシュボードはこのファイルを優先して読み、1つも無いときだけ以前の置き場所（DB の `analytics` コレクション）を読む。
 
 | 文書 | 中身 |
 | --- | --- |
