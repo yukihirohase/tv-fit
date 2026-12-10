@@ -2,6 +2,8 @@
 
 Claude 上のアーティファクト。画面上部のタブで切り替える（URL の `#data` `#search` `#traffic` `#revenue`）。
 
+Claude のデスクトップアプリで開くと、右上に「アプリとしてインストール」ボタンが出る（アーティファクトのメニューの「Install as app」でも同じ）。インストールすると専用のウィンドウとアイコン（サイトのロゴ）を持つアプリとして開ける。中身は同じアーティファクトなので、公開し直すとアプリも新しい版になる。宣言は `capabilities` に `desktop: {}`（ファイルやコマンドの権限は使わないので manifest の permissions は空）。公開し直すときは capabilities を渡さない（今の宣言を引き継ぐ）か、渡すなら db・downloads・user・desktop をすべて書く。
+
 | タブ | 中身 | データ |
 | --- | --- | --- |
 | データ点検 | CMS の空欄・要確認の値・CSV との食い違い（下記） | 公開した `data/`（GitHub の `cms-snapshot` と `main` から毎朝集計） |
