@@ -1,4 +1,5 @@
 <title>TV FIT ダッシュボード</title>
+<meta name="claude:search" content="テレビとスタンド・壁掛け金具の適合情報サイトの運営ダッシュボード。データ点検、検索流入、アクセス、報酬のタブを切り替えて見る。データ点検では健康状態を色分けの横棒グラフで示し、点検項目別・メーカー別の件数から該当行の一覧に絞り込める。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -149,6 +150,51 @@ code { font-family: var(--mono); font-size: 12px; background: var(--soft); paddi
 .vc-total { fill: var(--muted); font-size: 10.5px; font-family: var(--mono); }
 .yen { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .soon { font-size: 11px; padding: 0 6px; border-radius: 999px; background: var(--soft); color: var(--muted); font-weight: 400; }
+/* データ点検の健康状態（行ごとの最も重い点検結果で数える。色は重要度の色だけを使う） */
+.health { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); gap: 20px 28px; align-items: start; }
+@media (max-width: 900px) { .health { grid-template-columns: minmax(0, 1fr); } }
+.finding { font-size: clamp(18px, 2.2vw, 22px); line-height: 1.35; margin: 0; text-wrap: balance; font-weight: 700; }
+.finding .num { font-weight: 500; }
+.hrows { display: grid; gap: 14px; }
+.hrow { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; }
+.hrow .name { font-size: 13px; font-weight: 500; }
+.hrow .score { font-family: var(--mono); font-size: 22px; font-weight: 500; text-align: right; white-space: nowrap; line-height: 1.1; }
+.hrow .score small { font-size: 12px; color: var(--muted); font-family: var(--font); font-weight: 400; margin-left: 2px; }
+.hrow .meta { grid-column: 2 / 4; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); }
+.hrow .meta b { color: var(--ink); font-weight: 500; font-family: var(--mono); }
+@media (max-width: 560px) { .hrow { grid-template-columns: minmax(0, 1fr) auto; } .hrow .hbar { grid-column: 1 / 3; grid-row: 2; } .hrow .meta { grid-column: 1 / 3; } }
+.hbar { display: flex; gap: 2px; height: 14px; border-radius: 4px; overflow: hidden; background: var(--soft); }
+.hbar span { display: block; height: 100%; min-width: 0; }
+.hbar.thin { height: 8px; }
+.s-error { background: var(--err); } .s-warn { background: var(--warn); } .s-info { background: var(--info); } .s-ok { background: var(--ok); }
+.c-confirmed { background: var(--ok); } .c-candidate { background: var(--info); } .c-unknown { background: var(--warn); } .c-incompatible { background: var(--muted); }
+.key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
+.hside { display: grid; gap: 10px; border-left: 1px solid var(--line); padding-left: 24px; }
+@media (max-width: 900px) { .hside { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 14px; } }
+.hside h3, .hpanel h3 { font-size: 13px; margin: 0; font-weight: 500; }
+.mix { display: grid; gap: 6px; }
+.mix-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(16em, 1fr)); gap: 4px 16px; font-size: 12px; color: var(--muted); }
+.mix-legend span { display: flex; justify-content: space-between; gap: 8px; }
+.mix-legend b { color: var(--ink); font-family: var(--mono); font-weight: 500; white-space: nowrap; }
+/* 点検項目別・メーカー別の横棒（HTML の行で描く。クリックで下の一覧を絞り込む） */
+.bars { display: grid; gap: 2px; }
+.brow { display: grid; grid-template-columns: minmax(0, 16em) minmax(0, 1fr) 4.5em; gap: 10px; align-items: center; width: 100%; text-align: left; border: 0; border-radius: 6px; background: transparent; padding: 5px 8px; font-size: 13px; color: var(--ink); }
+.brow:hover { background: var(--soft); border-color: transparent; }
+.brow[aria-pressed="true"] { background: var(--accent-soft); }
+.brow .lab { display: flex; gap: 6px; align-items: baseline; min-width: 0; }
+.brow .lab { flex-wrap: wrap; column-gap: 8px; row-gap: 0; line-height: 1.4; }
+.bgroup { font-size: 12px; color: var(--muted); padding: 8px 8px 2px; display: flex; gap: 6px; align-items: center; }
+.bgroup:first-child { padding-top: 0; }
+.brow .lab small { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.brow .track { height: 12px; display: flex; gap: 2px; }
+.brow .track span { display: block; height: 100%; border-radius: 0 3px 3px 0; min-width: 2px; }
+.brow .track.stack span { border-radius: 0; min-width: 0; }
+.brow .track.stack { border-radius: 3px; overflow: hidden; background: var(--soft); }
+.brow .val { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+@media (max-width: 560px) { .brow { grid-template-columns: minmax(0, 1fr) 4.5em; } .brow .track { grid-column: 1 / 3; grid-row: 2; } }
+.hpanels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 960px) { .hpanels { grid-template-columns: minmax(0, 1fr); } }
+.legend-row { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
 /* デスクトップアプリとしてインストール */
 .title-row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
 .install { display: flex; gap: 8px; align-items: center; }
@@ -188,7 +234,28 @@ code { font-family: var(--mono); font-size: 12px; background: var(--soft); paddi
     </div>
   </div>
 
-  <section class="tiles" id="tiles" aria-label="件数の概要"></section>
+  <section class="panel" aria-labelledby="finding">
+    <div class="health">
+      <div style="display:grid;gap:16px;min-width:0">
+        <p class="finding" id="finding">集計しています…</p>
+        <div class="hrows" id="tiles" aria-label="データの種類ごとの健康状態"></div>
+        <div class="legend-row" aria-hidden="true"><span><i class="key s-error"></i>要修正</span><span><i class="key s-warn"></i>要確認</span><span><i class="key s-info"></i>参考</span><span><i class="key s-ok"></i>問題なし</span><span>（行ごとに最も重い点検結果で数える。右の％は要修正・要確認のない行の割合）</span></div>
+      </div>
+      <div class="hside" id="hside"></div>
+    </div>
+  </section>
+
+  <div class="hpanels">
+    <section class="panel hpanel" aria-labelledby="by-check-h">
+      <div class="panel-head"><h2 id="by-check-h">点検項目別の件数</h2><span class="muted small">棒を押すと下の一覧をその項目で絞り込みます</span></div>
+      <div class="bars" id="by-check"></div>
+    </section>
+    <section class="panel hpanel" aria-labelledby="by-maker-h">
+      <div class="panel-head"><h2 id="by-maker-h">メーカー別の健康状態</h2><div class="seg" id="maker-coll" role="group" aria-label="対象"></div></div>
+      <div class="bars" id="by-maker"></div>
+      <div class="muted small" id="by-maker-note"></div>
+    </section>
+  </div>
 
   <section class="panel" aria-labelledby="types-h">
     <div class="panel-head">
@@ -601,29 +668,147 @@ function fmtTime(iso) {
   return d.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
-function renderTiles() {
-  const el = $('tiles'); el.textContent = '';
-  for (const coll of Object.keys(COLS)) {
-    const total = state.data[coll].length;
-    const worst = new Map();
-    for (const it of state.issues) if (it.coll === coll) {
-      const s = CHECKS[it.code].sev, prev = worst.get(it.key);
-      if (prev === undefined || SEV_ORDER[s] < SEV_ORDER[prev]) worst.set(it.key, s);
-    }
-    const c = { error: 0, warn: 0, info: 0 };
-    for (const s of worst.values()) c[s]++;
-    const clean = total - c.error - c.warn - c.info;
-    const drafts = state.data[coll].filter(r => r.cms_status === 'draft').length;
-    const pct = n => total ? (n / total * 100).toFixed(2) + '%' : '0';
-    const div = document.createElement('div');
-    div.className = 'tile';
-    div.innerHTML = `<span class="label">${esc(COLL_LABEL[coll])}</span>
-      <span class="big">${total.toLocaleString()}<span class="muted small" style="font-family:var(--font)"> 件</span></span>
-      <span class="bar" aria-hidden="true"><span style="width:${pct(c.error)};background:var(--err)"></span><span style="width:${pct(c.warn)};background:var(--warn)"></span><span style="width:${pct(c.info)};background:var(--info)"></span><span style="width:${pct(clean)};background:var(--ok)"></span></span>
-      <span class="counts"><span class="pill error">要修正 ${c.error.toLocaleString()}</span><span class="pill warn">要確認 ${c.warn.toLocaleString()}</span><span class="pill info">参考 ${c.info.toLocaleString()}</span><span class="pill ok">問題なし ${clean.toLocaleString()}</span></span>
-      ${state.meta.source_kind === 'cms' ? `<span class="muted small">下書きのまま ${drafts.toLocaleString()}件</span>` : ''}`;
-    el.appendChild(div);
+// 行ごとに最も重い点検結果（無ければ ok）
+function worstByRow(coll) {
+  const worst = new Map();
+  for (const it of state.issues) if (it.coll === coll) {
+    const sv = CHECKS[it.code].sev, prev = worst.get(it.key);
+    if (prev === undefined || SEV_ORDER[sv] < SEV_ORDER[prev]) worst.set(it.key, sv);
   }
+  return worst;
+}
+function healthOf(coll) {
+  const total = state.data[coll].length, worst = worstByRow(coll);
+  const c = { error: 0, warn: 0, info: 0, ok: 0 };
+  for (const sv of worst.values()) c[sv]++;
+  c.ok = total - c.error - c.warn - c.info;
+  return { total, c, score: total ? (total - c.error - c.warn) / total : 1 };
+}
+const pctOf = (n, t) => t ? (n / t * 100) : 0;
+const hPct = v => v >= 99.95 || v === 0 ? v.toFixed(0) : v.toFixed(1);
+function segBar(parts, total, cls) {
+  return `<span class="hbar${cls ? ' ' + cls : ''}" role="img" aria-label="${esc(parts.map(p => `${p.label} ${p.n.toLocaleString()}件`).join('、'))}">${parts.filter(p => p.n > 0).map(p => `<span class="${p.cls}" style="flex:${p.n} 1 0" title="${esc(p.label)} ${p.n.toLocaleString()}件（${hPct(pctOf(p.n, total))}%）"></span>`).join('')}</span>`;
+}
+function renderTiles() {
+  const H = {};
+  for (const coll of Object.keys(COLS)) H[coll] = healthOf(coll);
+  // 見出し：いちばん重い問題を一文で
+  const err = Object.values(H).reduce((n, h) => n + h.c.error, 0), warn = Object.values(H).reduce((n, h) => n + h.c.warn, 0);
+  const byCode = issueCounts();
+  const top = byCode.find(x => CHECKS[x.code].sev === 'error') || byCode.find(x => CHECKS[x.code].sev === 'warn');
+  const fd = $('finding');
+  if (!err && !warn) fd.textContent = '要修正・要確認の行はありません。すべてのデータが点検を通っています。';
+  else fd.innerHTML = `${err ? `要修正 <span class="num">${err.toLocaleString()}</span>行` : '要修正はなし'}、要確認 <span class="num">${warn.toLocaleString()}</span>行。${top ? `最も多いのは${esc(COLL_LABEL[top.coll])}の「${esc(CHECKS[top.code].label)}」（${top.n.toLocaleString()}行）。` : ''}`;
+
+  const el = $('tiles');
+  el.innerHTML = Object.keys(COLS).map(coll => {
+    const { total, c, score } = H[coll];
+    const drafts = state.data[coll].filter(r => r.cms_status === 'draft').length;
+    const parts = [
+      { n: c.error, cls: 's-error', label: '要修正' }, { n: c.warn, cls: 's-warn', label: '要確認' },
+      { n: c.info, cls: 's-info', label: '参考' }, { n: c.ok, cls: 's-ok', label: '問題なし' },
+    ];
+    return `<div class="hrow">
+      <span class="name">${esc(COLL_LABEL[coll])}</span>
+      ${segBar(parts, total)}
+      <span class="score">${hPct(score * 100)}<small>%</small></span>
+      <span class="meta"><span>全 <b>${total.toLocaleString()}</b>件</span><span>要修正 <b>${c.error.toLocaleString()}</b></span><span>要確認 <b>${c.warn.toLocaleString()}</b></span><span>参考 <b>${c.info.toLocaleString()}</b></span><span>問題なし <b>${c.ok.toLocaleString()}</b></span>${state.meta.source_kind === 'cms' ? `<span>下書きのまま <b>${drafts.toLocaleString()}</b></span>` : ''}</span>
+    </div>`;
+  }).join('');
+
+  // 右：適合情報の区分と公開状態
+  const cp = state.data.compatibility, n = cp.length;
+  const st = { confirmed: 0, candidate: 0, unknown: 0, incompatible: 0 };
+  for (const r of cp) { const k = String(r.status || '').trim(); if (k in st) st[k]++; }
+  const mix = [
+    { n: st.confirmed, cls: 'c-confirmed', label: '確認済み' }, { n: st.candidate, cls: 'c-candidate', label: '仕様上の候補' },
+    { n: st.unknown, cls: 'c-unknown', label: '判断できない' }, { n: st.incompatible, cls: 'c-incompatible', label: '非対応' },
+  ];
+  const pub = Object.keys(COLS).map(coll => {
+    const t = state.data[coll].length, d = state.data[coll].filter(r => r.cms_status === 'draft').length;
+    return { coll, t, d };
+  });
+  $('hside').innerHTML = `
+    <h3>適合情報の区分</h3>
+    <div class="mix">
+      ${segBar(mix, n)}
+      <div class="mix-legend">${mix.map(m => `<span><span><i class="key ${m.cls}"></i>${esc(m.label)}</span><b>${m.n.toLocaleString()}（${hPct(pctOf(m.n, n))}%）</b></span>`).join('')}</div>
+    </div>
+    <div class="muted small">確認済みはメーカー・販売元の対応表などで個別に確かめたもの。候補は VESA と耐荷重が合うだけで、まだ確かめていないもの。</div>
+    ${state.meta.source_kind === 'cms' ? `<h3 style="margin-top:6px">CMS の公開状態</h3>
+    <div class="mix">${pub.map(p => `<div class="hrow" style="grid-template-columns:7.5em minmax(0,1fr) auto"><span class="name" style="font-weight:400">${esc(COLL_LABEL[p.coll])}</span>${segBar([{ n: p.t - p.d, cls: 's-ok', label: '公開' }, { n: p.d, cls: 's-warn', label: '下書き' }], p.t, 'thin')}<span class="small mono" style="white-space:nowrap">下書き ${p.d.toLocaleString()}</span></div>`).join('')}</div>` : ''}`;
+  renderByCheck(byCode);
+}
+
+// 点検項目ごとの該当行数（全種類）
+function issueCounts() {
+  const m = new Map();
+  for (const it of state.issues) {
+    const k = it.coll + '|' + it.code;
+    if (!m.has(k)) m.set(k, { coll: it.coll, code: it.code, keys: new Set() });
+    m.get(k).keys.add(it.key);
+  }
+  return [...m.values()].map(x => ({ coll: x.coll, code: x.code, n: x.keys.size }))
+    .sort((p, q) => SEV_ORDER[CHECKS[p.code].sev] - SEV_ORDER[CHECKS[q.code].sev] || q.n - p.n);
+}
+function renderByCheck(list) {
+  const el = $('by-check');
+  if (!list.length) { el.innerHTML = '<div class="muted small">該当する点検項目はありません。</div>'; return; }
+  // 重要度ごとに並べ、棒の長さは全項目で共通の目盛り
+  const max = Math.max(...list.map(x => x.n));
+  let prev = '';
+  el.innerHTML = list.map(x => {
+    const ch = CHECKS[x.code], on = state.coll === x.coll && state.code === x.code;
+    const head = ch.sev !== prev ? `<div class="bgroup"><i class="key s-${ch.sev}"></i>${SEV_LABEL[ch.sev]}</div>` : '';
+    prev = ch.sev;
+    return head + `<button type="button" class="brow" data-coll="${x.coll}" data-code="${x.code}" aria-pressed="${on}" title="${esc(ch.fix)}">
+      <span class="lab"><span>${esc(ch.label)}</span><small>${esc(COLL_LABEL[x.coll])}</small></span>
+      <span class="track"><span class="s-${ch.sev}" style="width:${Math.max(pctOf(x.n, max), .6)}%"></span></span>
+      <span class="val">${x.n.toLocaleString()}</span>
+    </button>`;
+  }).join('');
+}
+
+// メーカー別：行ごとの最も重い結果の割合（適合情報はテレビのメーカーで数える）
+function renderByMaker() {
+  const coll = state.coll;
+  $('maker-coll').innerHTML = Object.keys(COLS).map(c => `<button type="button" data-v="${c}" aria-pressed="${c === coll}">${esc(COLL_LABEL[c])}</button>`).join('');
+  const worst = worstByRow(coll), g = new Map();
+  for (const [key, row] of state.rowMap[coll]) {
+    const mk = makerOf(coll, row) || '（不明）';
+    if (!g.has(mk)) g.set(mk, { mk, error: 0, warn: 0, info: 0, ok: 0, t: 0 });
+    const x = g.get(mk); x[worst.get(key) || 'ok']++; x.t++;
+  }
+  const list = [...g.values()].map(x => ({ ...x, score: (x.t - x.error - x.warn) / x.t }))
+    .sort((p, q) => p.score - q.score || q.t - p.t);
+  $('by-maker').innerHTML = list.map(x => {
+    const parts = [['error', '要修正'], ['warn', '要確認'], ['info', '参考'], ['ok', '問題なし']];
+    return `<button type="button" class="brow" data-maker="${esc(x.mk)}" aria-pressed="${state.maker === x.mk}" title="${esc(parts.map(([k, l]) => `${l} ${x[k]}`).join('、'))}">
+      <span class="lab"><span>${esc(x.mk)}</span><small>${x.t.toLocaleString()}件</small></span>
+      <span class="track stack">${parts.filter(([k]) => x[k]).map(([k]) => `<span class="s-${k}" style="flex:${x[k]} 1 0"></span>`).join('')}</span>
+      <span class="val">${hPct(x.score * 100)}%</span>
+    </button>`;
+  }).join('') || '<div class="muted small">データがありません。</div>';
+  $('by-maker-note').textContent = `右の％は要修正・要確認のない行の割合。低い順。${coll === 'compatibility' ? '適合情報はテレビのメーカーで数えます。' : ''}押すと下の一覧をそのメーカーで絞り込みます。`;
+}
+function wireHealth() {
+  $('by-check').addEventListener('click', e => {
+    const b = e.target.closest('.brow'); if (!b) return;
+    const same = state.coll === b.dataset.coll && state.code === b.dataset.code;
+    state.coll = b.dataset.coll; state.code = same ? '' : b.dataset.code; state.shown = 200;
+    renderAll();
+    if (!same) $('rows-h').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('maker-coll').addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === state.coll) return;
+    state.coll = b.dataset.v; state.code = ''; state.shown = 200; renderAll();
+  });
+  $('by-maker').addEventListener('click', e => {
+    const b = e.target.closest('.brow'); if (!b) return;
+    state.maker = state.maker === b.dataset.maker ? '' : b.dataset.maker;
+    $('f-maker').value = state.maker; state.shown = 200; renderAll();
+    if (state.maker) $('rows-h').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 }
 
 function renderTabs() {
@@ -724,7 +909,10 @@ function renderMakers() {
   sel.innerHTML = '<option value="">すべてのメーカー</option>' + makers.map(m => `<option value="${esc(m)}"${m === cur ? ' selected' : ''}>${esc(m)}</option>`).join('');
 }
 
-function renderAll() { renderTabs(); renderTypes(); renderRows(); }
+function renderAll() {
+  renderTabs(); renderTypes(); renderRows();
+  if (state.issues.length || state.data) { renderByCheck(issueCounts()); renderByMaker(); }
+}
 
 /* ---------- export ---------- */
 let downloads = null;
@@ -1724,6 +1912,7 @@ function wireVc() {
   $('vc-reload').addEventListener('click', loadSc);
 }
 
+wireHealth();
 wireSc();
 wireGa();
 wireVc();
