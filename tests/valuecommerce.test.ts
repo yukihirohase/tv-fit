@@ -34,7 +34,27 @@ describe('バリューコマース商品API', () => {
       affiliate_url: `https://ck.jp.ap.valuecommerce.com/servlet/referral?vs=111&vp=222&va=333&vc_url=${encodeURIComponent(pageUrl)}`,
       pv_img_url: 'https://ad.jp.ap.valuecommerce.com/servlet/gifbanner?vs=111&vp=222',
       description: null,
+      regular_price_jpy: null,
+      sale_ends_at: null,
     });
+  });
+
+  it('セール価格が通常価格より安く、セール期間中なら、セール価格を価格にして通常価格と終了日時を残す', () => {
+    const now = new Date('2026-12-10T03:00:00Z'); // 日本時間 12:00
+    expect(vcItemOffer(item({ sale_price: 29800, sale_start_date: '202612010000', sale_end_date: '202612152359' }), now)).toMatchObject({
+      price_jpy: 29800, regular_price_jpy: 32800, sale_ends_at: '2026-12-15T14:59:00.000Z',
+    });
+    // 期間の無いセール・日付だけの期間も読む。
+    expect(vcItemOffer(item({ sale_price: '29,800' }), now)).toMatchObject({ price_jpy: 29800, regular_price_jpy: 32800, sale_ends_at: null });
+    expect(vcItemOffer(item({ salePrice: 29800, saleEndDate: '20261215' }), now)).toMatchObject({ price_jpy: 29800, sale_ends_at: '2026-12-14T15:00:00.000Z' });
+    // 期間外・通常価格以上・読めない期間はセールとみなさない（通常価格のまま）。
+    for (const overrides of [
+      { sale_price: 29800, sale_end_date: '202612091200' },
+      { sale_price: 29800, sale_start_date: '202612201200' },
+      { sale_price: 32800 },
+      { sale_price: 0 },
+      { sale_price: 29800, sale_end_date: 'あした' },
+    ]) expect(vcItemOffer(item(overrides), now)).toMatchObject({ price_jpy: 32800, regular_price_jpy: null, sale_ends_at: null });
   });
 
   it('商品APIが返すスキーム省略（//）のリンクと計測タグも https にする', () => {
@@ -120,8 +140,8 @@ describe('バリューコマース商品API', () => {
     expect(result).toMatchObject({ checked: 1, found: 1 });
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(String(fetcher.mock.calls[0]![0])).toContain('webservice.valuecommerce.ne.jp');
-    // 末尾3列が affiliate_url・pv_img_url・description
-    expect(saved[0]!.slice(-3, -1)).toEqual([expect.stringContaining('https://ck.jp.ap.valuecommerce.com/'), expect.stringContaining('https://ad.jp.ap.valuecommerce.com/')]);
+    // 末尾5列が affiliate_url・pv_img_url・description・regular_price_jpy・sale_ends_at
+    expect(saved[0]!.slice(-5, -3)).toEqual([expect.stringContaining('https://ck.jp.ap.valuecommerce.com/'), expect.stringContaining('https://ad.jp.ap.valuecommerce.com/')]);
   });
 });
 
@@ -140,6 +160,15 @@ describe('商品カード（アフィリエイト）', () => {
     expect($('img.ad-pixel').attr('src')).toBe('https://ad.jp.ap.valuecommerce.com/servlet/gifbanner?vs=111&vp=222');
     expect($('.product-image img').attr('src')).toBe('https://img.example.jp/free/CR-LAST1.jpg');
     expect($('.offer-price').text()).toContain('¥32,800');
+    expect($('.offer-price').hasClass('price-sale')).toBe(false);
+  });
+
+  it('セール価格は赤字（price-sale）で出す', async () => {
+    const container = await AstroContainer.create();
+    const sale: Offer = nextOffer(null, base, { kind: 'found', offer: vcItemOffer(item({ sale_price: 29800 })) }, new Date());
+    const $ = load(await container.renderToString(ProductCard, { props: { television, stand, compatibility: null, offer: sale } }));
+    expect($('.offer-price').text()).toContain('¥29,800');
+    expect($('.offer-price').hasClass('price-sale')).toBe(true);
   });
 
   it('計測タグが無ければアフィリエイトリンクを使わず、PRも出さない', async () => {

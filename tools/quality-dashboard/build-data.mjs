@@ -23,7 +23,12 @@ function fromSnapshot(name) {
     return execFileSync('git', ['show', `origin/cms-snapshot:${name}`], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
   } catch { return null; }
 }
-const local = name => readFileSync(resolve(root, 'data', name), 'utf8');
+// main の data/*.csv は origin/main から読む（作業ツリーが別ブランチでも main と比べられる）。無ければ作業ツリー。
+const MAIN = process.env.MAIN_REF || 'origin/main';
+const local = name => {
+  try { return execFileSync('git', ['show', `${MAIN}:data/${name}`], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }); }
+  catch { return readFileSync(resolve(root, 'data', name), 'utf8'); }
+};
 const rows = text => parse(text, { columns: true, bom: true, skip_empty_lines: true });
 
 mkdirSync(out, { recursive: true });
@@ -31,7 +36,7 @@ const snapshotMeta = fromSnapshot('meta.json');
 const meta = snapshotMeta
   ? { ...JSON.parse(snapshotMeta), source_kind: 'cms', snapshot_commit: execFileSync('git', ['log', '-1', '--format=%s', 'origin/cms-snapshot'], { cwd: root, encoding: 'utf8' }).trim() }
   : { exported_at: null, source_kind: 'csv', source: 'main の data/*.csv（CMS スナップショットが未作成のため代用）' };
-meta.main_commit = execFileSync('git', ['log', '-1', '--format=%h %ad %s', '--date=iso', 'main'], { cwd: root, encoding: 'utf8' }).trim();
+meta.main_commit = execFileSync('git', ['log', '-1', '--format=%h %ad %s', '--date=iso', MAIN], { cwd: root, encoding: 'utf8' }).trim();
 meta.built_at = new Date().toISOString();
 
 const diff = [];

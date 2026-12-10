@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { load } from 'cheerio';
-import { displayTvOffer, nextTvOffer, observeTvOffer, pickTvHit, readTvOffers, TV_OFFER_INTERVAL_MS, TV_OFFER_STALE_MS, updateTvOffers, type TvOffer, type TvOfferDatabase } from '../src/lib/tv-offers';
+import { displayTvOffer, nextTvOffer, observeTvOffer, pickTvHit, readTvOffers, TV_OFFER_INTERVAL_MS, TV_OFFER_RETRY_MS, TV_OFFER_STALE_MS, updateTvOffers, type TvOffer, type TvOfferDatabase } from '../src/lib/tv-offers';
 import { YAHOO_SEARCH_URL } from '../src/lib/yahoo-shopping';
 import { YAHOO_TV_CATEGORY_ID } from '../src/lib/tv-ranking';
 import TvVisual from '../src/components/TvVisual.astro';
@@ -107,6 +107,26 @@ describe('記録の更新', () => {
     // 7日たつまでは取り直さない
     const soon = new Date(at.getTime() + TV_OFFER_INTERVAL_MS - 1);
     expect(await updateTvOffers({ db, televisions, credentials, fetcher, sleep: async () => {}, now: () => soon })).toMatchObject({ checked: 0 });
+  });
+
+  it('API の一時的なエラーは7日待たずに取り直し、見つからなかったものは7日待つ', async () => {
+    const db = memoryDb();
+    const televisions = ['a', 'b', 'c'].map(id => ({ id, model: `TV-65W90${id.toUpperCase()}` }));
+    const credentials = { appId: 'APP', vcSid: '1', vcPid: '2' };
+    const failing = vi.fn(async (url: string) => {
+      const model = new URL(url).searchParams.get('query');
+      if (model === 'TV-65W90A') return new Response('forbidden', { status: 403 });
+      if (model === 'TV-65W90B') return new Response(JSON.stringify({ hits: [] }));
+      return new Response(JSON.stringify({ hits: [hit(`Panasonic ${model}`)] }));
+    }) as unknown as typeof fetch;
+    expect(await updateTvOffers({ db, televisions, credentials, fetcher: failing, sleep: async () => {}, now: () => at })).toMatchObject({ checked: 3, found: 1, missing: 1, errors: 1 });
+    const fetcher = vi.fn(async (url: string) => new Response(JSON.stringify({ hits: [hit(`Panasonic ${new URL(url).searchParams.get('query')}`)] }))) as unknown as typeof fetch;
+    const early = new Date(at.getTime() + TV_OFFER_RETRY_MS - 1);
+    expect(await updateTvOffers({ db, televisions, credentials, fetcher, sleep: async () => {}, now: () => early })).toMatchObject({ checked: 0 });
+    const later = new Date(at.getTime() + TV_OFFER_RETRY_MS);
+    expect(await updateTvOffers({ db, televisions, credentials, fetcher, sleep: async () => {}, now: () => later })).toMatchObject({ checked: 1, found: 1, remaining: 0 });
+    expect(db.rows.get('a')?.image_url).toBeTruthy();
+    expect(db.rows.get('b')?.image_url).toBeNull();
   });
 });
 

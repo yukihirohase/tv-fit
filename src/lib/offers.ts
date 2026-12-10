@@ -30,6 +30,10 @@ export interface Offer {
   pv_img_url: string | null;
   /** ASP の商品データの商品説明（サンワダイレクトの商品API）。無ければ null。 */
   description?: string | null;
+  /** セール中の通常価格（税込）。セールでなければ null。price_jpy がセール価格。 */
+  regular_price_jpy?: number | null;
+  /** セールの終了日時（ISO 8601）。API が終了日時を返さなければ null。 */
+  sale_ends_at?: string | null;
 }
 
 /**
@@ -43,12 +47,30 @@ export interface Offer {
  */
 // 'yahoo' は Yahoo!ショッピング商品検索API（シークレット YAHOO_APP_ID があるときだけ）。販売ページURLからではなく、
 // 直販サイトで売っている商品の型番から公式ストアの出品を引く。
-export type OfferSource = 'page' | 'valuecommerce' | 'yahoo' | 'none';
+// 'rakuten' は楽天市場商品検索API（シークレット RAKUTEN_APP_ID・RAKUTEN_ACCESS_KEY があるときだけ）。
+// 登録済みの楽天の商品ページ（無ければ JAN で探した出品）を確認する。販売ページURLから引く販売店ではないので hosts は空。
+export type OfferSource = 'page' | 'valuecommerce' | 'yahoo' | 'rakuten' | 'none';
 export const shops: Record<string, { name: string; hosts: readonly string[]; source: OfferSource }> = {
   sanwa_direct: { name: 'サンワダイレクト', hosts: ['direct.sanwa.co.jp'], source: 'valuecommerce' },
   // サンワダイレクトの Yahoo!店。バリューコマース経由で提携済み（2026-11-25）。
+  // 直販サイトの無い商品は、JAN で選んだ在庫ありで最安の出品もこの行に記録する（2026-12-01）。
   yahoo_sanwa: { name: 'Yahoo!ショッピング', hosts: ['store.shopping.yahoo.co.jp'], source: 'yahoo' },
+  // 楽天市場。バリューコマース経由で提携済み（2026-12-10）。価格・在庫・画像は楽天ウェブサービスから取る。
+  rakuten: { name: '楽天市場', hosts: [], source: 'rakuten' },
 };
+
+/** 楽天市場の記録の販売店ID。 */
+export const RAKUTEN_SHOP = 'rakuten';
+/** Amazon の記録の販売店ID（価格を取る手段がまだ無いため、現在は記録しない）。 */
+export const AMAZON_SHOP = 'amazon';
+
+/**
+ * 価格・画像を表示する販売店の優先順位：直販サイト ＞ Amazon ＞ 楽天市場 ＞ Yahoo!ショッピング。
+ * 直販サイト（モール以外の販売店）は 0。
+ */
+export function shopPriority(shop: string): number {
+  return shop === AMAZON_SHOP ? 1 : shop === RAKUTEN_SHOP ? 2 : shop === YAHOO_SHOP ? 3 : 0;
+}
 
 /** Yahoo!ショッピングの公式ストア（サンワダイレクト Yahoo!店）。 */
 export const YAHOO_SHOP = 'yahoo_sanwa';
@@ -56,25 +78,22 @@ export const YAHOO_SHOP = 'yahoo_sanwa';
 export const yahooMirroredShops: readonly string[] = ['sanwa_direct'];
 
 /** その販売店を今回確認するか。APIを使う販売店は、トークン・アプリケーションIDがあるときだけ。 */
-export function isAutoCheckedShop(shop: string, credentials: { vcToken?: string | null; yahooAppId?: string | null } = {}): boolean {
+export function isAutoCheckedShop(shop: string, credentials: { vcToken?: string | null; yahooAppId?: string | null; rakutenAppId?: string | null } = {}): boolean {
   const source = shops[shop]?.source;
-  return source === 'page' || (source === 'valuecommerce' && !!credentials.vcToken) || (source === 'yahoo' && !!credentials.yahooAppId);
+  return source === 'page' || (source === 'valuecommerce' && !!credentials.vcToken) || (source === 'yahoo' && !!credentials.yahooAppId)
+    || (source === 'rakuten' && !!credentials.rakutenAppId);
 }
 
 /**
- * Amazon・楽天市場・Yahoo!ショッピングの検索結果ページ。商品ページURL（data/mall-links.csv）が
- * 登録されていないスタンドだけ、メーカー名＋型番での検索結果へリンクする（推測でURLを作らない）。
+ * Amazon・楽天市場・Yahoo!ショッピング。商品ページ（data/mall-links.csv、Yahoo!は商品検索APIで取れた出品）が
+ * あるモールだけボタンを出す。推測でURLを作らず、検索結果へもリンクしない。
  */
 export const malls = [
-  { id: 'amazon', name: 'Amazon', search: (q: string) => `https://www.amazon.co.jp/s?k=${encodeURIComponent(q)}` },
-  { id: 'rakuten', name: '楽天市場', search: (q: string) => `https://search.rakuten.co.jp/search/mall/${encodeURIComponent(q)}/` },
-  { id: 'yahoo', name: 'Yahoo!', search: (q: string) => `https://shopping.yahoo.co.jp/search?p=${encodeURIComponent(q)}` },
+  { id: 'amazon', name: 'Amazon' },
+  { id: 'rakuten', name: '楽天市場' },
+  { id: 'yahoo', name: 'Yahoo!' },
 ] as const;
 export type MallId = typeof malls[number]['id'];
-
-export function mallSearchQuery(stand: { manufacturer: string; sku: string }): string {
-  return `${stand.manufacturer} ${stand.sku}`.trim();
-}
 
 /** 何回続けて「ページがない」と確認されたら販売終了とみなすか。一時的な障害で誤って隠さないため。 */
 export const DISCONTINUED_AFTER_MISSES = 3;
@@ -119,6 +138,9 @@ export interface ParsedOffer {
   affiliate_url?: string | null;
   pv_img_url?: string | null;
   description?: string | null;
+  /** セール中の通常価格。セールでなければ null（price_jpy がセール価格）。 */
+  regular_price_jpy?: number | null;
+  sale_ends_at?: string | null;
 }
 
 const schemaAvailability: Record<string, Availability> = {
@@ -221,10 +243,12 @@ export function nextOffer(previous: Offer | null, base: Pick<Offer, 'stand_id' |
     affiliate_url: previous?.affiliate_url ?? null,
     pv_img_url: previous?.pv_img_url ?? null,
     description: previous?.description ?? null,
+    regular_price_jpy: previous?.regular_price_jpy ?? null,
+    sale_ends_at: previous?.sale_ends_at ?? null,
   };
   if (observation.kind === 'found') {
-    const { affiliate_url = null, pv_img_url = null, description = null, ...offer } = observation.offer;
-    return { ...base, ...offer, affiliate_url, pv_img_url, description, checked_at, last_success_at: checked_at, missing_count: 0, error_count: 0, last_error: null };
+    const { affiliate_url = null, pv_img_url = null, description = null, regular_price_jpy = null, sale_ends_at = null, ...offer } = observation.offer;
+    return { ...base, ...offer, affiliate_url, pv_img_url, description, regular_price_jpy, sale_ends_at, checked_at, last_success_at: checked_at, missing_count: 0, error_count: 0, last_error: null };
   }
   if (observation.kind === 'missing') {
     const missing_count = (previous?.missing_count ?? 0) + 1;
@@ -282,6 +306,16 @@ export interface OfferDisplay {
   /** 商品画像（ASP の商品データが返したもの）。 */
   imageUrl: string | null;
   description: string | null;
+  /** セール価格を表示しているか（通常価格より安く、セール期間中）。価格を赤字にする。 */
+  onSale: boolean;
+}
+
+/** セール中か。通常価格がセール価格より高く、終了日時を過ぎていないときだけ。 */
+export function isOnSale(price: number | null, regular: number | null | undefined, endsAt: string | null | undefined, now: Date): boolean {
+  if (price === null || regular == null || regular <= price) return false;
+  if (!endsAt) return true;
+  const end = Date.parse(endsAt);
+  return Number.isFinite(end) && now.getTime() < end;
 }
 
 const jstFormat = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -291,10 +325,12 @@ export function displayOffer(offer: Offer | null | undefined, now: Date = new Da
   const successAt = offer.last_success_at ? new Date(offer.last_success_at) : null;
   const fresh = successAt !== null && now.getTime() - successAt.getTime() <= PRICE_FRESH_MS;
   const availability = offer.availability === 'discontinued' ? 'discontinued' : fresh ? offer.availability : 'unknown';
+  const price_jpy = fresh && availability !== 'discontinued' ? offer.price_jpy : null;
   return {
     shopName: shops[offer.shop]?.name ?? offer.shop,
     availability,
-    price_jpy: fresh && availability !== 'discontinued' ? offer.price_jpy : null,
+    price_jpy,
+    onSale: isOnSale(price_jpy, offer.regular_price_jpy, offer.sale_ends_at, now),
     priceAt: fresh && successAt ? `${jstFormat.format(successAt)}時点` : null,
     purchasable: availability !== 'discontinued',
     // リンクと計測タグは必ず対で使う（片方だけでは使わない）。
@@ -306,16 +342,27 @@ export function displayOffer(offer: Offer | null | undefined, now: Date = new Da
 }
 
 /**
- * 複数の販売店があるとき、カードに出す1件を選ぶ：在庫あり → 取り寄せ → 不明 → 在庫なし → 販売終了、
- * 同じ状態なら安い順。すべての販売店で販売終了のときだけ販売終了になる。
+ * 複数の販売店があるとき、カードに出す1件を選ぶ。
+ * 価格を表示できる販売店があれば、優先順位（直販サイト ＞ Amazon ＞ 楽天市場 ＞ Yahoo!ショッピング）の最上位
+ * （同じ順位どうしは在庫あり・安い順）。
+ * どこも価格を表示できなければ、在庫あり → 取り寄せ → 不明 → 在庫なし → 販売終了、同じ状態なら優先順位の順。
+ * すべての販売店で販売終了のときだけ販売終了になる。
  */
 export function primaryOffer(offers: readonly Offer[] | undefined, now: Date = new Date()): Offer | null {
   if (!offers || offers.length === 0) return null;
-  return [...offers].sort((a, b) => {
+  const byState = (a: Offer, b: Offer) => {
     const da = displayOffer(a, now)!, db = displayOffer(b, now)!;
     return availabilityOrder[da.availability] - availabilityOrder[db.availability]
       || (da.price_jpy ?? Number.MAX_SAFE_INTEGER) - (db.price_jpy ?? Number.MAX_SAFE_INTEGER);
-  })[0] ?? null;
+  };
+  const priced = offers.filter(offer => displayOffer(offer, now)?.price_jpy != null);
+  if (priced.length > 0) return [...priced].sort((a, b) => shopPriority(a.shop) - shopPriority(b.shop) || byState(a, b))[0] ?? null;
+  return [...offers].sort((a, b) => byState(a, b) || shopPriority(a.shop) - shopPriority(b.shop))[0] ?? null;
+}
+
+/** 優先順位の順に並べた販売店の記録（画像を選ぶとき・価格を並べるときに使う）。 */
+export function offersByPriority(offers: readonly Offer[]): Offer[] {
+  return [...offers].sort((a, b) => shopPriority(a.shop) - shopPriority(b.shop));
 }
 
 export const availabilityLabels: Record<Availability, string> = {

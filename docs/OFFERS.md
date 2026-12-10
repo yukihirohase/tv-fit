@@ -22,12 +22,37 @@
 >
 > - 価格・在庫・画像は Yahoo!ショッピング商品検索API（v3）。アプリケーションID（Client ID）を Cloudflare のシークレット `YAHOO_APP_ID` に置く。未設定なら確認しない。
 > - アフィリエイトリンクは、バリューコマースの Yahoo!ショッピングのプログラムの `sid`・`pid`（シークレット `YAHOO_VC_SID`・`YAHOO_VC_PID`、数字のみ）で商品ページを包んで作り、表示数計測タグと対で出す。未設定なら商品ページへ直接リンク（「PR」なし）。
-> - 照合は商品コード `sanwadirect_<型番の小文字>` の完全一致だけ。他のストアの出品は使わない。見つからなければ一時的なエラーとし、ボタンは登録済みの商品ページ（無ければ検索結果）へのリンクにする（販売終了にはしない）。
-> - 検索結果を表示するので、フッターに「Web Services by Yahoo! JAPAN」のクレジットを出している。
+> - 照合は商品コード `sanwadirect_<型番の小文字>` の完全一致だけ。他のストアの出品は使わない。見つからなければ一時的なエラーとし、ボタンは登録済みの商品ページへのリンクにする（無ければボタンを出さない。販売終了にはしない）。
+> - 商品検索APIの結果を表示するので、フッターに「Web Services by Yahoo! JAPAN」のクレジットを出している。
 >
-> **モールの商品ページ（2026-11-25）**：Amazon・楽天市場・Yahoo!ショッピングの商品ページURLを `data/mall-links.csv`（`stand_id,sku,amazon_url,rakuten_url,yahoo_url`）に置く。ビルド時に Worker へ取り込み（CMS は経由しない）、URL の形はテスト・ビルド時に検証する（Amazon は `/dp/ASIN/`、楽天は `item.rakuten.co.jp`、Yahoo!は `store.shopping.yahoo.co.jp`）。空欄・未登録のスタンドは「メーカー名＋型番」の検索結果へリンクする（`malls`）。スタンドを追加したら、この CSV にも行を足す。
+> **モールの商品ページ（2026-11-25）**：Amazon・楽天市場・Yahoo!ショッピングの商品ページURLと JAN コードを `data/mall-links.csv`（`stand_id,sku,amazon_url,rakuten_url,yahoo_url,jan`）に置く。ビルド時に Worker へ取り込み（CMS は経由しない）、URL の形はテスト・ビルド時に検証する（Amazon は `/dp/ASIN/`、楽天は `item.rakuten.co.jp`、Yahoo!は `store.shopping.yahoo.co.jp`）。空欄・未登録のモールはボタンを出さない（2026-12-01 から。検索結果へはリンクしない）。3つとも無ければモールのボタン欄ごと出さない。スタンドを追加したら、この CSV にも行を足す。
 >
-> **Amazon・楽天市場**：提携していない。アフィリエイトではないので「PR」は付けない。
+> **公式ストアの無いメーカー（ハヤミ工産など、2026-12-01 追加）**：直販サイトの登録（`product_url`）が無いスタンドは、`data/mall-links.csv` の `jan` 列（JAN コード、チェックディジットまで検証）で Yahoo!ショッピング商品検索APIを引き、JAN が一致する出品のうち**在庫ありで最安**のもの（在庫ありが無ければ最安）を毎回選ぶ（`observeYahooLowest`）。記録は `yahoo_sanwa` の行に入れ、商品ページURLは選んだ出品のもの。見つからない・APIの不調は一時的なエラーで、前回の商品ページを残す。アフィリエイトリンク・計測タグ・「PR」の扱いは公式ストアと同じ。
+>
+> - JAN コードはメーカー公式の商品ページの「JANコード」から取る。
+> - Amazon の商品ページ（`/dp/ASIN/`）は登録済み。見つからなかった型番は空欄（ボタンなし）。
+> - 楽天市場は公式店が無く、楽天ウェブサービスも使っていないため、商品ページは未登録（ボタンなし）。
+>
+> **Amazon・楽天市場（2026-12-10 バリューコマース経由で提携）**：登録済みの商品ページ（`data/mall-links.csv`）を、MyLink と同じ形（`ck.jp.ap.valuecommerce.com/servlet/referral?sid=…&pid=…&vc_url=<商品ページ>`）で包んでアフィリエイトリンクにし、表示数計測タグと対で出す（`mallMyLink`、`src/lib/direct-affiliate.ts`）。「PR」の表示はほかのアフィリエイトリンクと同じ。
+>
+> - `pid` は Cloudflare のシークレット `AMAZON_VC_PID`・`RAKUTEN_VC_PID`（それぞれの MyLink のコードの `pid=`）。`sid` は `SANWA_VC_SID`、無ければ `YAHOO_VC_SID`。未設定のモールは商品ページへ直接リンク（「PR」なし）。
+> - 包むのは `www.amazon.co.jp` と `item.rakuten.co.jp` の商品ページだけ。商品ページが無いモールのボタンは出さない。
+> - Amazon の価格・在庫・画像は取らない。バリューコマースの商品API（`VC_API_TOKEN`）の対象ECサイト（EC_CODE 一覧、2026-12-10 確認）は Yahoo!ショッピングとサンワダイレクトだけで、Amazon・楽天市場は含まれない。Amazon は Amazon アソシエイトの PA-API が必要で、商品ページの機械読み取りは規約で禁止。
+
+> **楽天市場の価格・在庫・画像（2026-12-10）**：楽天ウェブサービスの楽天市場商品検索API（`src/lib/rakuten-shopping.ts`）で定期チェックする。販売店キーは `rakuten`。
+>
+> - Cloudflare のシークレット `RAKUTEN_APP_ID`（アプリID）と `RAKUTEN_ACCESS_KEY`（アクセスキー）が両方あるときだけ動く（売れ筋順と共用）。楽天ウェブサービスのアプリ設定で「許可されたWebサイト」に `tv-fit.com` を登録する（リクエストに `Referer`/`Origin: https://tv-fit.com/` を付ける）。
+> - `data/mall-links.csv` に楽天の商品ページがあれば、その商品（`ショップ:商品管理番号`）だけを使う。無ければ JAN コードで検索し、商品名に型番を含む出品のうち在庫ありで最安（無ければ最安）を選ぶ。
+> - ボタンのリンク先は、選んだ商品ページを MyLink 形式で包んだもの。価格・在庫をボタンに添える。
+> - 見つからない・APIの不調は一時的なエラー（販売終了とは数えない）。
+
+> **表示の優先順位（2026-12-10）**：代表として出す価格・画像は、価格を取れている販売店のうち **直販サイト ＞ Amazon ＞ 楽天市場 ＞ Yahoo!ショッピング** の順（`shopPriority`・`primaryOffer`・`offersByPriority`、`src/lib/offers.ts`）。同じ順位どうしは在庫あり・安い順。どこも価格が無いときは在庫の状態で選ぶ。商品画像も同じ順で最初に取れたもの。
+
+> **テレビ本体の Amazon ボタン（2026-12-10）**：型番ページの見出し横（テレビの画像、無ければ VESA の図）に「このテレビを Amazon で見る」を出す（`src/components/TvAmazonLink.astro`）。
+>
+> - 商品ページは `data/tv-amazon-links.csv`（`television_id,model,amazon_url`）。商品名に型番がそのまま含まれる新品の商品ページ（`/dp/ASIN/`）だけを登録する。セット品・海外版・中古だけの出品は使わない。見つからない機種は行を作らない（ボタンなし）。型番は `data/televisions.csv` と一致することをテストで確かめる。
+> - リンクはスタンドの Amazon ボタンと同じく MyLink で包む（`AMAZON_VC_PID`）。表示数計測タグと対で出し、「PR」は1つだけ。
+> - 画像は Yahoo!ショッピングのまま（Amazon の商品画像は PA-API 経由でしか使えないため）。
 
 ## 仕組み
 
@@ -46,6 +71,10 @@
 
 その回に1件も Product データを読めなかった場合は、販売店側の障害やアクセス制限とみなし、「見つからない」も一時的なエラーとして記録する（全商品が誤って販売終了になるのを防ぐ）。
 
+Yahoo!ショッピングAPI（`shopping.yahooapis.jp`）は、販売情報・売れ筋順・テレビ本体の画像で同じアプリケーションIDを使う。1回の定期チェックの中では共通の fetch（`throttleYahoo`、`src/lib/yahoo-throttle.ts`）で呼び出しを1.5秒以上あけ、HTTP 429・503 は `Retry-After`（無ければ5秒・10秒）待って最大2回やり直す（2026-12-10、429 が42件出ていたため）。
+
+テレビ本体の画像（`src/lib/tv-offers.ts`）は1回に100件、取れたものは7日ごとに取り直す。API の一時的なエラー（403・429・タイムアウトなど）で取れなかったものは、7日待たずに5時間たてば次の定期チェックで優先して取り直す（2026-12-10、12/06 の 403×300・429×83 が7日間そのまま残っていたため）。「型番が一致するテレビなし」は7日ごと。
+
 運用確認用に https://tv-fit.com/offer-status.json で件数・最終確認日時・失敗理由（上位10件）を見られる（価格やURLは出さない）。
 
 ## 表示
@@ -58,5 +87,5 @@
 ## 販売店を追加するとき
 
 1. `src/lib/offers.ts` の `shops` に販売店IDと表示名・ホスト名を足す。販売ページを直接読んでよい（拒否されない）販売店だけ `source: 'page'` にする（JSON-LD を持つ直販サイトはこれだけで動く）。バリューコマースの広告主なら `source: 'valuecommerce'`。
-2. JSON-LD を持たない販売店（楽天・Yahoo!・Amazon など）は、各社の商品APIから同じ `Offer` 形式を作る取得部品を追加する。
+2. JSON-LD を持たない販売店（Amazon など）は、各社の商品APIから同じ `Offer` 形式を作る取得部品を追加する。
 3. アフィリエイトの転送URLは `affiliateRedirectors` に足すと、中の販売ページを確認する。

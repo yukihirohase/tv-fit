@@ -35,6 +35,7 @@ const rows = entries.map(entry => {
     reach: kind === 'stand' ? range(spec?.heightMinMm ?? null, spec?.heightMaxMm ?? null, 'mm') : range(spec?.depthMinMm ?? null, spec?.depthMaxMm ?? null, 'mm'),
     angle: angle || dash,
     price: sale?.price_jpy != null ? `¥${sale.price_jpy.toLocaleString('ja-JP')}` : dash,
+    onSale: sale?.onSale ?? false,
     availability: sale && sale.availability !== 'unknown' ? availabilityLabels[sale.availability] : null,
   };
 });
@@ -52,7 +53,7 @@ const rows = entries.map(entry => {
           <th scope="row"><a href={`#stand-${row.id}`} data-compare-link={row.id}>{row.name}</a>{row.oneLiner && <span class="compare-note">{row.oneLiner}</span>}</th>
           <td><span class:list={['compare-status', row.confirmed ? 'is-confirmed' : 'is-candidate']}>{row.status}</span></td>
           <td>{row.type}</td><td>{row.size}</td><td>{row.load}</td><td>{row.reach}</td><td>{row.angle}</td>
-          <td>{row.price}{row.availability && <small>{row.availability}</small>}</td>
+          <td><span class:list={[row.onSale && 'price-sale']}>{row.price}</span>{row.availability && <small>{row.availability}</small>}</td>
         </tr>)}
       </tbody>
     </table>

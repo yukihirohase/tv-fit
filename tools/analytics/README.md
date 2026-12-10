@@ -68,6 +68,34 @@ node tools/analytics/fetch-ga4.mjs
 
 「ストアへのクリック」はサイトが送る `affiliate_click`（購入ボタン）と `mall_click`（各ストアで探すリンク）の合計。GA4 はサイトの Cookie 同意で「同意する」を選んだ人だけを数えるので、Search Console のクリック数より少なくなる。
 
+## バリューコマース（報酬タブ）
+
+注文別レポートAPI（アフィリエイトサイト向け v3）で、注文日で直近25か月（今月＋過去24か月、API が参照できる範囲）の注文と報酬を取る。仕様は https://pub-docs.valuecommerce.ne.jp/docs/as-78-order-report-api/ 。
+
+### 最初に一度だけ
+
+1. バリューコマースの管理画面で「ツール」→「レポートAPI」を開き、認証キー（CLIENT_KEY と CLIENT_SECRET）を発行する。
+2. `%USERPROFILE%.tv-fitaluecommerce-report.json` に次の形で保存する（Git・チャットには書かない）。
+
+   ```json
+   { "client_key": "…", "client_secret": "…" }
+   ```
+
+   環境変数 `VC_REPORT_CLIENT_KEY` / `VC_REPORT_CLIENT_SECRET` があればそちらを使う。
+
+### 取得とダッシュボードへの反映
+
+```sh
+node tools/analytics/fetch-valuecommerce.mjs
+```
+
+| 文書 | 中身 |
+| --- | --- |
+| `vc_meta` | 取得日時、期間（`from`〜`through`、日本時間）、注文数 |
+| `vc_orders` | 注文別（TSV。注文日・クリック日・処理日・状態・広告主・プログラム・商品名・数量・注文金額・報酬（税込・税抜）・デバイス・承認期限）。新しい順で、256KiB を超える分は古い注文から切り詰める |
+
+状態は `pending`（保留＝未確定）・`approved`（承認）・`billed`（請求済み）・`rejected`（否認）。報酬額は API の値で、実際の支払額は支払時の消費税計算で変わることがある（正確な額は管理画面の「サイト別支払レポート」）。トークンは30分で切れるので毎回取り直す。30分に900回を超えるリクエストで30分ロックされる（通常の実行は数回）。
+
 ## 毎朝の自動更新
 
-Claude デスクトップアプリの定期タスク「【毎朝】TV FIT 検索流入データ更新」（`tv-fit-search-console-daily`、毎日 8:00）で、上の2つのスクリプトを実行 → `analytics` に書き込む。アプリが閉じていた日は、次に開いたときに実行される。ログインが切れたと報告されたら `node tools/analytics/google-login.mjs` で再ログインする。
+Claude デスクトップアプリの定期タスク「【毎朝】TV FIT 検索流入データ更新」（`tv-fit-search-console-daily`、毎日 8:00）で、上の3つのスクリプトを実行（バリューコマースは認証キーを置いてから） → `analytics` に書き込む。続けて「データ点検」タブの CMS データも集計して載せ直す（`tools/quality-dashboard/README.md`）。アプリが閉じていた日は、次に開いたときに実行される。ログインが切れたと報告されたら `node tools/analytics/google-login.mjs` で再ログインする。

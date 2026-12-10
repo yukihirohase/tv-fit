@@ -3,7 +3,7 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { load } from 'cheerio';
 import {
   DISCONTINUED_AFTER_MISSES, displayOffer, nextOffer, observeOffer, offerTargetUrl, parseJsonLdOffer,
-  primaryOffer, shopForUrl, sortByAvailability, type Offer,
+  offersByPriority, primaryOffer, shopForUrl, sortByAvailability, type Offer,
 } from '../src/lib/offers';
 import { runOfferCheck } from '../src/lib/offer-check';
 import type { OfferDatabase } from '../src/lib/offer-store';
@@ -91,9 +91,25 @@ describe('表示', () => {
   it('新しい価格は確認日時つきで出し、48時間を過ぎたら価格も在庫も出さない', () => {
     expect(displayOffer(offer, new Date('2026-11-22T06:00:00Z'))).toEqual({
       shopName: 'サンワダイレクト', availability: 'in_stock', price_jpy: 32800, priceAt: '11/22 9:00時点', purchasable: true,
-      affiliateUrl: null, pvImgUrl: null, imageUrl: 'https://cdn.sanwadirect.jp/images/goods/CR-LAST1_MX.JPG', description: null,
+      affiliateUrl: null, pvImgUrl: null, imageUrl: 'https://cdn.sanwadirect.jp/images/goods/CR-LAST1_MX.JPG', description: null, onSale: false,
     });
     expect(displayOffer(offer, new Date('2026-11-25T00:00:00Z'))).toMatchObject({ availability: 'unknown', price_jpy: null, priceAt: null, purchasable: true });
+  });
+
+  it('セール中（通常価格より安く、終了日時の前）だけ onSale にする', () => {
+    const at = new Date('2026-11-22T06:00:00Z');
+    expect(displayOffer({ ...offer, price_jpy: 29800, regular_price_jpy: 32800, sale_ends_at: null }, at)?.onSale).toBe(true);
+    expect(displayOffer({ ...offer, price_jpy: 29800, regular_price_jpy: 32800, sale_ends_at: '2026-11-23T00:00:00Z' }, at)?.onSale).toBe(true);
+    expect(displayOffer({ ...offer, price_jpy: 29800, regular_price_jpy: 32800, sale_ends_at: '2026-11-22T05:00:00Z' }, at)?.onSale).toBe(false);
+    expect(displayOffer({ ...offer, price_jpy: 32800, regular_price_jpy: 32800 }, at)?.onSale).toBe(false);
+    // 価格が古くて出さないときは赤字にもしない。
+    expect(displayOffer({ ...offer, price_jpy: 29800, regular_price_jpy: 32800 }, new Date('2026-11-25T00:00:00Z'))?.onSale).toBe(false);
+  });
+
+  it('次のチェックで価格を読めなかったら、前回のセール情報を残す（価格と対で残す）', () => {
+    const sale = nextOffer(null, base, { kind: 'found', offer: { ...parseJsonLdOffer(productPage())!, price_jpy: 29800, regular_price_jpy: 32800, sale_ends_at: null } }, t0);
+    expect(nextOffer(sale, base, { kind: 'error', detail: 'HTTP 503' }, t0)).toMatchObject({ price_jpy: 29800, regular_price_jpy: 32800 });
+    expect(nextOffer(sale, base, { kind: 'found', offer: parseJsonLdOffer(productPage())! }, t0)).toMatchObject({ price_jpy: 32800, regular_price_jpy: null, sale_ends_at: null });
   });
 
   it('販売終了は古くても販売終了のまま、購入不可', () => {
@@ -106,6 +122,15 @@ describe('表示', () => {
     const stocked: Offer = { ...offer, shop: 'c', price_jpy: 35000 };
     expect(primaryOffer([cheap, stocked], t0)?.shop).toBe('c');
     expect(primaryOffer([], t0)).toBeNull();
+    // 価格を表示できる販売店は、直販サイト ＞ 楽天市場 ＞ Yahoo!ショッピングの順（在庫・価格より優先）
+    const direct: Offer = { ...offer, shop: 'sanwa_direct', price_jpy: 40000, availability: 'out_of_stock' };
+    const rakuten: Offer = { ...offer, shop: 'rakuten', price_jpy: 30000 };
+    const yahoo: Offer = { ...offer, shop: 'yahoo_sanwa', price_jpy: 20000 };
+    expect(primaryOffer([yahoo, rakuten, direct], t0)?.shop).toBe('sanwa_direct');
+    expect(primaryOffer([yahoo, rakuten], t0)?.shop).toBe('rakuten');
+    // 価格の無い直販サイトより、価格のある楽天市場
+    expect(primaryOffer([{ ...direct, price_jpy: null }, rakuten], t0)?.shop).toBe('rakuten');
+    expect(offersByPriority([yahoo, rakuten, { ...offer, shop: 'amazon' }, direct]).map(item => item.shop)).toEqual(['sanwa_direct', 'amazon', 'rakuten', 'yahoo_sanwa']);
     const sorted = sortByAvailability(['out', 'in', 'none'], value => ({ out: 'out_of_stock', in: 'in_stock' } as const)[value as 'out' | 'in']);
     expect(sorted).toEqual(['in', 'none', 'out']);
   });
