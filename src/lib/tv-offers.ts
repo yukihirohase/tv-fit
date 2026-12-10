@@ -14,6 +14,11 @@ import { vcAffiliate, yahooErrorDetail, YAHOO_SEARCH_URL, type YahooCredentials 
 export const TV_OFFER_BATCH = 100;
 /** 取り直す間隔。 */
 export const TV_OFFER_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
+/**
+ * API の一時的なエラー（403・429・タイムアウトなど）で取れなかったテレビは、7日待たずに次の定期チェックで取り直す。
+ * 定期チェックは6時間ごとなので、少し短めにして毎回の対象に入るようにする。
+ */
+export const TV_OFFER_RETRY_MS = 5 * 60 * 60 * 1000;
 /** 取得に失敗しても、最後に取れてからこの期間は前回の画像を出し続ける。これより古いものは出さない。 */
 export const TV_OFFER_STALE_MS = 30 * 24 * 60 * 60 * 1000;
 /** テレビ本体とみなす最低価格（これ未満は部品・保証・設置サービスなどとして除く）。 */
@@ -77,6 +82,11 @@ export function pickTvHit(hits: readonly TvHit[], model: string): { item_url: st
   return best ? { item_url: best.item_url, image_url: best.image_url } : null;
 }
 
+/** 「型番が一致するテレビなし」以外のエラー（＝API の一時的な不調）か。 */
+export function isTransientTvError(lastError: string | null | undefined): boolean {
+  return Boolean(lastError) && !lastError!.startsWith(TV_MISSING_PREFIX);
+}
+
 export type TvObservation = { kind: 'found'; item_url: string; image_url: string } | { kind: 'missing'; detail: string } | { kind: 'error'; detail: string };
 
 /** 型番で「テレビ」カテゴリの新品を検索する。 */
@@ -99,8 +109,10 @@ export async function observeTvOffer(model: string, appId: string, fetcher: type
   try { data = await response.json() as typeof data; } catch { return { kind: 'error', detail: 'Yahoo API: JSON を読めませんでした' }; }
   const hits = Array.isArray(data.hits) ? data.hits.filter((hit): hit is TvHit => hit !== null && typeof hit === 'object') : [];
   const picked = pickTvHit(hits, model);
-  return picked ? { kind: 'found', ...picked } : { kind: 'missing', detail: `Yahoo API: 型番が一致するテレビなし（検索結果 ${hits.length}件）` };
+  return picked ? { kind: 'found', ...picked } : { kind: 'missing', detail: `${TV_MISSING_PREFIX}（検索結果 ${hits.length}件）` };
 }
+
+const TV_MISSING_PREFIX = 'Yahoo API: 型番が一致するテレビなし';
 
 // ---- 保存（D1。EmDash の表とは別の tvfit_ 表） ----
 
@@ -172,7 +184,8 @@ export function nextTvOffer(previous: TvOffer | null, televisionId: string, obse
 export type TvOfferUpdateResult = { status: 'skipped'; reason: string } | { status: 'updated'; checked: number; found: number; missing: number; errors: number; remaining: number };
 
 /**
- * 取得してから TV_OFFER_INTERVAL_MS 以上たったテレビ（未取得を先に、古い順）を、最大 batch 件取り直す。
+ * 取得してから TV_OFFER_INTERVAL_MS 以上たったテレビ、または一時的なエラーから TV_OFFER_RETRY_MS 以上たったテレビを、
+ * 未取得 → エラー → 古い順に、最大 batch 件取り直す。
  * 1件ごとに delayMs あける。
  */
 export async function updateTvOffers(options: { db: TvOfferDatabase; televisions: readonly Pick<Television, 'id' | 'model'>[]; credentials: YahooCredentials | null; fetcher?: typeof fetch; sleep?: (ms: number) => Promise<void>; now?: () => Date; batch?: number; delayMs?: number }): Promise<TvOfferUpdateResult> {
@@ -183,12 +196,18 @@ export async function updateTvOffers(options: { db: TvOfferDatabase; televisions
   await ensureTvOffersTable(db);
   const previous = new Map((await readTvOffers(db)).map(offer => [offer.television_id, offer]));
   const started = now().getTime();
+  const rank = (id: string) => {
+    const row = previous.get(id);
+    return !row ? 0 : isTransientTvError(row.last_error) ? 1 : 2;
+  };
   const due = televisions
     .filter(television => {
-      const at = previous.get(television.id)?.checked_at;
-      return !at || started - new Date(at).getTime() >= TV_OFFER_INTERVAL_MS;
+      const row = previous.get(television.id);
+      if (!row) return true;
+      const elapsed = started - new Date(row.checked_at).getTime();
+      return elapsed >= TV_OFFER_INTERVAL_MS || (isTransientTvError(row.last_error) && elapsed >= TV_OFFER_RETRY_MS);
     })
-    .sort((a, b) => (previous.get(a.id)?.checked_at ?? '').localeCompare(previous.get(b.id)?.checked_at ?? ''));
+    .sort((a, b) => rank(a.id) - rank(b.id) || (previous.get(a.id)?.checked_at ?? '').localeCompare(previous.get(b.id)?.checked_at ?? ''));
   const targets = due.slice(0, batch);
   const result = { status: 'updated' as const, checked: 0, found: 0, missing: 0, errors: 0, remaining: due.length - targets.length };
   for (const television of targets) {
