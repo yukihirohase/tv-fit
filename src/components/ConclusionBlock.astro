@@ -49,7 +49,7 @@ const yen = (value: number) => `¥${value.toLocaleString('ja-JP')}`;
         <ul class="conclusion-facts">
           {item.marginKg !== null && <li class:list={[item.marginKg >= 0 ? 'fit-ok' : 'fit-ng']}>耐荷重 {stand.max_weight_kg} kg（余裕 {item.marginKg} kg）</li>}
           {fit.vesaMatch !== null && <li class:list={[fit.vesaMatch ? 'fit-ok' : 'fit-ng']}>VESA {television.vesa_width_mm}×{television.vesa_height_mm} {fit.vesaMatch ? '対応' : '対応表になし'}</li>}
-          {cheapestNote && <li class="conclusion-cheapest">最安 {yen(cheapestNote.priceJpy)}（税込・{cheapestNote.shopName}{cheapestNote.priceAt && `・${cheapestNote.priceAt}`}）</li>}
+          {cheapestNote && <li class="conclusion-cheapest">最安 <span class:list={[cheapestNote.onSale && 'price-sale']}>{yen(cheapestNote.priceJpy)}</span>（税込・{cheapestNote.shopName}{cheapestNote.priceAt && `・${cheapestNote.priceAt}`}）</li>}
         </ul>
         <StandPurchase television={television} stand={stand} status={item.status} offer={item.entry.offer} offers={item.entry.offers} directIds={directIds} now={now} placement="conclusion"/>
         <a class="conclusion-detail" href={`#stand-${stand.id}`}>適合の根拠・詳しい仕様</a>

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { load } from 'cheerio';
 import ProductCard from '../src/components/ProductCard.astro';
-import { directAffiliateIds, directMyLink } from '../src/lib/direct-affiliate';
+import { directAffiliateIds, directMyLink, mallMyLink } from '../src/lib/direct-affiliate';
 import type { Stand, Television } from '../src/lib/data';
 import type { Offer } from '../src/lib/offers';
 
@@ -22,9 +22,28 @@ describe('直販サイトの MyLink 形式のアフィリエイトリンク', ()
   });
 
   it('sid は SANWA_VC_SID、無ければ YAHOO_VC_SID。pid が無ければ使わない', () => {
-    expect(directAffiliateIds({ YAHOO_VC_SID: '1', SANWA_VC_PID: '2' })).toEqual({ sid: '1', pid: '2' });
-    expect(directAffiliateIds({ SANWA_VC_SID: '3', YAHOO_VC_SID: '1', SANWA_VC_PID: '2' })).toEqual({ sid: '3', pid: '2' });
+    expect(directAffiliateIds({ YAHOO_VC_SID: '1', SANWA_VC_PID: '2' })).toEqual({ sid: '1', pid: '2', amazonPid: null, rakutenPid: null });
+    expect(directAffiliateIds({ SANWA_VC_SID: '3', YAHOO_VC_SID: '1', SANWA_VC_PID: '2' })).toMatchObject({ sid: '3', pid: '2' });
     expect(directAffiliateIds({ YAHOO_VC_SID: '1' })).toBeNull();
+    // Amazon・楽天の pid だけでも使う。直販サイトはアフィリエイトにしない
+    const mallOnly = directAffiliateIds({ YAHOO_VC_SID: '1', AMAZON_VC_PID: '5', RAKUTEN_VC_PID: '6' })!;
+    expect(mallOnly).toEqual({ sid: '1', pid: '', amazonPid: '5', rakutenPid: '6' });
+    expect(directMyLink(productUrl, mallOnly)).toBeNull();
+  });
+
+  it('Amazon・楽天市場の商品ページを、それぞれの pid で包む。ほかのURL・未設定は包まない', () => {
+    const mallIds = { sid: '1', pid: '', amazonPid: '5', rakutenPid: '6' };
+    const amazon = 'https://www.amazon.co.jp/dp/B0013Z58I0/';
+    const rakuten = 'https://item.rakuten.co.jp/sanwadirect/cr-last1/';
+    expect(mallMyLink('amazon', amazon, mallIds)).toEqual({
+      affiliate_url: `https://ck.jp.ap.valuecommerce.com/servlet/referral?sid=1&pid=5&vc_url=${encodeURIComponent(amazon)}`,
+      pv_img_url: 'https://ad.jp.ap.valuecommerce.com/servlet/gifbanner?sid=1&pid=5',
+    });
+    expect(mallMyLink('rakuten', rakuten, mallIds)?.affiliate_url).toContain('pid=6');
+    expect(mallMyLink('amazon', rakuten, mallIds)).toBeNull();
+    expect(mallMyLink('yahoo', amazon, mallIds)).toBeNull();
+    expect(mallMyLink('amazon', amazon, { sid: '1', pid: '2' })).toBeNull();
+    expect(mallMyLink('amazon', amazon, null)).toBeNull();
   });
 
   const television: Television = { id: 'tv', manufacturer: 'SONY', model: 'KJ-1', screen_inches: 50, weight_kg: 12, vesa_width_mm: 300, vesa_height_mm: 300, source_url: null, release_date: null };
@@ -39,6 +58,24 @@ describe('直販サイトの MyLink 形式のアフィリエイトリンク', ()
     const plain = load(await container.renderToString(ProductCard, { props: { television, stand, compatibility: null } }));
     expect(plain('[data-affiliate-link]').attr('href')).toBe(productUrl);
     expect(plain('.purchase-row .pr-label').length).toBe(0);
+  });
+
+  it('Amazon・楽天市場のボタンを提携済みならアフィリエイトリンクにし、計測タグと PR を出す', async () => {
+    const container = await AstroContainer.create();
+    const mallIds = { sid: '1', pid: '', amazonPid: '5', rakutenPid: '6' };
+    const $ = load(await container.renderToString(ProductCard, { props: { television, stand, compatibility: null, directIds: mallIds } }));
+    expect($('[data-mall-link="amazon"]').attr('href')).toMatch(/^https:\/\/ck\.jp\.ap\.valuecommerce\.com\/servlet\/referral\?sid=1&pid=5&vc_url=/);
+    expect($('[data-mall-link="amazon"]').attr('rel')).toContain('sponsored');
+    expect($('[data-mall-link="rakuten"]').attr('href')).toContain('pid=6');
+    expect($('.mall-item img.ad-pixel').map((_, img) => $(img).attr('src')).get()).toEqual([
+      'https://ad.jp.ap.valuecommerce.com/servlet/gifbanner?sid=1&pid=5',
+      'https://ad.jp.ap.valuecommerce.com/servlet/gifbanner?sid=1&pid=6',
+    ]);
+    // 直販ボタンは直接リンクのままでも、PR は直販ボタンの右に1つだけ
+    expect($('[data-affiliate-link]').attr('href')).toBe(productUrl);
+    expect($('.pr-label').length).toBe(1);
+    // Yahoo!は商品ページへの直接リンクのまま
+    expect($('[data-mall-link="yahoo"]').attr('href')).toBe('https://store.shopping.yahoo.co.jp/sanwadirect/cr-last1.html');
   });
 
   it('商品APIのアフィリエイトリンクがあればそちらを優先する', async () => {

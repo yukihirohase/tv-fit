@@ -1,5 +1,6 @@
 <title>TV FIT ダッシュボード</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -140,17 +141,35 @@ td.key { min-width: 200px; overflow-wrap: anywhere; }
 .empty { display: grid; gap: 10px; max-width: 72ch; }
 .empty ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 code { font-family: var(--mono); font-size: 12px; background: var(--soft); padding: 0 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.legend i.ok { border-top: 8px solid var(--ok); width: 10px; }
+.legend i.pend { border-top: 8px solid var(--warn); width: 10px; opacity: .75; }
+.vc-bar-ok { fill: var(--ok); }
+.vc-bar-pend { fill: var(--warn); fill-opacity: .75; }
+.vc-bar-hl { fill: var(--accent); fill-opacity: .08; }
+.vc-total { fill: var(--muted); font-size: 10.5px; font-family: var(--mono); }
+.yen { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .soon { font-size: 11px; padding: 0 6px; border-radius: 999px; background: var(--soft); color: var(--muted); font-weight: 400; }
+/* デスクトップアプリとしてインストール */
+.title-row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.install { display: flex; gap: 8px; align-items: center; }
+#install-msg { font-size: 12px; color: var(--muted); }
+#install svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
 </style>
 
 <div class="wrap">
   <header style="display:grid;gap:12px">
-    <h1>TV FIT ダッシュボード</h1>
+    <div class="title-row">
+      <h1>TV FIT ダッシュボード</h1>
+      <div class="install" id="install-row" hidden>
+        <span id="install-msg" role="status" aria-live="polite"></span>
+        <button id="install" type="button" title="Claude のデスクトップアプリに、専用のウィンドウとアイコンを持つアプリとして追加する"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg>アプリとしてインストール</button>
+      </div>
+    </div>
     <nav class="views" role="tablist" aria-label="画面">
       <a href="#data" id="tab-data" role="tab" aria-controls="view-data">データ点検</a>
       <a href="#search" id="tab-search" role="tab" aria-controls="view-search">検索流入</a>
       <a href="#traffic" id="tab-traffic" role="tab" aria-controls="view-traffic">アクセス</a>
-      <a href="#revenue" id="tab-revenue" role="tab" aria-controls="view-revenue">報酬 <span class="soon">準備中</span></a>
+      <a href="#revenue" id="tab-revenue" role="tab" aria-controls="view-revenue">報酬</a>
     </nav>
   </header>
 
@@ -345,10 +364,59 @@ code { font-family: var(--mono); font-size: 12px; background: var(--soft); paddi
   </div>
 
   <div class="view" id="view-revenue" role="tabpanel" aria-labelledby="tab-revenue" hidden>
-    <section class="panel empty">
-      <h2>報酬（バリューコマース）は準備中です</h2>
-      <p class="muted" style="margin:0">バリューコマースと連携し、発生・確定した報酬とクリック数を表示する予定です。</p>
-    </section>
+    <div class="view-head">
+      <div style="display:grid;gap:4px">
+        <h2>報酬</h2>
+        <div class="muted small">バリューコマース経由の注文と報酬（注文日で集計）。Claude が毎朝、注文別レポートAPIから取得して更新します。</div>
+      </div>
+      <div class="top-right">
+        <div class="refresh-row">
+          <span id="vc-msg" class="small muted" role="status" aria-live="polite"></span>
+          <div class="seg" id="vc-period" role="group" aria-label="期間"><button type="button" data-v="m0">今月</button><button type="button" data-v="m1">先月</button><button type="button" data-v="y">12か月</button></div>
+          <button id="vc-reload" type="button" title="ダッシュボードに保存された最新の取得結果を読み直す">読み直す</button>
+        </div>
+        <div class="source" id="vc-source"></div>
+      </div>
+    </div>
+
+    <section class="panel" id="vc-empty" hidden></section>
+
+    <div class="view" id="vc-body" hidden>
+      <section class="tiles" id="vc-kpis" aria-label="期間の合計"></section>
+
+      <section class="panel" aria-labelledby="vc-trend-h">
+        <div class="panel-head">
+          <h2 id="vc-trend-h">月別の報酬</h2>
+          <span class="legend"><span><i class="ok"></i>確定（承認・請求済み）</span><span><i class="pend"></i>未確定（保留）</span></span>
+        </div>
+        <div class="chart" id="vc-chart" style="min-height:120px"></div>
+        <div class="note">否認された注文は含めていません。報酬額は税込で、実際の支払額は支払時の消費税の計算で少し変わることがあります（正確な額は管理画面の「サイト別支払レポート」）。</div>
+      </section>
+
+      <div class="sc-split">
+        <section class="panel" aria-labelledby="vc-items-h">
+          <div class="panel-head"><h2 id="vc-items-h">売れた商品</h2><span class="muted small" id="vc-items-note"></span></div>
+          <div class="table-scroll" style="max-height:420px"><table id="vc-items"></table></div>
+        </section>
+        <section class="panel" aria-labelledby="vc-mer-h">
+          <div class="panel-head"><h2 id="vc-mer-h">広告主別</h2></div>
+          <div class="table-scroll"><table id="vc-merchants"></table></div>
+        </section>
+      </div>
+
+      <section class="panel" aria-labelledby="vc-list-h">
+        <div class="panel-head">
+          <h2 id="vc-list-h">注文</h2>
+          <span class="muted small" id="vc-count"></span>
+        </div>
+        <div class="toolbar">
+          <div class="seg" id="vc-status" role="group" aria-label="状態"><button type="button" data-v="">すべて</button><button type="button" data-v="pending">保留</button><button type="button" data-v="ok">確定</button><button type="button" data-v="rejected">否認</button></div>
+          <input type="search" id="vc-q" placeholder="商品名・広告主で検索" aria-label="商品名・広告主で検索">
+        </div>
+        <div class="table-scroll" style="max-height:620px"><table id="vc-list"></table></div>
+        <div class="toolbar"><button id="vc-more" type="button">さらに表示</button></div>
+      </section>
+    </div>
   </div>
 </div>
 
@@ -907,6 +975,7 @@ function showView(name) {
   }
   if (name === 'search') renderSc();
   if (name === 'traffic') renderGa();
+  if (name === 'revenue') renderVc();
 }
 window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
 
@@ -1222,19 +1291,19 @@ function renderSc() {
 
 async function loadSc() {
   const msg = $('sc-msg');
-  if (!db) { SC.state = 'no-db'; renderSc(); renderGa(); return; }
-  msg.textContent = '読み込んでいます…'; $('ga-msg').textContent = '読み込んでいます…';
+  if (!db) { SC.state = 'no-db'; renderSc(); renderGa(); renderVc(); return; }
+  msg.textContent = '読み込んでいます…'; $('ga-msg').textContent = '読み込んでいます…'; $('vc-msg').textContent = '読み込んでいます…';
   try {
     const snap = await Promise.race([db.collection('analytics').get(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]);
     const docs = {};
     for (const d of snap.docs) docs[d.id] = d.data();
-    SC.docs = docs; SC.parsed = {}; GA.parsed = {}; SC.state = 'loaded';
-    msg.textContent = ''; $('ga-msg').textContent = '';
+    SC.docs = docs; SC.parsed = {}; GA.parsed = {}; VC.rows = null; SC.state = 'loaded';
+    msg.textContent = ''; $('ga-msg').textContent = ''; $('vc-msg').textContent = '';
   } catch {
     SC.state = SC.docs ? SC.state : 'error';
-    msg.textContent = '読み込めませんでした'; $('ga-msg').textContent = '読み込めませんでした';
+    msg.textContent = '読み込めませんでした'; $('ga-msg').textContent = '読み込めませんでした'; $('vc-msg').textContent = '読み込めませんでした';
   }
-  renderSc(); renderGa();
+  renderSc(); renderGa(); renderVc();
 }
 
 function wireSc() {
@@ -1460,14 +1529,253 @@ function wireGa() {
   $('ga-list').addEventListener('keydown', e => { const th = e.target.closest('th.sortable'); if (th && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sortBy(th); } });
 }
 
+/* ---------- 報酬（バリューコマース） ----------
+   DB の analytics コレクションに Claude が書き込む文書（tools/analytics/fetch-valuecommerce.mjs）：
+   vc_meta（取得日時・期間・件数）、vc_orders（注文別。TSV、cols に列名。注文日の新しい順）。
+   status は pending（保留）・approved（承認）・billed（請求済み）・rejected（否認）。 */
+const VC = { period: 'm0', status: '', q: '', shown: 100, rows: null, sel: null };
+const VC_NUM = new Set(['quantity', 'sales', 'reward', 'reward_net', 'deadline_days']);
+const VC_STATUS = {
+  pending: ['保留', 'warn', '未確定。広告主の承認を待っています'],
+  approved: ['承認', 'ok', '確定'],
+  billed: ['請求済み', 'ok', '確定（広告主への請求済み）'],
+  rejected: ['否認', 'error', 'キャンセル・返品などで報酬の対象外'],
+};
+const vcOk = r => r.status === 'approved' || r.status === 'billed';
+const fmtYen = v => fin(v) ? '¥' + Math.round(v).toLocaleString('ja-JP') : '—';
+const ym = s => s.slice(0, 7);
+const ymLabel = s => `${Number(s.slice(0, 4))}年${Number(s.slice(5, 7))}月`;
+const addMonth = (s, n) => { const d = new Date(Date.UTC(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1 + n, 1)); return d.toISOString().slice(0, 7); };
+const lastDay = m => new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0)).toISOString().slice(0, 10);
+
+function vcRows() {
+  if (VC.rows) return VC.rows;
+  const doc = SC.docs && SC.docs.vc_orders;
+  let rows = [];
+  if (doc && typeof doc.rows === 'string' && typeof doc.cols === 'string') {
+    const cols = doc.cols.split('\t');
+    rows = doc.rows.split('\n').filter(Boolean).map(line => {
+      const v = line.split('\t'), o = {};
+      cols.forEach((c, i) => { o[c] = VC_NUM.has(c) ? (v[i] === undefined || v[i] === '' ? 0 : Number(v[i])) : (v[i] ?? ''); });
+      return o;
+    });
+  }
+  return (VC.rows = rows);
+}
+
+// 選んだ期間と、比べる期間（今月は先月の同じ日まで、先月は前々月、12か月はその前の12か月）
+function vcWindow() {
+  const through = SC.docs.vc_meta.through, cm = ym(through);
+  if (VC.period === 'm1') {
+    const m = addMonth(cm, -1), p = addMonth(cm, -2);
+    return { from: m + '-01', to: lastDay(m), pfrom: p + '-01', pto: lastDay(p), label: ymLabel(m), plabel: ymLabel(p), months: [m] };
+  }
+  if (VC.period === 'y') {
+    const a = addMonth(cm, -11), pa = addMonth(cm, -23), pb = addMonth(cm, -12);
+    const months = []; for (let i = 0; i < 12; i++) months.push(addMonth(a, i));
+    return { from: a + '-01', to: through, pfrom: pa + '-01', pto: lastDay(pb), label: '直近12か月', plabel: 'その前の12か月', months };
+  }
+  const p = addMonth(cm, -1), d = Math.min(Number(through.slice(8, 10)), Number(lastDay(p).slice(8, 10)));
+  return { from: cm + '-01', to: through, pfrom: p + '-01', pto: `${p}-${String(d).padStart(2, '0')}`, label: ymLabel(cm) + `（${Number(through.slice(8, 10))}日まで）`, plabel: `先月の同じ日まで`, months: [cm] };
+}
+const inRange = (r, a, b) => r.order_date >= a && r.order_date <= b;
+function vcSum(rows) {
+  const s = { reward: 0, ok: 0, pending: 0, orders: 0, sales: 0, rejected: 0, rejectedReward: 0, pendingN: 0 };
+  for (const r of rows) {
+    if (r.status === 'rejected') { s.rejected++; s.rejectedReward += r.reward; continue; }
+    s.reward += r.reward; s.orders++; s.sales += r.sales;
+    if (vcOk(r)) s.ok += r.reward; else { s.pending += r.reward; s.pendingN++; }
+  }
+  return s;
+}
+
+function renderVcKpis(w, a, b) {
+  const tile = (label, value, sub) => `<div class="tile"><span class="label">${label}</span><span class="big">${value}</span><span class="sub">${sub}</span></div>`;
+  const cmp = (x, y, f) => `${b.orders || b.rejected ? deltaPct(x, y) : '<span class="delta flat">比較なし</span>'}<span>${esc(w.plabel)} ${f(y)}</span>`;
+  $('vc-kpis').innerHTML = [
+    tile('発生した報酬', fmtYen(a.reward), cmp(a.reward, b.reward, fmtYen)),
+    tile('確定した報酬', fmtYen(a.ok), `<span>発生の ${fmtPct(a.reward ? a.ok / a.reward : null)}</span><span title="承認・請求済みの合計">承認・請求済み</span>`),
+    tile('未確定（保留）', fmtYen(a.pending), `<span>${fmtN(a.pendingN)} 件が承認待ち</span>`),
+    tile('注文', `${fmtN(a.orders)} 件`, `${cmp(a.orders, b.orders, v => fmtN(v) + ' 件')}<span>注文金額 ${fmtYen(a.sales)}</span>${a.rejected ? `<span>否認 ${fmtN(a.rejected)} 件</span>` : ''}`),
+  ].join('');
+}
+
+function drawVcMonths(el, w) {
+  const rows = vcRows(), cm = ym(SC.docs.vc_meta.through);
+  const months = []; for (let i = 11; i >= 0; i--) months.push(addMonth(cm, -i));
+  const by = new Map(months.map(m => [m, { ok: 0, pending: 0, orders: 0, rejected: 0 }]));
+  for (const r of rows) {
+    const g = by.get(ym(r.order_date)); if (!g) continue;
+    if (r.status === 'rejected') { g.rejected++; continue; }
+    g.orders++; if (vcOk(r)) g.ok += r.reward; else g.pending += r.reward;
+  }
+  const vals = months.map(m => by.get(m));
+  const W = 560, H = 200, L = 58, R = 8, T = 16, B = 24, n = months.length, bw = (W - L - R) / n;
+  const max = niceMax(Math.max(100, ...vals.map(v => v.ok + v.pending)));
+  const y = v => T + (H - T - B) * (1 - v / max);
+  const ticks = [0, max / 2, max].map(t => `<line class="ch-grid" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"></line><text class="ch-axis" x="${L - 6}" y="${y(t) + 4}" text-anchor="end">¥${t.toLocaleString('ja-JP')}</text>`).join('');
+  const sel = new Set(w.months);
+  const bars = vals.map((v, i) => {
+    const x = L + i * bw, pad = Math.min(8, bw * 0.2), bx = x + pad, bW = bw - pad * 2;
+    const hOk = y(0) - y(v.ok), hP = y(0) - y(v.pending);
+    const m = months[i], lab = Number(m.slice(5, 7)) === 1 || i === 0 ? `${m.slice(2, 4)}/${Number(m.slice(5, 7))}` : `${Number(m.slice(5, 7))}`;
+    return `${sel.has(m) ? `<rect class="vc-bar-hl" x="${x}" y="${T - 12}" width="${bw}" height="${H - B - T + 12}"></rect>` : ''}
+      <rect class="vc-bar-ok" x="${bx}" y="${y(v.ok)}" width="${bW}" height="${Math.max(0, hOk)}"></rect>
+      <rect class="vc-bar-pend" x="${bx}" y="${y(v.ok) - hP}" width="${bW}" height="${Math.max(0, hP)}"></rect>
+      ${v.ok + v.pending > 0 && bw > 34 ? `<text class="vc-total" x="${x + bw / 2}" y="${y(v.ok + v.pending) - 4}" text-anchor="middle">${(v.ok + v.pending).toLocaleString('ja-JP')}</text>` : ''}
+      <text class="ch-axis" x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${lab}</text>`;
+  }).join('');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="月別の報酬（${ymLabel(months[0])}〜${ymLabel(cm)}、確定と未確定の積み上げ）">${ticks}${bars}<rect class="ch-hit" x="${L}" y="0" width="${W - L - R}" height="${H}"></rect></svg><div class="tip" hidden></div>`;
+  const svg = el.querySelector('svg'), tip = el.querySelector('.tip'), hit = svg.querySelector('.ch-hit');
+  const move = e => {
+    const r = svg.getBoundingClientRect(), sx = (e.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(n - 1, Math.floor((sx - L) / bw))), v = vals[i];
+    tip.textContent = '';
+    const t = document.createElement('div'); t.innerHTML = `${ymLabel(months[i])} <b>${fmtYen(v.ok + v.pending)}</b>`;
+    const d = document.createElement('div'); d.className = 'muted'; d.innerHTML = `確定 <b>${fmtYen(v.ok)}</b>・保留 <b>${fmtYen(v.pending)}</b>`;
+    const c = document.createElement('div'); c.className = 'muted'; c.textContent = `注文 ${v.orders} 件${v.rejected ? `・否認 ${v.rejected} 件` : ''}`;
+    tip.append(t, d, c); tip.hidden = false;
+    const px = (L + (i + 0.5) * bw) * r.width / W, tw = tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(r.width - tw, px + (px > r.width / 2 ? -tw - 10 : 10))) + 'px';
+  };
+  hit.addEventListener('pointermove', move);
+  hit.addEventListener('pointerdown', move);
+  hit.addEventListener('pointerleave', () => { tip.hidden = true; });
+}
+
+function vcGroup(rows, keyOf) {
+  const m = new Map();
+  for (const r of rows) {
+    if (r.status === 'rejected') continue;
+    const k = keyOf(r) || '（名前なし）';
+    const g = m.get(k) || { key: k, orders: 0, qty: 0, sales: 0, reward: 0, ok: 0, merchant: r.merchant };
+    g.orders++; g.qty += r.quantity || 0; g.sales += r.sales; g.reward += r.reward; if (vcOk(r)) g.ok += r.reward;
+    m.set(k, g);
+  }
+  return [...m.values()].sort((a, b) => b.reward - a.reward || b.orders - a.orders);
+}
+
+function renderVcTables(rows) {
+  const items = vcGroup(rows, r => r.items);
+  $('vc-items-note').textContent = items.length ? `${items.length} 種類` : '';
+  $('vc-items').innerHTML = `<thead><tr><th>商品</th><th class="num">注文</th><th class="num">注文金額</th><th class="num">報酬</th></tr></thead><tbody>${items.slice(0, 100).map(g => `<tr><td>${esc(g.key)}<div class="key-sub">${esc(g.merchant)}</div></td><td class="num">${fmtN(g.orders)}</td><td class="num yen">${fmtYen(g.sales)}</td><td class="num yen">${fmtYen(g.reward)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">この期間の注文はありません。</td></tr>'}</tbody>`;
+  const mer = vcGroup(rows, r => r.merchant);
+  $('vc-merchants').innerHTML = `<thead><tr><th>広告主</th><th class="num">注文</th><th class="num">報酬</th><th class="num">確定</th></tr></thead><tbody>${mer.map(g => `<tr><td>${esc(g.key)}</td><td class="num">${fmtN(g.orders)}</td><td class="num yen">${fmtYen(g.reward)}</td><td class="num yen">${fmtYen(g.ok)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">この期間の注文はありません。</td></tr>'}</tbody>`;
+}
+
+function renderVcList(rows) {
+  for (const b of $('vc-status').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === VC.status));
+  const q = VC.q.trim().toLowerCase();
+  const list = rows.filter(r => (!VC.status || (VC.status === 'ok' ? vcOk(r) : r.status === VC.status))
+    && (!q || `${r.items} ${r.merchant} ${r.program} ${r.item_ids}`.toLowerCase().includes(q)));
+  $('vc-count').textContent = `${list.length.toLocaleString('ja-JP')} 件`;
+  const doc = SC.docs.vc_orders || {};
+  const body = list.slice(0, VC.shown).map(r => {
+    const [label, cls, note] = VC_STATUS[r.status] || [r.status || '不明', 'plain', ''];
+    const when = r.status === 'pending' ? (r.deadline_days > 0 ? `承認期限まで ${fmtN(r.deadline_days)}日` : '') : (r.approval_date ? `処理 ${md(r.approval_date)}` : '');
+    return `<tr><td class="mono small">${esc(r.order_date)}${r.click_date && r.click_date !== r.order_date ? `<div class="key-sub">クリック ${esc(md(r.click_date))}</div>` : ''}</td>
+      <td>${esc(r.items || '（商品名なし）')}<div class="key-sub"><span>${esc(r.merchant)}</span>${r.quantity > 1 ? `<span>${fmtN(r.quantity)} 点</span>` : ''}${r.device ? `<span>${esc(r.device)}</span>` : ''}</div></td>
+      <td class="num yen">${fmtYen(r.sales)}</td><td class="num yen">${fmtYen(r.reward)}</td>
+      <td><span class="pill ${cls}" title="${esc(note)}">${esc(label)}</span>${when ? `<div class="key-sub">${esc(when)}</div>` : ''}</td></tr>`;
+  }).join('');
+  $('vc-list').innerHTML = `<thead><tr><th>注文日</th><th>商品</th><th class="num">注文金額</th><th class="num">報酬</th><th>状態</th></tr></thead><tbody>${body || '<tr><td colspan="5" class="muted">該当する注文はありません。</td></tr>'}</tbody>`;
+  $('vc-more').hidden = list.length <= VC.shown;
+  if (doc.count < doc.total_rows) $('vc-count').textContent += `（容量の都合で新しい ${doc.count.toLocaleString('ja-JP')} 件まで）`;
+}
+
+function renderVcEmpty() {
+  const el = $('vc-empty');
+  $('vc-body').hidden = true; el.hidden = false;
+  if (SC.state === 'waiting') { el.innerHTML = '<div class="muted">読み込んでいます…</div>'; return; }
+  if (SC.state === 'no-db') { el.innerHTML = '<div class="empty"><h2>claude.ai にサインインして開いてください</h2><p class="muted" style="margin:0">報酬のデータはダッシュボードの非公開データベースに入っていて、サインインした人だけが読めます。</p></div>'; return; }
+  if (SC.state === 'error') { el.innerHTML = '<div class="empty"><h2>データを読み込めませんでした</h2><p class="muted" style="margin:0">通信が切れたか、時間がかかっています。右上の「読み直す」を押してください。</p></div>'; return; }
+  el.innerHTML = `<div class="empty">
+    <h2>報酬のデータはまだありません</h2>
+    <p class="muted" style="margin:0">Claude が PC 上でバリューコマースの注文別レポートAPIから取得して、ここに保存します。最初に一度だけ認証キーの準備が要ります（手順の詳細はリポジトリの <code>tools/analytics/README.md</code>）。</p>
+    <ol>
+      <li>バリューコマースの管理画面で「ツール」→「レポートAPI」を開き、認証キー（CLIENT_KEY と CLIENT_SECRET）を発行する。</li>
+      <li>PC の <code>%USERPROFILE%\\.tv-fit\\valuecommerce-report.json</code> に <code>{"client_key": "…", "client_secret": "…"}</code> の形で保存する（チャットには貼らない）。</li>
+      <li>Claude に「報酬を更新して」と頼む。毎朝の定期タスクでも更新されます。</li>
+    </ol>
+  </div>`;
+}
+
+function renderVc() {
+  if ($('view-revenue').hidden) return;
+  for (const b of $('vc-period').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === VC.period));
+  const meta = SC.docs && SC.docs.vc_meta;
+  if (!meta || !SC.docs.vc_orders) { $('vc-source').textContent = ''; renderVcEmpty(); return; }
+  $('vc-empty').hidden = true; $('vc-body').hidden = false;
+  const w = vcWindow(), all = vcRows();
+  const cur = all.filter(r => inRange(r, w.from, w.to)), prev = all.filter(r => inRange(r, w.pfrom, w.pto));
+  $('vc-source').innerHTML = `<span>期間 <b class="mono">${esc(md(w.from))}〜${esc(md(w.to))}</b></span><span>比較 <b class="mono">${esc(md(w.pfrom))}〜${esc(md(w.pto))}</b></span><span>取得 <b class="mono">${esc(fmtTime(meta.fetched_at))}</b></span>`;
+  $('vc-source').title = `バリューコマース 注文別レポートAPI・注文日で集計（${meta.from}〜${meta.through}、${meta.orders} 件）`;
+  renderVcKpis(w, vcSum(cur), vcSum(prev));
+  drawVcMonths($('vc-chart'), w);
+  renderVcTables(cur);
+  renderVcList(cur);
+}
+
+function wireVc() {
+  $('vc-period').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; VC.period = b.dataset.v; VC.shown = 100; renderVc(); });
+  $('vc-status').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; VC.status = b.dataset.v; VC.shown = 100; renderVc(); });
+  let t; $('vc-q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { VC.q = e.target.value; VC.shown = 100; renderVc(); }, 200); });
+  $('vc-more').addEventListener('click', () => { VC.shown += 200; renderVc(); });
+  $('vc-reload').addEventListener('click', loadSc);
+}
+
 wireSc();
 wireGa();
+wireVc();
 showView(location.hash.slice(1));
 boot();
 (async () => {
-  if (!window.claude || !window.claude.use) { startRequests(); SC.state = 'no-db'; renderSc(); renderGa(); return; }
+  if (!window.claude || !window.claude.use) { startRequests(); SC.state = 'no-db'; renderSc(); renderGa(); renderVc(); return; }
   [downloads, db, user] = await Promise.all([claude.use('downloads'), claude.use('db'), claude.use('user')]);
   startRequests();
   loadSc();
+})();
+
+/* ---------- デスクトップアプリ ----------
+   Claude のデスクトップアプリでは「アプリとしてインストール」で専用のウィンドウとアイコンを持つアプリになる。
+   アプリのウィンドウの中ではアイコンを設定し、それ以外ではインストールのボタンを出す（使えない場所では何も出さない）。 */
+function drawAppIcon() {
+  // サイトのロゴ（青い角丸の地に白いテレビ）を 256px で描く
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'), k = 256 / 44;
+  g.scale(k, k);
+  g.fillStyle = '#1262ce';
+  g.beginPath(); g.roundRect(0, 0, 44, 44, 11); g.fill();
+  g.translate(9.5, 9.5); g.scale(1.0416667, 1.0416667);
+  g.strokeStyle = '#ffffff'; g.lineWidth = 1.8; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.stroke(new Path2D('M4 4h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2m4 18h8m-4-3v3'));
+  return c.toDataURL('image/png');
+}
+(async () => {
+  if (!window.claude || !window.claude.use) return;
+  let desktop = null;
+  try { desktop = await claude.use('desktop'); } catch { return; }
+  if (!desktop) return;
+  if (desktop.app) {
+    // インストールしたアプリのウィンドウの中
+    desktop.app.dock.setIcon(drawAppIcon()).catch(() => {});
+    return;
+  }
+  let st = 'unavailable';
+  try { st = await desktop.install.state(); } catch { return; }
+  if (st !== 'available') return;
+  const row = $('install-row'), btn = $('install'), msg = $('install-msg');
+  row.hidden = false;
+  btn.addEventListener('click', async () => {
+    btn.disabled = true; msg.textContent = '';
+    try {
+      const r = await desktop.install.request();
+      if (r === 'installed') { btn.hidden = true; msg.textContent = 'インストールしました。Claude のアプリから開けます。'; }
+      else if (r === 'cancelled') { btn.disabled = false; }
+      else { btn.disabled = false; msg.textContent = r === 'failed' ? 'インストールできませんでした。' : 'ここではインストールできません。'; }
+    } catch (e) {
+      btn.disabled = false; msg.textContent = `インストールできませんでした（${(e && e.message) || e}）`;
+    }
+  });
 })();
 </script>

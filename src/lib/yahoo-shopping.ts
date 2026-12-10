@@ -28,9 +28,12 @@ export interface YahooHit {
   code?: unknown;
   url?: unknown;
   price?: unknown;
+  /** 通常価格・セール価格・セール期間（UNIX 秒）。セールでなければ discountedPrice などは null。 */
+  priceLabel?: { defaultPrice?: unknown; discountedPrice?: unknown; periodStart?: unknown; periodEnd?: unknown } | null;
   inStock?: unknown;
   image?: YahooImage;
   exImage?: { url?: unknown };
+  janCode?: unknown;
   seller?: { sellerId?: unknown };
 }
 
@@ -70,15 +73,40 @@ export function matchYahooHit(hits: readonly YahooHit[], sku: string, seller = Y
     && (hit.seller?.sellerId === undefined || hit.seller.sellerId === seller)) ?? null;
 }
 
+const yen = (value: unknown): number | null => {
+  const raw = typeof value === 'number' ? value : typeof value === 'string' && value.trim() ? Number(value) : Number.NaN;
+  return Number.isFinite(raw) && raw > 0 && raw < 10_000_000 ? Math.round(raw) : null;
+};
+const epochSeconds = (value: unknown): number | null => {
+  const raw = typeof value === 'number' ? value : typeof value === 'string' && /^\d+$/u.test(value.trim()) ? Number(value) : Number.NaN;
+  return Number.isFinite(raw) && raw > 0 ? raw * 1000 : null;
+};
+
+/**
+ * セール中なら通常価格と終了日時。セール価格（discountedPrice）があり、表示価格が通常価格（defaultPrice）より安く、
+ * セール期間中のときだけ。
+ */
+function yahooSale(hit: YahooHit, price: number | null, now: Date): { regular: number; endsAt: string | null } | null {
+  const label = hit.priceLabel;
+  if (!label || price === null || yen(label.discountedPrice) === null) return null;
+  const regular = yen(label.defaultPrice);
+  if (regular === null || regular <= price) return null;
+  const start = epochSeconds(label.periodStart), end = epochSeconds(label.periodEnd);
+  if ((start !== null && now.getTime() < start) || (end !== null && now.getTime() >= end)) return null;
+  return { regular, endsAt: end !== null ? new Date(end).toISOString() : null };
+}
+
 /** 1件の検索結果を、保存する販売情報の形にする。価格は税込。 */
-export function yahooHitOffer(hit: YahooHit, credentials: Pick<YahooCredentials, 'vcSid' | 'vcPid'> = {}): ParsedOffer & { url: string | null } {
-  const raw = typeof hit.price === 'number' ? hit.price : typeof hit.price === 'string' ? Number(hit.price) : Number.NaN;
-  const price_jpy = Number.isFinite(raw) && raw > 0 && raw < 10_000_000 ? Math.round(raw) : null;
+export function yahooHitOffer(hit: YahooHit, credentials: Pick<YahooCredentials, 'vcSid' | 'vcPid'> = {}, now: Date = new Date()): ParsedOffer & { url: string | null } {
+  const price_jpy = yen(hit.price);
+  const sale = yahooSale(hit, price_jpy, now);
   const url = httpsUrl(hit.url, ITEM_HOST);
   const affiliate = url ? vcAffiliate(url, credentials.vcSid, credentials.vcPid) : null;
   return {
     url,
     price_jpy,
+    regular_price_jpy: sale?.regular ?? null,
+    sale_ends_at: sale?.endsAt ?? null,
     availability: hit.inStock === true ? 'in_stock' : hit.inStock === false ? 'out_of_stock' : 'unknown',
     image_url: httpsUrl(hit.exImage?.url) ?? httpsUrl(hit.image?.medium) ?? httpsUrl(hit.image?.small),
     mpn: typeof hit.code === 'string' ? hit.code.replace(/^[^_]+_/u, '').toUpperCase() : null,
@@ -127,4 +155,40 @@ export async function observeYahooShopping(sku: string, credentials: YahooCreden
   if (!hit) return { kind: 'error', detail: `Yahoo API: 公式ストアに該当商品なし（検索結果 ${hits.length}件）` };
   const { url: _itemUrl, ...offer } = yahooHitOffer(hit, credentials);
   return { kind: 'found', offer };
+}
+
+/**
+ * 公式ストアの無い商品（ハヤミ工産など）を JAN コードで検索し、在庫ありで最安の出品を選ぶ。
+ * 在庫ありの出品が無ければ、最安の出品を「在庫なし」として記録する。JAN コードが一致しない出品は使わない。
+ * 返す url は選んだ出品の商品ページ（毎回変わりうる）。見つからない・API の不調は一時的なエラー。
+ */
+export function pickLowestYahooHit(hits: readonly YahooHit[], jan: string): YahooHit | null {
+  const priceOf = (hit: YahooHit) => yahooHitOffer(hit).price_jpy;
+  const candidates = hits.filter(hit => hit.janCode === jan && priceOf(hit) !== null && httpsUrl(hit.url, ITEM_HOST));
+  const cheapest = (list: YahooHit[]) => list.reduce<YahooHit | null>((best, hit) => best && priceOf(best)! <= priceOf(hit)! ? best : hit, null);
+  return cheapest(candidates.filter(hit => hit.inStock === true)) ?? cheapest(candidates);
+}
+
+export async function observeYahooLowest(jan: string, credentials: YahooCredentials, fetcher: typeof fetch = fetch): Promise<{ observation: Observation; url: string | null }> {
+  const url = new URL(YAHOO_SEARCH_URL);
+  url.searchParams.set('appid', credentials.appId);
+  url.searchParams.set('jan_code', jan);
+  url.searchParams.set('sort', '+price');
+  url.searchParams.set('results', '50');
+  url.searchParams.set('image_size', '600');
+  const failed = (detail: string) => ({ observation: { kind: 'error', detail } as Observation, url: null });
+  let response: Response;
+  try {
+    response = await fetcher(url.href, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(20_000) });
+  } catch (error) {
+    return failed(error instanceof Error ? `Yahoo API ${error.name}: ${error.message}`.slice(0, 200) : 'Yahoo API fetch failed');
+  }
+  if (!response.ok) return failed(await yahooErrorDetail(response));
+  let data: { hits?: unknown };
+  try { data = await response.json() as typeof data; } catch { return failed('Yahoo API: JSON を読めませんでした'); }
+  const hits = Array.isArray(data.hits) ? data.hits.filter((hit): hit is YahooHit => hit !== null && typeof hit === 'object') : [];
+  const hit = pickLowestYahooHit(hits, jan);
+  if (!hit) return failed(`Yahoo API: JAN ${jan} の出品なし（検索結果 ${hits.length}件）`);
+  const { url: itemUrl, ...offer } = yahooHitOffer(hit, credentials);
+  return { observation: { kind: 'found', offer }, url: itemUrl };
 }
