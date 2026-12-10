@@ -1522,7 +1522,7 @@ function wireGa() {
    vc_meta（取得日時・期間・件数）、vc_orders（注文別。TSV、cols に列名。注文日の新しい順）。
    status は pending（保留）・approved（承認）・billed（請求済み）・rejected（否認）。 */
 const VC = { period: 'm0', status: '', q: '', shown: 100, rows: null, sel: null };
-const VC_NUM = new Set(['quantity', 'sales', 'reward', 'reward_net']);
+const VC_NUM = new Set(['quantity', 'sales', 'reward', 'reward_net', 'deadline_days']);
 const VC_STATUS = {
   pending: ['保留', 'warn', '未確定。広告主の承認を待っています'],
   approved: ['承認', 'ok', '確定'],
@@ -1660,7 +1660,7 @@ function renderVcList(rows) {
   const doc = SC.docs.vc_orders || {};
   const body = list.slice(0, VC.shown).map(r => {
     const [label, cls, note] = VC_STATUS[r.status] || [r.status || '不明', 'plain', ''];
-    const when = r.status === 'pending' ? (r.deadline ? `承認期限 ${md(r.deadline)}` : '') : (r.approval_date ? `処理 ${md(r.approval_date)}` : '');
+    const when = r.status === 'pending' ? (r.deadline_days > 0 ? `承認期限まで ${fmtN(r.deadline_days)}日` : '') : (r.approval_date ? `処理 ${md(r.approval_date)}` : '');
     return `<tr><td class="mono small">${esc(r.order_date)}${r.click_date && r.click_date !== r.order_date ? `<div class="key-sub">クリック ${esc(md(r.click_date))}</div>` : ''}</td>
       <td>${esc(r.items || '（商品名なし）')}<div class="key-sub"><span>${esc(r.merchant)}</span>${r.quantity > 1 ? `<span>${fmtN(r.quantity)} 点</span>` : ''}${r.device ? `<span>${esc(r.device)}</span>` : ''}</div></td>
       <td class="num yen">${fmtYen(r.sales)}</td><td class="num yen">${fmtYen(r.reward)}</td>
