@@ -33,7 +33,11 @@
 > - Amazon の商品ページ（`/dp/ASIN/`）は登録済み。見つからなかった型番は空欄（ボタンなし）。
 > - 楽天市場は公式店が無く、楽天ウェブサービスも使っていないため、商品ページは未登録（ボタンなし）。
 >
-> **Amazon・楽天市場**：提携していない。アフィリエイトではないので「PR」は付けない。価格・在庫・画像は取らない（Amazon は PA-API が必要で、商品ページの機械読み取りは規約で禁止。楽天は楽天ウェブサービスのアプリIDが必要）。
+> **Amazon・楽天市場（2026-12-10 バリューコマース経由で提携）**：登録済みの商品ページ（`data/mall-links.csv`）を、MyLink と同じ形（`ck.jp.ap.valuecommerce.com/servlet/referral?sid=…&pid=…&vc_url=<商品ページ>`）で包んでアフィリエイトリンクにし、表示数計測タグと対で出す（`mallMyLink`、`src/lib/direct-affiliate.ts`）。「PR」の表示はほかのアフィリエイトリンクと同じ。
+>
+> - `pid` は Cloudflare のシークレット `AMAZON_VC_PID`・`RAKUTEN_VC_PID`（それぞれの MyLink のコードの `pid=`）。`sid` は `SANWA_VC_SID`、無ければ `YAHOO_VC_SID`。未設定のモールは商品ページへ直接リンク（「PR」なし）。
+> - 包むのは `www.amazon.co.jp` と `item.rakuten.co.jp` の商品ページだけ。商品ページが無いモールのボタンは出さない。
+> - 価格・在庫・画像はまだ取らない（Amazon は PA-API が必要で、商品ページの機械読み取りは規約で禁止。楽天は楽天ウェブサービスのアプリIDが必要）。
 
 ## 仕組み
 

@@ -8,7 +8,7 @@
 import type {Television, Stand, Compatibility} from '../lib/data';
 import {displayOffer, availabilityLabels, malls, shopForUrl, YAHOO_SHOP, type Availability, type MallId, type Offer} from '../lib/offers';
 import {mallPagesFor} from '../lib/mall-links';
-import {directMyLink, type VcIds} from '../lib/direct-affiliate';
+import {directMyLink, mallMyLink, type VcIds} from '../lib/direct-affiliate';
 import Icon from './Icon.astro';
 interface Props { television:Television; stand:Stand; status:Compatibility["status"]; offer?:Offer|null|undefined; offers?:readonly Offer[]|undefined; directIds?:VcIds|null|undefined; now:Date; placement?:"card"|"conclusion"; }
 const {television,stand,status,offer,offers,directIds,now,placement='card'} = Astro.props;
@@ -25,7 +25,7 @@ const purchaseUrl = direct?.affiliateUrl ?? myLink?.affiliate_url ?? stand.produ
 const purchasePixel = direct?.affiliateUrl ? direct.pvImgUrl : myLink?.pv_img_url ?? null;
 const isAd = !!(direct?.affiliateUrl ?? myLink);
 const showPurchase = !!purchaseUrl && status !== 'incompatible' && (direct?.purchasable ?? true);
-// Amazon・楽天市場は登録済みの商品ページへ。Yahoo!ショッピングは商品が取れていればその商品ページ
+// Amazon・楽天市場は登録済みの商品ページへ（提携済みならアフィリエイトリンク）。Yahoo!ショッピングは商品が取れていればその商品ページ
 // （アフィリエイトリンク）へ、取れていなければ登録済みの商品ページへ。
 // 商品ページが無いモールのボタンは出さない（検索結果へはリンクしない）。
 const yahooRecord = shopOffers.find(item => item.shop === YAHOO_SHOP && item.last_success_at) ?? null;
@@ -37,7 +37,10 @@ const mallLinks: MallButton[] = malls.flatMap((mall): MallButton[] => {
     return [{ id: mall.id, name: mall.name, href: yahooSale.affiliateUrl ?? yahooRecord.url, ad: !!yahooSale.affiliateUrl, pvImgUrl: yahooSale.pvImgUrl, price: yahooSale.price_jpy, availability: yahooSale.availability }];
   }
   const page = mallPages?.[mall.id] ?? null;
-  return page ? [{ id: mall.id, name: mall.name, href: page, ad: false, pvImgUrl: null, price: null, availability: null }] : [];
+  if (!page) return [];
+  // Amazon・楽天市場は、提携済み（シークレット設定済み）ならバリューコマース経由のアフィリエイトリンクにする。
+  const affiliate = mallMyLink(mall.id, page, directIds);
+  return [{ id: mall.id, name: mall.name, href: affiliate?.affiliate_url ?? page, ad: !!affiliate, pvImgUrl: affiliate?.pv_img_url ?? null, price: null, availability: null }];
 });
 const showMalls = status !== 'incompatible' && mallLinks.length > 0;
 // 「PR」は直販サイトのボタンの右に1つだけ出す。直販サイトがアフィリエイトでなくても、モール（Yahoo!）の
