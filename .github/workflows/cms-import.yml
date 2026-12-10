@@ -6,6 +6,7 @@ name: CMS import
 #   （2026-12-10、毎日のテレビ追加を下書きでなく公開にするため）
 # - Actions 画面の「Run workflow」からの手動実行は従来どおり下書き（publish_new をオンにすると公開）。
 #   publish_compatibility をオンにすると、CSVと同じ内容の適合情報の下書きだけを公開する。
+#   publish_drafts をオンにすると、CMS にある下書きをすべて公開する。
 
 on:
   push:
@@ -38,6 +39,10 @@ on:
         description: '公開の最大件数（試行用。空欄なら全件）'
         type: string
         default: ''
+      publish_drafts:
+        description: 'CMS にある下書きをすべて公開する（テレビ → スタンド → 適合情報の順。CSV に無いものも含む。新規登録は行わない）'
+        type: boolean
+        default: false
       publish_new:
         description: '新規登録した行を公開する（main へのマージ時の自動実行では常にオン）'
         type: boolean
@@ -87,6 +92,9 @@ jobs:
           PUBLISH: ${{ inputs.publish_compatibility && '--publish-compatibility' || '' }}
           PUBLISH_LIMIT: ${{ inputs.publish_compatibility && inputs.publish_limit && format('--publish-limit {0}', inputs.publish_limit) || '' }}
           IN_PUBLISH: ${{ inputs.publish_compatibility || false }}
+          PUBLISH_DRAFTS: ${{ inputs.publish_drafts && '--publish-drafts' || '' }}
+          PUBLISH_DRAFTS_LIMIT: ${{ inputs.publish_drafts && inputs.publish_limit && format('--publish-limit {0}', inputs.publish_limit) || '' }}
+          IN_PUBLISH_DRAFTS: ${{ inputs.publish_drafts || false }}
           PUBLISH_NEW: ${{ (github.event_name == 'push' || inputs.publish_new) && '--publish-new' || '' }}
           IN_PUBLISH_NEW: ${{ github.event_name == 'push' || inputs.publish_new || false }}
           IN_PUBLISH_LIMIT: ${{ inputs.publish_limit || '' }}
@@ -111,7 +119,7 @@ jobs:
             echo "時間の上限に近いため、続きを新しい実行（${next}回目の継続）に引き継ぎます。"
             gh workflow run cms-import.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
               -f chain="$next" -f fill_blanks="$IN_FILL_BLANKS" -f include_published="$IN_INCLUDE_PUBLISHED" -f fill_limit="$IN_FILL_LIMIT" -f overwrite_release_date="$IN_OVERWRITE" \
-              -f publish_compatibility="$IN_PUBLISH" -f publish_limit="$IN_PUBLISH_LIMIT" -f publish_new="$IN_PUBLISH_NEW"
+              -f publish_compatibility="$IN_PUBLISH" -f publish_limit="$IN_PUBLISH_LIMIT" -f publish_new="$IN_PUBLISH_NEW" -f publish_drafts="$IN_PUBLISH_DRAFTS"
             exit 0
           }
           attempt=0
@@ -121,7 +129,7 @@ jobs:
             [ "$remaining" -le 120 ] && continue_next
             echo "::group::取込 ${attempt}回目（残り約$((remaining / 60))分）"
             set +e
-            timeout "${remaining}s" npm run cms:import -- --directory data --apply $FILL_BLANKS $INCLUDE_PUBLISHED $OVERWRITE $FILL_LIMIT $PUBLISH $PUBLISH_LIMIT $PUBLISH_NEW 2>&1 | tee import.log
+            timeout "${remaining}s" npm run cms:import -- --directory data --apply $FILL_BLANKS $INCLUDE_PUBLISHED $OVERWRITE $FILL_LIMIT $PUBLISH $PUBLISH_LIMIT $PUBLISH_NEW $PUBLISH_DRAFTS $PUBLISH_DRAFTS_LIMIT 2>&1 | tee import.log
             status=${PIPESTATUS[0]}
             set -e
             echo "::endgroup::"
@@ -139,7 +147,7 @@ jobs:
           done
 
       - name: 公開ページの応答時間を確認
-        if: inputs.publish_compatibility && env.EMDASH_API_TOKEN != ''
+        if: (inputs.publish_compatibility || inputs.publish_drafts) && env.EMDASH_API_TOKEN != ''
         continue-on-error: true
         run: |
           for path in / /sitemap.xml; do

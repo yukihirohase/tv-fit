@@ -312,10 +312,31 @@ export async function applyPublishPlan(plan: PublishPlan, options: ApiOptions, l
   return published;
 }
 
+/** CMS にある下書きを、テレビ → スタンド → 適合情報の順に全件選ぶ（CSV に無いものも含む）。 */
+export function buildPublishDraftsPlan(existing: CmsCatalogRows): { collection: CmsCollection; id: string }[] {
+  return catalogCollections.flatMap(collection => existing[collection]
+    .filter(entry => (entry as { status?: unknown }).status === 'draft' && typeof entry.id === 'string')
+    .map(entry => ({ collection, id: entry.id as string })));
+}
+
+export async function applyPublishDrafts(items: { collection: CmsCollection; id: string }[], options: ApiOptions, limit = Infinity): Promise<number> {
+  const api = authenticated(options);
+  let published = 0;
+  for (const item of items) {
+    if (published >= limit) break;
+    const url = new URL(`/_emdash/api/content/${item.collection}/${encodeURIComponent(item.id)}/publish`, api.origin);
+    await requestJson(url, { method: 'POST', headers: { ...api.headers, 'Content-Type': 'application/json' }, body: '{}' }, api);
+    published += 1;
+    if (published % 50 === 0) console.log(`下書きの公開 ${published}/${Math.min(items.length, limit)}件`);
+    if (options.writeIntervalMs !== 0) await sleep(options.writeIntervalMs ?? 300);
+  }
+  return published;
+}
+
 export async function runCmsImport(args: string[], env: NodeJS.ProcessEnv = process.env): Promise<void> {
   const valued = ['--directory', '--fill-limit', '--publish-limit', '--overwrite-field'];
-  const unknown = args.filter((arg, index) => !['--apply', '--fill-blanks', '--include-published', '--publish-compatibility', '--publish-new', ...valued].includes(arg) && !valued.includes(args[index - 1] ?? ''));
-  if (unknown.length) throw new Error('使用方法: npm run cms:import -- [--directory data] [--apply] [--fill-blanks [--include-published] [--fill-limit N] [--overwrite-field release_date]] [--publish-compatibility [--publish-limit N]] [--publish-new]');
+  const unknown = args.filter((arg, index) => !['--apply', '--fill-blanks', '--include-published', '--publish-compatibility', '--publish-new', '--publish-drafts', ...valued].includes(arg) && !valued.includes(args[index - 1] ?? ''));
+  if (unknown.length) throw new Error('使用方法: npm run cms:import -- [--directory data] [--apply] [--fill-blanks [--include-published] [--fill-limit N] [--overwrite-field release_date]] [--publish-compatibility [--publish-limit N]] [--publish-new] [--publish-drafts [--publish-limit N]]');
   const publishIndex = args.indexOf('--publish-limit');
   const publishLimit = publishIndex >= 0 ? Number(args[publishIndex + 1]) : Infinity;
   if (publishIndex >= 0 && (!Number.isInteger(publishLimit) || publishLimit < 1)) throw new Error('--publish-limitには1以上の整数を指定してください。');
@@ -343,6 +364,14 @@ export async function runCmsImport(args: string[], env: NodeJS.ProcessEnv = proc
   if (!origin || !token) throw new Error('--applyにはEMDASH_BASE_URLとEMDASH_API_TOKENが必要です。');
   const options = { origin, token };
   const existing = await listExistingCmsRows(options);
+  if (args.includes('--publish-drafts')) {
+    const items = buildPublishDraftsPlan(existing);
+    const counts = catalogCollections.map(collection => `${collection} ${items.filter(item => item.collection === collection).length}件`).join(' / ');
+    console.log(`公開する下書き: ${counts}`);
+    const count = await applyPublishDrafts(items, options, publishLimit);
+    console.log(`公開完了: 下書き ${count}件を公開しました（残り ${items.length - count}件）。`);
+    return;
+  }
   if (args.includes('--publish-compatibility')) {
     const publishPlan = buildPublishPlan(catalog, existing);
     console.log(`公開対象の適合情報 ${publishPlan.publish.length}件 / 公開済み ${publishPlan.alreadyPublished}件 / 参照先のテレビ・スタンドが未公開のため保留 ${publishPlan.blocked.length}件`);
