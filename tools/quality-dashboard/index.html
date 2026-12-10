@@ -1,5 +1,5 @@
 <title>TV FIT ダッシュボード</title>
-<meta name="claude:search" content="テレビとスタンド・壁掛け金具の適合情報サイトの運営ダッシュボード。データ点検、検索流入、アクセス、報酬のタブを切り替えて見る。データ点検では健康状態を色分けの横棒グラフで示し、点検項目別・メーカー別の件数から該当行の一覧に絞り込める。">
+<meta name="claude:search" content="テレビとスタンド・壁掛け金具の適合情報サイトの運営ダッシュボード。データ点検、自動化、検索流入、アクセス、報酬のタブを切り替えて見る。自動化タブでは直近1か月に追加したテレビと変わった適合情報を一覧で確かめられる。データ点検では健康状態を色分けの横棒グラフで示し、点検項目別・メーカー別の件数から該当行の一覧に絞り込める。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -111,6 +111,8 @@ a { color: var(--accent); }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .seg button { border: 0; border-radius: 0; border-right: 1px solid var(--line); }
 .seg button:last-child { border-right: 0; }
+#au-cp-kind { flex-wrap: wrap; max-width: 100%; }
+#au-cp-kind button { white-space: nowrap; }
 .seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); font-weight: 500; }
 .tile .sub { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .up { color: var(--ok); } .down { color: var(--err); } .flat { color: var(--muted); }
@@ -213,6 +215,7 @@ code { font-family: var(--mono); font-size: 12px; background: var(--soft); paddi
     </div>
     <nav class="views" role="tablist" aria-label="画面">
       <a href="#data" id="tab-data" role="tab" aria-controls="view-data">データ点検</a>
+      <a href="#automation" id="tab-automation" role="tab" aria-controls="view-automation">自動化</a>
       <a href="#search" id="tab-search" role="tab" aria-controls="view-search">検索流入</a>
       <a href="#traffic" id="tab-traffic" role="tab" aria-controls="view-traffic">アクセス</a>
       <a href="#revenue" id="tab-revenue" role="tab" aria-controls="view-revenue">報酬</a>
@@ -302,6 +305,64 @@ code { font-family: var(--mono); font-size: 12px; background: var(--soft); paddi
     </div>
     <div id="requests"><div class="muted small">読み込んでいます…</div></div>
   </section>
+  </div>
+
+  <div class="view" id="view-automation" role="tabpanel" aria-labelledby="tab-automation" hidden>
+    <div class="view-head">
+      <div style="display:grid;gap:4px">
+        <h2>自動化で入った変更（直近1か月）</h2>
+        <div class="muted small">毎日の定期タスクなどの PR で main に入った、テレビ・ディスプレイの追加と適合情報の変更。main に入った日時順。</div>
+      </div>
+      <div class="top-right">
+        <div class="refresh-row">
+          <span id="au-msg" class="small muted" role="status" aria-live="polite"></span>
+          <button id="au-reload" type="button" title="毎朝集計して載せ直している変更履歴を読み直す">読み直す</button>
+        </div>
+        <div class="source" id="au-source"></div>
+      </div>
+    </div>
+
+    <section class="panel" id="au-empty" hidden></section>
+
+    <div class="view" id="au-body" hidden>
+      <section class="tiles" id="au-kpis" aria-label="直近1か月の合計"></section>
+
+      <section class="panel" aria-labelledby="au-pr-h">
+        <div class="panel-head">
+          <h2 id="au-pr-h">PR ごとの内訳</h2>
+          <span class="muted small">行を押すと、下の2つの一覧をその PR の分だけにします</span>
+        </div>
+        <div class="table-scroll" style="max-height:360px"><table id="au-prs"></table></div>
+        <div class="toolbar" id="au-pr-filter" hidden><span class="small" id="au-pr-label"></span><button type="button" id="au-pr-clear">PR の絞り込みを解除</button></div>
+      </section>
+
+      <section class="panel" aria-labelledby="au-tv-h">
+        <div class="panel-head">
+          <h2 id="au-tv-h">追加したテレビ・ディスプレイ</h2>
+          <span class="muted small" id="au-tv-count"></span>
+        </div>
+        <div class="toolbar">
+          <select id="au-tv-maker" aria-label="メーカー"><option value="">すべてのメーカー</option></select>
+          <input type="search" id="au-tv-q" placeholder="型番・ID で検索" aria-label="型番・ID で検索">
+        </div>
+        <div class="table-scroll" style="max-height:560px"><table id="au-tv"></table></div>
+        <div class="toolbar"><button id="au-tv-more" type="button">さらに表示</button></div>
+      </section>
+
+      <section class="panel" aria-labelledby="au-cp-h">
+        <div class="panel-head">
+          <h2 id="au-cp-h">変更された適合情報</h2>
+          <span class="muted small" id="au-cp-count"></span>
+        </div>
+        <div class="toolbar">
+          <div class="seg" id="au-cp-kind" role="group" aria-label="変更の種類"><button type="button" data-v="">すべて</button><button type="button" data-v="added">追加</button><button type="button" data-v="confirm">確認済みに変更</button><button type="button" data-v="changed">その他の変更</button><button type="button" data-v="removed">削除</button></div>
+          <select id="au-cp-maker" aria-label="テレビのメーカー"><option value="">すべてのメーカー</option></select>
+          <input type="search" id="au-cp-q" placeholder="型番・品番で検索" aria-label="型番・品番で検索">
+        </div>
+        <div class="table-scroll" style="max-height:620px"><table id="au-cp"></table></div>
+        <div class="toolbar"><button id="au-cp-more" type="button">さらに表示</button></div>
+      </section>
+    </div>
   </div>
 
   <div class="view" id="view-search" role="tabpanel" aria-labelledby="tab-search" hidden>
@@ -1125,6 +1186,7 @@ function applyData(data, meta) {
   renderSource(); renderTiles(); renderMakers(); renderAll();
   pageIndex = null; SC.parsed = {};
   if (SC.docs) renderSc();
+  if (AU.data) renderAu(); // テレビ・スタンドの名前を CMS のデータで引き直す
 }
 async function refresh() {
   const btn = $('refresh'), msg = $('refresh-msg');
@@ -1152,7 +1214,7 @@ async function boot() {
   }
 }
 /* ---------- 画面の切り替え ---------- */
-const VIEWS = ['data', 'search', 'traffic', 'revenue'];
+const VIEWS = ['data', 'automation', 'search', 'traffic', 'revenue'];
 function showView(name) {
   if (!VIEWS.includes(name)) name = 'data';
   for (const v of VIEWS) {
@@ -1161,11 +1223,162 @@ function showView(name) {
     tab.setAttribute('aria-selected', String(v === name));
     tab.tabIndex = v === name ? 0 : -1;
   }
+  if (name === 'automation') { if (!AU.data && !AU.loading) loadAu(); else renderAu(); }
   if (name === 'search') renderSc();
   if (name === 'traffic') renderGa();
   if (name === 'revenue') renderVc();
 }
 window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
+
+/* ---------- 自動化（直近1か月に main に入った変更） ----------
+   data/changes.json（build-data.mjs → changes.mjs が毎朝作る）：
+   commits [{sha, date, subject, pr}]、tv [[ci, id, メーカー, 型番, インチ, 発売日, 質量, VESA横, VESA縦]]、
+   cp [[ci, 種類(added|changed|removed), テレビID, スタンドID, 前の区分, 後の区分, 変わった列(;区切り)]]。
+   テレビ・スタンドの名前と今の値は、データ点検で読んだ CMS のデータから引く。 */
+const AU = { data: null, loading: false, pr: null, tvMaker: '', tvQ: '', tvShown: 200, cpKind: '', cpMaker: '', cpQ: '', cpShown: 200 };
+const CP_STATUS_JA = { confirmed: '確認済み', candidate: '仕様上の候補', unknown: '判断できない', incompatible: '非対応' };
+const CP_FIELD_JA = { status: '区分', evidence_type: '根拠の種類', evidence_url: '根拠URL', checked_at: '確認日', notes: '注記' };
+const REPO_URL = 'https://github.com/yukihirohase/tv-fit';
+function fmtDay(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? String(iso || '') : d.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+async function loadAu() {
+  AU.loading = true; $('au-msg').textContent = '読み込んでいます…'; renderAu();
+  try {
+    const res = await fetch(`data/changes.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status === 404 ? 'missing' : `HTTP ${res.status}`);
+    AU.data = await res.json(); AU.err = null; $('au-msg').textContent = '';
+  } catch (e) {
+    AU.err = e.message === 'missing' ? 'missing' : 'error'; $('au-msg').textContent = AU.data ? '読み直せませんでした' : '';
+  }
+  AU.loading = false; renderAu();
+}
+function cpChange(r) {
+  const [, kind, , , from, to, fields] = r;
+  if (kind === 'added') return { cls: 'info', text: `追加（${CP_STATUS_JA[to] || to}）` };
+  if (kind === 'removed') return { cls: 'error', text: `削除（${CP_STATUS_JA[from] || from}だったもの）` };
+  if (from !== to) return { cls: to === 'confirmed' ? 'ok' : 'warn', text: `${CP_STATUS_JA[from] || from} → ${CP_STATUS_JA[to] || to}` };
+  return { cls: 'plain', text: `${String(fields || '').split(';').filter(Boolean).map(f => CP_FIELD_JA[f] || f).join('・')}を更新` };
+}
+const cpKindOf = r => r[1] === 'changed' ? (r[4] !== r[5] && r[5] === 'confirmed' ? 'confirm' : 'changed') : r[1];
+function tvName(id) {
+  const t = state.ctx && state.ctx.tvs.get(id);
+  return t ? { maker: t.manufacturer, name: t.model } : { maker: '', name: id };
+}
+function standName(id) {
+  const s = state.ctx && state.ctx.stands.get(id);
+  return s ? { maker: s.manufacturer, name: s.sku } : { maker: '', name: id };
+}
+function prLink(c) {
+  return c && c.pr ? `<a href="${REPO_URL}/pull/${c.pr}" class="mono">#${c.pr}</a>` : `<span class="mono muted">${esc(c ? c.sha : '')}</span>`;
+}
+function renderAuEmpty() {
+  const el = $('au-empty');
+  el.hidden = false; $('au-body').hidden = true;
+  if (AU.loading) { el.innerHTML = '<div class="muted">変更履歴を読み込んでいます…</div>'; return; }
+  el.innerHTML = AU.err === 'missing'
+    ? '<div class="empty"><h2>変更履歴がまだありません</h2><p class="muted" style="margin:0">毎朝の定期タスクが <code>build-data.mjs</code> で集計し、<code>data/changes.json</code> として載せます。次の更新のあとに表示されます。</p></div>'
+    : '<div class="empty"><h2>変更履歴を読み込めませんでした</h2><p class="muted" style="margin:0">右上の「読み直す」を押してください。</p></div>';
+}
+function renderAu() {
+  if (!AU.data) { renderAuEmpty(); return; }
+  $('au-empty').hidden = true; $('au-body').hidden = false;
+  const D = AU.data, C = D.commits;
+  $('au-source').innerHTML = `<span>期間 <b class="mono">${esc(fmtDay(D.since).slice(0, 5))}〜</b></span><span>集計 <b class="mono">${esc(fmtTime(D.generated_at))}</b></span>`;
+
+  // 合計
+  const cpAdded = D.cp.filter(r => r[1] === 'added').length, cpConfirm = D.cp.filter(r => cpKindOf(r) === 'confirm').length;
+  const cpOther = D.cp.length - cpAdded - cpConfirm;
+  $('au-kpis').innerHTML = [
+    ['追加したテレビ・ディスプレイ', D.tv.length, '機種'], ['追加した適合情報', cpAdded, '件'],
+    ['確認済みに変えた適合情報', cpConfirm, '件'], ['反映した PR', C.length, '本'],
+  ].map(([l, n, u]) => `<div class="tile"><span class="label">${l}</span><span class="big">${n.toLocaleString()}<span class="muted small" style="font-family:var(--font)"> ${u}</span></span>${l === '確認済みに変えた適合情報' && cpOther ? `<span class="sub">ほかに根拠・注記などの更新・削除 ${cpOther.toLocaleString()}件</span>` : ''}</div>`).join('');
+
+  // PR ごとの内訳（新しい順）
+  const per = C.map(() => ({ tv: 0, add: 0, confirm: 0, other: 0 }));
+  for (const r of D.tv) per[r[0]].tv++;
+  for (const r of D.cp) { const k = cpKindOf(r); per[r[0]][k === 'added' ? 'add' : k === 'confirm' ? 'confirm' : 'other']++; }
+  const order = C.map((c, i) => i).sort((a, b) => String(C[b].date).localeCompare(String(C[a].date)));
+  const num = n => n ? n.toLocaleString() : '<span class="muted">—</span>';
+  $('au-prs').innerHTML = `<thead><tr><th>日時</th><th>PR</th><th>内容</th><th class="num">テレビ追加</th><th class="num">適合 追加</th><th class="num">確認済みに</th><th class="num">その他</th></tr></thead><tbody>${order.map(i => {
+    const c = C[i], p = per[i];
+    return `<tr class="clickable${AU.pr === i ? ' sel' : ''}" data-ci="${i}"><td class="mono" style="white-space:nowrap">${esc(fmtDay(c.date))}</td><td>${prLink(c)}</td><td style="min-width:260px">${esc(c.subject.replace(/\s*\(#\d+\)\s*$/, ''))}</td><td class="num">${num(p.tv)}</td><td class="num">${num(p.add)}</td><td class="num">${num(p.confirm)}</td><td class="num">${num(p.other)}</td></tr>`;
+  }).join('')}</tbody>`;
+  const pf = $('au-pr-filter');
+  pf.hidden = AU.pr === null;
+  if (AU.pr !== null) $('au-pr-label').textContent = `${C[AU.pr].pr ? '#' + C[AU.pr].pr : C[AU.pr].sha} の分だけを表示しています`;
+
+  renderAuTv(); renderAuCp();
+}
+function renderAuTv() {
+  const D = AU.data, C = D.commits, q = AU.tvQ.trim().toLowerCase();
+  // メーカーの選択肢
+  const makers = [...new Set(D.tv.map(r => (state.ctx && state.ctx.tvs.get(r[1]) || {}).manufacturer || r[2]))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'ja'));
+  $('au-tv-maker').innerHTML = '<option value="">すべてのメーカー</option>' + makers.map(m => `<option value="${esc(m)}"${m === AU.tvMaker ? ' selected' : ''}>${esc(m)}</option>`).join('');
+  const list = D.tv.map(r => {
+    const cur = state.ctx && state.ctx.tvs.get(r[1]);
+    // 今の値（CMS）を優先し、無ければ追加したときの値
+    return {
+      ci: r[0], id: r[1], maker: cur ? cur.manufacturer : r[2], model: cur ? cur.model : r[3],
+      inch: cur ? cur.screen_inches : r[4], release: cur ? cur.release_date : r[5], weight: cur ? cur.weight_kg : r[6],
+      vw: cur ? cur.vesa_width_mm : r[7], vh: cur ? cur.vesa_height_mm : r[8], gone: !cur && !!state.ctx,
+    };
+  }).filter(x => (AU.pr === null || x.ci === AU.pr) && (!AU.tvMaker || x.maker === AU.tvMaker) && (!q || `${x.id} ${x.model}`.toLowerCase().includes(q)))
+    .sort((a, b) => String(C[b.ci].date).localeCompare(String(C[a.ci].date)) || String(a.maker).localeCompare(String(b.maker), 'ja') || String(a.model).localeCompare(String(b.model)));
+  $('au-tv-count').textContent = `${list.length.toLocaleString()}機種`;
+  const dash = '<span class="muted">—</span>';
+  $('au-tv').innerHTML = `<thead><tr><th>日時</th><th>メーカー</th><th>型番</th><th class="num">インチ</th><th>発売日</th><th class="num">質量kg</th><th>VESA</th><th>PR</th></tr></thead><tbody>${list.slice(0, AU.tvShown).map(x => `<tr>
+    <td class="mono" style="white-space:nowrap">${esc(fmtDay(C[x.ci].date))}</td><td>${esc(x.maker)}</td>
+    <td class="mono">${esc(x.model)}${x.gone ? ' <span class="pill plain">今は無い</span>' : ''}</td>
+    <td class="num">${blank(x.inch) ? dash : esc(x.inch)}</td><td class="mono" style="white-space:nowrap">${blank(x.release) ? dash : esc(x.release)}</td>
+    <td class="num">${blank(x.weight) ? dash : esc(x.weight)}</td><td class="mono" style="white-space:nowrap">${blank(x.vw) && blank(x.vh) ? dash : `${esc(x.vw || '—')}×${esc(x.vh || '—')}`}</td>
+    <td>${prLink(C[x.ci])}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">該当するテレビはありません。</td></tr>'}</tbody>`;
+  $('au-tv-more').hidden = list.length <= AU.tvShown;
+}
+function renderAuCp() {
+  const D = AU.data, C = D.commits, q = AU.cpQ.trim().toLowerCase();
+  $('au-cp-kind').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === AU.cpKind)));
+  const makers = [...new Set(D.cp.map(r => tvName(r[2]).maker))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'ja'));
+  $('au-cp-maker').innerHTML = '<option value="">すべてのメーカー</option>' + makers.map(m => `<option value="${esc(m)}"${m === AU.cpMaker ? ' selected' : ''}>${esc(m)}</option>`).join('');
+  const list = [];
+  for (const r of D.cp) {
+    if (AU.pr !== null && r[0] !== AU.pr) continue;
+    if (AU.cpKind && cpKindOf(r) !== AU.cpKind) continue;
+    const tv = tvName(r[2]);
+    if (AU.cpMaker && tv.maker !== AU.cpMaker) continue;
+    const st = standName(r[3]);
+    if (q && !`${r[2]} ${r[3]} ${tv.name} ${st.name}`.toLowerCase().includes(q)) continue;
+    list.push({ r, tv, st });
+  }
+  list.sort((a, b) => String(C[b.r[0]].date).localeCompare(String(C[a.r[0]].date)) || a.r[2].localeCompare(b.r[2]) || a.r[3].localeCompare(b.r[3]));
+  $('au-cp-count').textContent = `${list.length.toLocaleString()}件`;
+  $('au-cp').innerHTML = `<thead><tr><th>日時</th><th>テレビ</th><th>スタンド・金具</th><th>変更内容</th><th>PR</th></tr></thead><tbody>${list.slice(0, AU.cpShown).map(({ r, tv, st }) => {
+    const ch = cpChange(r);
+    return `<tr><td class="mono" style="white-space:nowrap">${esc(fmtDay(C[r[0]].date))}</td>
+      <td><span class="muted small">${esc(tv.maker)}</span> <span class="mono">${esc(tv.name)}</span></td>
+      <td><span class="muted small">${esc(st.maker)}</span> <span class="mono">${esc(st.name)}</span></td>
+      <td><span class="pill ${ch.cls}">${esc(ch.text)}</span></td><td>${prLink(C[r[0]])}</td></tr>`;
+  }).join('') || '<tr><td colspan="5" class="muted">該当する変更はありません。</td></tr>'}</tbody>`;
+  $('au-cp-more').hidden = list.length <= AU.cpShown;
+}
+function wireAu() {
+  $('au-reload').addEventListener('click', loadAu);
+  $('au-prs').addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    const tr = e.target.closest('tr[data-ci]'); if (!tr) return;
+    const i = Number(tr.dataset.ci);
+    AU.pr = AU.pr === i ? null : i; AU.tvShown = 200; AU.cpShown = 200; renderAu();
+  });
+  $('au-pr-clear').addEventListener('click', () => { AU.pr = null; renderAu(); });
+  $('au-tv-maker').addEventListener('change', e => { AU.tvMaker = e.target.value; AU.tvShown = 200; renderAuTv(); });
+  let t1; $('au-tv-q').addEventListener('input', e => { clearTimeout(t1); t1 = setTimeout(() => { AU.tvQ = e.target.value; AU.tvShown = 200; renderAuTv(); }, 200); });
+  $('au-tv-more').addEventListener('click', () => { AU.tvShown += 300; renderAuTv(); });
+  $('au-cp-kind').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; AU.cpKind = b.dataset.v; AU.cpShown = 200; renderAuCp(); });
+  $('au-cp-maker').addEventListener('change', e => { AU.cpMaker = e.target.value; AU.cpShown = 200; renderAuCp(); });
+  let t2; $('au-cp-q').addEventListener('input', e => { clearTimeout(t2); t2 = setTimeout(() => { AU.cpQ = e.target.value; AU.cpShown = 200; renderAuCp(); }, 200); });
+  $('au-cp-more').addEventListener('click', () => { AU.cpShown += 300; renderAuCp(); });
+}
 
 /* ---------- 検索流入（Search Console） ----------
    DB の analytics コレクションに Claude が書き込む文書：
@@ -1933,6 +2146,7 @@ function wireVc() {
 }
 
 wireHealth();
+wireAu();
 wireSc();
 wireGa();
 wireVc();
