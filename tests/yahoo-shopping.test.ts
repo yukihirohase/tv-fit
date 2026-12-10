@@ -57,6 +57,21 @@ describe('Yahoo!ショッピング商品検索API', () => {
     expect(yahooHitOffer(hit({ url: 'https://evil.example/x' }), { vcSid: '1', vcPid: '2' })).toMatchObject({ affiliate_url: null, pv_img_url: null });
   });
 
+  it('セール価格があり、価格が通常価格より安く、セール期間中なら通常価格と終了日時を残す', () => {
+    const now = new Date('2026-12-10T03:00:00Z');
+    const start = Date.parse('2026-12-01T00:00:00Z') / 1000, end = Date.parse('2026-12-15T15:00:00Z') / 1000;
+    const label = { defaultPrice: 14800, discountedPrice: 12800, periodStart: start, periodEnd: end };
+    expect(yahooHitOffer(hit({ priceLabel: label }), {}, now)).toMatchObject({ price_jpy: 12800, regular_price_jpy: 14800, sale_ends_at: '2026-12-15T15:00:00.000Z' });
+    // セールでない（discountedPrice が null）・期間外・通常価格と同じ価格はセールにしない。
+    for (const priceLabel of [
+      { defaultPrice: 14800, discountedPrice: null, periodStart: null, periodEnd: null },
+      { ...label, periodEnd: Date.parse('2026-12-09T00:00:00Z') / 1000 },
+      { ...label, periodStart: Date.parse('2026-12-11T00:00:00Z') / 1000 },
+      { ...label, defaultPrice: 12800 },
+      null,
+    ]) expect(yahooHitOffer(hit({ priceLabel }), {}, now)).toMatchObject({ price_jpy: 12800, regular_price_jpy: null, sale_ends_at: null });
+  });
+
   it('公式ストアに絞って型番で検索し、見つからない・失敗は一時的なエラー', async () => {
     const found = json({ hits: [hit()] });
     expect(await observeYahooShopping('CR-LAST1', { appId: 'APP' }, found)).toMatchObject({ kind: 'found', offer: { price_jpy: 12800 } });

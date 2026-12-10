@@ -30,6 +30,10 @@ export interface Offer {
   pv_img_url: string | null;
   /** ASP の商品データの商品説明（サンワダイレクトの商品API）。無ければ null。 */
   description?: string | null;
+  /** セール中の通常価格（税込）。セールでなければ null。price_jpy がセール価格。 */
+  regular_price_jpy?: number | null;
+  /** セールの終了日時（ISO 8601）。API が終了日時を返さなければ null。 */
+  sale_ends_at?: string | null;
 }
 
 /**
@@ -134,6 +138,9 @@ export interface ParsedOffer {
   affiliate_url?: string | null;
   pv_img_url?: string | null;
   description?: string | null;
+  /** セール中の通常価格。セールでなければ null（price_jpy がセール価格）。 */
+  regular_price_jpy?: number | null;
+  sale_ends_at?: string | null;
 }
 
 const schemaAvailability: Record<string, Availability> = {
@@ -236,10 +243,12 @@ export function nextOffer(previous: Offer | null, base: Pick<Offer, 'stand_id' |
     affiliate_url: previous?.affiliate_url ?? null,
     pv_img_url: previous?.pv_img_url ?? null,
     description: previous?.description ?? null,
+    regular_price_jpy: previous?.regular_price_jpy ?? null,
+    sale_ends_at: previous?.sale_ends_at ?? null,
   };
   if (observation.kind === 'found') {
-    const { affiliate_url = null, pv_img_url = null, description = null, ...offer } = observation.offer;
-    return { ...base, ...offer, affiliate_url, pv_img_url, description, checked_at, last_success_at: checked_at, missing_count: 0, error_count: 0, last_error: null };
+    const { affiliate_url = null, pv_img_url = null, description = null, regular_price_jpy = null, sale_ends_at = null, ...offer } = observation.offer;
+    return { ...base, ...offer, affiliate_url, pv_img_url, description, regular_price_jpy, sale_ends_at, checked_at, last_success_at: checked_at, missing_count: 0, error_count: 0, last_error: null };
   }
   if (observation.kind === 'missing') {
     const missing_count = (previous?.missing_count ?? 0) + 1;
@@ -297,6 +306,16 @@ export interface OfferDisplay {
   /** 商品画像（ASP の商品データが返したもの）。 */
   imageUrl: string | null;
   description: string | null;
+  /** セール価格を表示しているか（通常価格より安く、セール期間中）。価格を赤字にする。 */
+  onSale: boolean;
+}
+
+/** セール中か。通常価格がセール価格より高く、終了日時を過ぎていないときだけ。 */
+export function isOnSale(price: number | null, regular: number | null | undefined, endsAt: string | null | undefined, now: Date): boolean {
+  if (price === null || regular == null || regular <= price) return false;
+  if (!endsAt) return true;
+  const end = Date.parse(endsAt);
+  return Number.isFinite(end) && now.getTime() < end;
 }
 
 const jstFormat = new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -306,10 +325,12 @@ export function displayOffer(offer: Offer | null | undefined, now: Date = new Da
   const successAt = offer.last_success_at ? new Date(offer.last_success_at) : null;
   const fresh = successAt !== null && now.getTime() - successAt.getTime() <= PRICE_FRESH_MS;
   const availability = offer.availability === 'discontinued' ? 'discontinued' : fresh ? offer.availability : 'unknown';
+  const price_jpy = fresh && availability !== 'discontinued' ? offer.price_jpy : null;
   return {
     shopName: shops[offer.shop]?.name ?? offer.shop,
     availability,
-    price_jpy: fresh && availability !== 'discontinued' ? offer.price_jpy : null,
+    price_jpy,
+    onSale: isOnSale(price_jpy, offer.regular_price_jpy, offer.sale_ends_at, now),
     priceAt: fresh && successAt ? `${jstFormat.format(successAt)}時点` : null,
     purchasable: availability !== 'discontinued',
     // リンクと計測タグは必ず対で使う（片方だけでは使わない）。

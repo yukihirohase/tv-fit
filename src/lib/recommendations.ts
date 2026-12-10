@@ -45,6 +45,7 @@ export interface Cheapest {
   priceJpy: number;
   shopName: string;
   priceAt: string | null;
+  onSale: boolean;
 }
 
 export interface Recommendations {
@@ -64,15 +65,15 @@ export function categoryOf(stand: Stand, spec: StandSpec | null): PickCategory |
 const availabilityRank = { in_stock: 0, unknown: 0, backorder: 1, out_of_stock: 2, discontinued: 3 } as const;
 
 /** カードに表示している価格（代表の販売店と楽天市場・Yahoo!ショッピング）。古い・不明な価格は含めない。 */
-export function shownPrices(entry: CandidateEntry, now: Date): { priceJpy: number; shopName: string; priceAt: string | null }[] {
+export function shownPrices(entry: CandidateEntry, now: Date): Omit<Cheapest, 'entry'>[] {
   const records = [entry.offer ?? primaryOffer(entry.offers, now), ...[RAKUTEN_SHOP, YAHOO_SHOP].map(shop => entry.offers.find(item => item.shop === shop && item.last_success_at))];
   const seen = new Set<string>();
-  const prices: { priceJpy: number; shopName: string; priceAt: string | null }[] = [];
+  const prices: Omit<Cheapest, 'entry'>[] = [];
   for (const record of records) {
     if (!record || seen.has(record.shop)) continue;
     seen.add(record.shop);
     const view = displayOffer(record, now);
-    if (view?.price_jpy != null) prices.push({ priceJpy: view.price_jpy, shopName: shops[record.shop]?.name ?? record.shop, priceAt: view.priceAt });
+    if (view?.price_jpy != null) prices.push({ priceJpy: view.price_jpy, shopName: shops[record.shop]?.name ?? record.shop, priceAt: view.priceAt, onSale: view.onSale });
   }
   return prices;
 }
@@ -163,7 +164,7 @@ export function conclusionItems(tv: Television, recommendations: Recommendations
     if (!found) continue;
     const item = itemFor(found.entry);
     item.labels.push({ key, text });
-    item.cheapest = { priceJpy: found.priceJpy, shopName: found.shopName, priceAt: found.priceAt };
+    item.cheapest = { priceJpy: found.priceJpy, shopName: found.shopName, priceAt: found.priceAt, onSale: found.onSale };
   }
   return items;
 }

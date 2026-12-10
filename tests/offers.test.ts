@@ -91,9 +91,25 @@ describe('表示', () => {
   it('新しい価格は確認日時つきで出し、48時間を過ぎたら価格も在庫も出さない', () => {
     expect(displayOffer(offer, new Date('2026-11-22T06:00:00Z'))).toEqual({
       shopName: 'サンワダイレクト', availability: 'in_stock', price_jpy: 32800, priceAt: '11/22 9:00時点', purchasable: true,
-      affiliateUrl: null, pvImgUrl: null, imageUrl: 'https://cdn.sanwadirect.jp/images/goods/CR-LAST1_MX.JPG', description: null,
+      affiliateUrl: null, pvImgUrl: null, imageUrl: 'https://cdn.sanwadirect.jp/images/goods/CR-LAST1_MX.JPG', description: null, onSale: false,
     });
     expect(displayOffer(offer, new Date('2026-11-25T00:00:00Z'))).toMatchObject({ availability: 'unknown', price_jpy: null, priceAt: null, purchasable: true });
+  });
+
+  it('セール中（通常価格より安く、終了日時の前）だけ onSale にする', () => {
+    const at = new Date('2026-11-22T06:00:00Z');
+    expect(displayOffer({ ...offer, price_jpy: 29800, regular_price_jpy: 32800, sale_ends_at: null }, at)?.onSale).toBe(true);
+    expect(displayOffer({ ...offer, price_jpy: 29800, regular_price_jpy: 32800, sale_ends_at: '2026-11-23T00:00:00Z' }, at)?.onSale).toBe(true);
+    expect(displayOffer({ ...offer, price_jpy: 29800, regular_price_jpy: 32800, sale_ends_at: '2026-11-22T05:00:00Z' }, at)?.onSale).toBe(false);
+    expect(displayOffer({ ...offer, price_jpy: 32800, regular_price_jpy: 32800 }, at)?.onSale).toBe(false);
+    // 価格が古くて出さないときは赤字にもしない。
+    expect(displayOffer({ ...offer, price_jpy: 29800, regular_price_jpy: 32800 }, new Date('2026-11-25T00:00:00Z'))?.onSale).toBe(false);
+  });
+
+  it('次のチェックで価格を読めなかったら、前回のセール情報を残す（価格と対で残す）', () => {
+    const sale = nextOffer(null, base, { kind: 'found', offer: { ...parseJsonLdOffer(productPage())!, price_jpy: 29800, regular_price_jpy: 32800, sale_ends_at: null } }, t0);
+    expect(nextOffer(sale, base, { kind: 'error', detail: 'HTTP 503' }, t0)).toMatchObject({ price_jpy: 29800, regular_price_jpy: 32800 });
+    expect(nextOffer(sale, base, { kind: 'found', offer: parseJsonLdOffer(productPage())! }, t0)).toMatchObject({ price_jpy: 32800, regular_price_jpy: null, sale_ends_at: null });
   });
 
   it('販売終了は古くても販売終了のまま、購入不可', () => {
