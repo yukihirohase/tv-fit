@@ -7,11 +7,11 @@ Claude のデスクトップアプリで開くと、右上に「アプリとし�
 | タブ | 中身 | データ |
 | --- | --- | --- |
 | データ点検 | CMS の空欄・要確認の値・CSV との食い違い（下記） | 公開した `data/`（GitHub の `cms-snapshot` と `main` から毎朝集計） |
-| 検索流入 | Search Console のクリック・表示回数・CTR・掲載順位、日別推移、ページの種類別、デバイス別、キーワード・ページ別（伸びしろ・クリック減） | DB の `analytics/sc_*`（`tools/analytics/README.md`） |
-| アクセス | GA4 のセッション・チャネル・ページ・ストアへのクリック | DB の `analytics/ga_*` |
+| 検索流入 | Search Console のクリック・表示回数・CTR・掲載順位、日別推移、ページの種類別、デバイス別、キーワード・ページ別（伸びしろ・クリック減） | ファイル `analytics/sc_*.json`（`tools/analytics/README.md`） |
+| アクセス | GA4 のセッション・チャネル・ページ・ストアへのクリック | ファイル `analytics/ga_*.json` |
 | 報酬 | 準備中（バリューコマース） | |
 
-DB の `analytics` は閲覧できる人が読み、編集者（＝Claude が持ち主として）だけが書ける（`rules: [{path: "analytics", read: "view", write: "admin"}]`）。
+集計結果はアーティファクトのファイル `analytics/*.json` に置く（アーティファクトを開ける人だけが読める）。以前の置き場所の DB `analytics`（`rules: [{path: "analytics", read: "view", write: "admin"}]`）は、ファイルが1つも無いときの予備として読む。
 
 ## データ点検
 
@@ -24,10 +24,10 @@ tv-fit.com の CMS に登録されたテレビ・スタンド・適合情報に�
 ## データの流れ
 
 1. GitHub Actions「CMS snapshot」が CMS の全件（下書き・公開済み）を `cms-snapshot` ブランチに書き出す（毎日 4:00、CMS import の後、手動実行）。
-2. 毎朝の定期タスク（`tv-fit-search-console-daily`）が `git fetch origin main cms-snapshot` → `node tools/quality-dashboard/build-data.mjs tools/quality-dashboard/out` で集計し、`origin/main` の `tools/quality-dashboard/index.html` と `out/` をアーティファクトの `data/` として公開し直す。手動で公開し直すときも同じ。
+2. 毎朝の定期タスク（`tv-fit-search-console-daily`）が `git fetch origin main cms-snapshot` → `node tools/quality-dashboard/build-data.mjs tools/quality-dashboard/out` で集計し、claude-artifacts の `publish_files`（patch モード）で `out/` をアーティファクトの `data/` として公開する（ページ本体の index.html は送らないので変わらない）。手動で公開し直すときも同じ。ページを直したときは index.html だけを同じ方法で公開する。
    - 画面右上の「更新」ボタンは、公開済みの `data/` を読み直すだけ。アーティファクトの画面からは claude.ai 以外（GitHub など）へ通信できないため、GitHub を直接読むことはできない。
    - `build-data.mjs` は main の CSV を `origin/main` から読む（作業ツリーが別ブランチでもよい）。
-3. 修正依頼は Claude が ArtifactData で `requests`（本体）と `requests/<id>/chunks`（行）を読み、data/*.csv に反映して PR を作る。反映後に依頼の `status` を `applied`（見送りは `rejected`）にし、`note` に PR を書く。
+3. 修正依頼は Claude が claude-artifacts の DB ツール（`db_list`・`db_get`・`db_write`）で `requests`（本体）と `requests/<id>/chunks`（行）を読み、data/*.csv に反映して PR を作る。反映後に依頼の `status` を `applied`（見送りは `rejected`）にし、`note` に PR を書く。
 
 ## 反映方法の決まり（CMS import の制約）
 
