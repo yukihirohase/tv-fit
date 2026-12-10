@@ -6,11 +6,13 @@
 // - CMS の内容：cms-snapshot ブランチ（GitHub Actions「CMS snapshot」が毎日書き出す）。
 //   ブランチが無ければ main の data/*.csv で代用する（公開状態は空欄になる）。
 // - main の data/*.csv と CMS の食い違いを csv-diff.json にまとめる。
+// - 直近1か月に main で追加したテレビ・変わった適合情報を changes.json にまとめる（「自動化」タブ用、changes.mjs）。
 // - 出力ディレクトリの中身をアーティファクトの files として公開する。
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parse } from 'csv-parse/sync';
+import { buildChanges } from './changes.mjs';
 
 const out = resolve(process.argv[2] ?? 'tools/quality-dashboard/out');
 const root = resolve(import.meta.dirname, '../..');
@@ -64,4 +66,6 @@ for (const collection of collections) {
 for (const name of extras) writeFileSync(resolve(out, `${name}.csv`), local(`${name}.csv`));
 writeFileSync(resolve(out, 'csv-diff.json'), JSON.stringify(diff));
 writeFileSync(resolve(out, 'meta.json'), JSON.stringify(meta, null, 2));
-console.log(`出力: ${out}（${meta.source_kind === 'cms' ? 'CMS スナップショット' : 'main の CSV で代用'}、CSVとCMSの食い違い ${diff.length}件）`);
+const changes = buildChanges({ root, ref: MAIN });
+writeFileSync(resolve(out, 'changes.json'), JSON.stringify(changes));
+console.log(`出力: ${out}（${meta.source_kind === 'cms' ? 'CMS スナップショット' : 'main の CSV で代用'}、CSVとCMSの食い違い ${diff.length}件、直近1か月の追加テレビ ${changes.tv.length}件・適合情報の変更 ${changes.cp.length}件）`);
