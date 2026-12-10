@@ -19,6 +19,8 @@ const MONTHS = 25;          // API が参照できるのは今月と過去24か�
 const WINDOW_MONTHS = 5;    // 1回の期間は6か月まで。余裕を見て5か月ずつ
 const LIMIT = 1000;
 const DOC_BYTES = 240_000;  // DB の1文書は 256KiB まで
+// detail（商品）は field で指定したときだけ返るので、使う列を明示する
+const FIELDS = 'clickDate,orderDate,approvalDate,transactionOid,merchantName,programName,itemQuantity,itemPriceTotal,affilPaymentNet,affilPaymentTax,affilPayment,approvalStatus,approvalDeadline,device,updDate,detail';
 const STATUS = { P: 'pending', A: 'approved', C: 'rejected', I: 'billed' };
 
 async function credentials() {
@@ -74,7 +76,7 @@ const num = (v) => (v === null || v === undefined || v === '' ? '' : Number(v));
 async function fetchRange(tok, from, to) {
   const rows = [];
   for (let offset = 0; ; ) {
-    const q = new URLSearchParams({ criteria: 'o', from_date: from, to_date: to, approval_status: 'p,a,c,i', limit: String(LIMIT), offset: String(offset), sort: 'orderDate' });
+    const q = new URLSearchParams({ criteria: 'o', from_date: from, to_date: to, approval_status: 'p,a,c,i', limit: String(LIMIT), offset: String(offset), sort: 'orderDate', field: FIELDS });
     const j = await getJson(`${API}/report/v3/affiliate/transaction/?${q}`, tok);
     const rs = j.resultSet || {}, got = Array.isArray(rs.rowData) ? rs.rowData : [];
     rows.push(...got);
@@ -104,16 +106,18 @@ async function main() {
     const id = clean(r.transactionOid);
     if (id && seen.has(id)) continue;
     seen.add(id);
-    const detail = Array.isArray(r.detail) ? r.detail : [];
+    // detail は {items: {item: {...} または [...]}} の形
+    const raw = r.detail?.items?.item ?? r.detail?.item ?? r.detail;
+    const detail = (Array.isArray(raw) ? raw : raw && typeof raw === 'object' ? [raw] : []).filter((d) => d && typeof d === 'object');
     const items = detail.map((d) => clean(d.itemName)).filter(Boolean);
     rows.push([
       id, day(r.orderDate), day(r.clickDate), day(r.approvalDate), STATUS[String(r.approvalStatus || '').toUpperCase()] || clean(r.approvalStatus).toLowerCase(),
       clean(r.merchantName), clean(r.programName), items.join(' / ').slice(0, 300), detail.map((d) => clean(d.itemId || d.productId)).filter(Boolean).join(' / ').slice(0, 120),
-      num(r.itemQuantity), num(r.itemPriceTotal), num(r.affilPayment), num(r.affilPaymentNet), clean(r.device), day(r.approvalDeadline),
+      num(r.itemQuantity), num(r.itemPriceTotal), num(r.affilPayment), num(r.affilPaymentNet), clean(r.device), num(r.approvalDeadline),
     ]);
   }
   rows.sort((a, b) => (b[1] > a[1] ? 1 : b[1] < a[1] ? -1 : 0));
-  const cols = ['id', 'order_date', 'click_date', 'approval_date', 'status', 'merchant', 'program', 'items', 'item_ids', 'quantity', 'sales', 'reward', 'reward_net', 'device', 'deadline'];
+  const cols = ['id', 'order_date', 'click_date', 'approval_date', 'status', 'merchant', 'program', 'items', 'item_ids', 'quantity', 'sales', 'reward', 'reward_net', 'device', 'deadline_days'];
 
   let n = rows.length, doc;
   for (;;) {
