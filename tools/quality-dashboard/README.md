@@ -7,7 +7,7 @@ Claude のデスクトップアプリで開くと、右上に「アプリとし�
 | タブ | 中身 | データ |
 | --- | --- | --- |
 | データ点検 | CMS の空欄・要確認の値・CSV との食い違い（下記） | 公開した `data/`（GitHub の `cms-snapshot` と `main` から毎朝集計） |
-| 自動化 | 直近1か月に main に入った変更：PR ごとの内訳、追加したテレビ・ディスプレイ（日時・型番・インチ・発売日・質量・VESA）、変更された適合情報（日時・テレビとスタンドの組み合わせ・変更内容） | 公開した `data/changes.json`（`changes.mjs` が main の履歴から毎朝集計。各コミットの `data/televisions.csv`・`data/compatibility.csv` を1つ前と比べる。日時はマージした日時） |
+| 自動化 | 直近1か月に main に入った変更：PR ごとの内訳、追加したテレビ・ディスプレイ（日時・型番・インチ・発売日・質量・VESA）、変更された適合情報（日時・テレビとスタンドの組み合わせ・変更内容）。両方の表の右端に CMS の状態（公開・下書き・CMS に無い）をアイコンと文字で出す（CMS の書き出しから） | 公開した `data/changes.json`（`changes.mjs` が main の履歴から毎朝集計。各コミットの `data/televisions.csv`・`data/compatibility.csv` を1つ前と比べる。日時はマージした日時） |
 | 検索流入 | Search Console のクリック・表示回数・CTR・掲載順位、日別推移、ページの種類別、デバイス別、キーワード・ページ別（伸びしろ・クリック減） | ファイル `analytics/sc_*.json`（`tools/analytics/README.md`） |
 | アクセス | GA4 のセッション・チャネル・ページ・ストアへのクリック | ファイル `analytics/ga_*.json` |
 | 報酬 | 準備中（バリューコマース） | |
