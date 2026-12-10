@@ -1,14 +1,22 @@
 ---
 import Icon from './Icon.astro';
+import TvAmazonLink from './TvAmazonLink.astro';
 import type { Television } from '../lib/data';
 import type { TvOffer } from '../lib/tv-offers';
+import { tvAmazonPage } from '../lib/tv-amazon-links';
+import { mallMyLink, type VcIds } from '../lib/direct-affiliate';
 
 /**
  * 型番ページの見出し横：テレビ本体の商品画像（Yahoo!ショッピング）。
- * 画像が無いときは、画面サイズと VESA から描いた「背面の取付穴の配置」の図（概略）。どちらも描けなければ何も出さない。
+ * 画像が無いときは、画面サイズと VESA から描いた「背面の取付穴の配置」の図（概略）。
+ * Amazon の商品ページが登録済み（data/tv-amazon-links.csv）なら「Amazon で見る」リンクを添える（バリューコマースの MyLink）。
+ * Amazon の画像は使わない（PA-API が必要）。何も描けず Amazon も無ければ何も出さない。
  */
-interface Props { television: Television; offer: TvOffer | null }
-const { television: tv, offer } = Astro.props;
+interface Props { television: Television; offer: TvOffer | null; directIds?: VcIds | null | undefined; amazonPage?: string | null | undefined }
+const { television: tv, offer, directIds } = Astro.props;
+const amazonPage = Astro.props.amazonPage !== undefined ? Astro.props.amazonPage : tvAmazonPage(tv.id);
+const amazonAd = amazonPage ? mallMyLink('amazon', amazonPage, directIds) : null;
+const amazonHref = amazonAd?.affiliate_url ?? amazonPage;
 const name = `${tv.manufacturer} ${tv.model}`;
 const href = offer ? offer.affiliate_url ?? offer.item_url : null;
 const isAd = !!offer?.affiliate_url;
@@ -35,13 +43,15 @@ const vesa = tv.screen_inches !== null && tv.vesa_width_mm !== null && tv.vesa_h
     <figcaption>
       <span class="tv-visual-buy">
         <a href={href} target="_blank" rel={isAd ? 'sponsored nofollow noopener' : 'nofollow noopener'} data-mall-link="yahoo-tv" data-tv-id={tv.id}>このテレビを Yahoo!ショッピングで見る <Icon name="external" size={14}/></a>
-        {isAd && <span class="pr-label" title="アフィリエイト広告のリンクを含みます">PR</span>}
+        {isAd && !amazonAd && <span class="pr-label" title="アフィリエイト広告のリンクを含みます">PR</span>}
       </span>
+      {amazonHref && <TvAmazonLink href={amazonHref} televisionId={tv.id} sponsored={!!amazonAd} pr={!!amazonAd || isAd}/>}
       <span class="tv-visual-credit">画像：Yahoo!ショッピング</span>
     </figcaption>
     {isAd && offer.pv_img_url && <img class="ad-pixel" src={offer.pv_img_url} width="1" height="1" alt=""/>}
+    {amazonAd && <img class="ad-pixel" src={amazonAd.pv_img_url} width="1" height="1" alt=""/>}
   </figure>
-) : vesa && (
+) : vesa ? (
   <figure class="tv-visual tv-visual-vesa">
     <svg viewBox={`0 0 340 ${Math.ceil(vesa.y0 + vesa.h + 34)}`} role="img" aria-labelledby={`vesa-title-${tv.id}`}>
       <title id={`vesa-title-${tv.id}`}>{`${name} の背面の取付穴：横 ${tv.vesa_width_mm}mm × 縦 ${tv.vesa_height_mm}mm（${tv.screen_inches}型、概略）`}</title>
@@ -52,6 +62,12 @@ const vesa = tv.screen_inches !== null && tv.vesa_width_mm !== null && tv.vesa_h
       <text class="tv-visual-dim" x={vesa.left + vesa.vw + 10} y={vesa.top + vesa.vh / 2 + 4}>{tv.vesa_height_mm} mm</text>
       <text class="tv-visual-label" x="150" y={vesa.y0 + vesa.h + 24} text-anchor="middle">{`背面の取付穴（VESA） ${tv.screen_inches}型`}</text>
     </svg>
-    <figcaption><span class="tv-visual-credit">画面サイズとVESAから描いた概略図です。</span></figcaption>
+    <figcaption>{amazonHref && <TvAmazonLink href={amazonHref} televisionId={tv.id} sponsored={!!amazonAd} pr={!!amazonAd}/>}<span class="tv-visual-credit">画面サイズとVESAから描いた概略図です。</span></figcaption>
+    {amazonAd && <img class="ad-pixel" src={amazonAd.pv_img_url} width="1" height="1" alt=""/>}
+  </figure>
+) : amazonHref && (
+  <figure class="tv-visual tv-visual-links">
+    <figcaption><TvAmazonLink href={amazonHref} televisionId={tv.id} sponsored={!!amazonAd} pr={!!amazonAd}/></figcaption>
+    {amazonAd && <img class="ad-pixel" src={amazonAd.pv_img_url} width="1" height="1" alt=""/>}
   </figure>
 )}

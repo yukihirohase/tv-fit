@@ -48,6 +48,12 @@
 
 > **表示の優先順位（2026-12-10）**：代表として出す価格・画像は、価格を取れている販売店のうち **直販サイト ＞ Amazon ＞ 楽天市場 ＞ Yahoo!ショッピング** の順（`shopPriority`・`primaryOffer`・`offersByPriority`、`src/lib/offers.ts`）。同じ順位どうしは在庫あり・安い順。どこも価格が無いときは在庫の状態で選ぶ。商品画像も同じ順で最初に取れたもの。
 
+> **テレビ本体の Amazon ボタン（2026-12-10）**：型番ページの見出し横（テレビの画像、無ければ VESA の図）に「このテレビを Amazon で見る」を出す（`src/components/TvAmazonLink.astro`）。
+>
+> - 商品ページは `data/tv-amazon-links.csv`（`television_id,model,amazon_url`）。商品名に型番がそのまま含まれる新品の商品ページ（`/dp/ASIN/`）だけを登録する。セット品・海外版・中古だけの出品は使わない。見つからない機種は行を作らない（ボタンなし）。型番は `data/televisions.csv` と一致することをテストで確かめる。
+> - リンクはスタンドの Amazon ボタンと同じく MyLink で包む（`AMAZON_VC_PID`）。表示数計測タグと対で出し、「PR」は1つだけ。
+> - 画像は Yahoo!ショッピングのまま（Amazon の商品画像は PA-API 経由でしか使えないため）。
+
 ## 仕組み
 
 - Cloudflare の Cron Trigger（`wrangler.jsonc` の `triggers.crons`、6時間ごと）で `src/worker.ts` の `scheduled()` が動く。
