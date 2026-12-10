@@ -33,21 +33,21 @@ const yahooSale = displayOffer(yahooRecord, now);
 const rakutenRecord = shopOffers.find(item => item.shop === RAKUTEN_SHOP && item.last_success_at) ?? null;
 const rakutenSale = displayOffer(rakutenRecord, now);
 const mallPages = mallPagesFor(stand.id);
-interface MallButton { id:MallId; name:string; href:string; ad:boolean; pvImgUrl:string|null; price:number|null; availability:Availability|null }
+interface MallButton { id:MallId; name:string; href:string; ad:boolean; pvImgUrl:string|null; price:number|null; onSale:boolean; availability:Availability|null }
 const mallLinks: MallButton[] = malls.flatMap((mall): MallButton[] => {
   if (mall.id === 'yahoo' && yahooRecord && yahooSale) {
-    return [{ id: mall.id, name: mall.name, href: yahooSale.affiliateUrl ?? yahooRecord.url, ad: !!yahooSale.affiliateUrl, pvImgUrl: yahooSale.pvImgUrl, price: yahooSale.price_jpy, availability: yahooSale.availability }];
+    return [{ id: mall.id, name: mall.name, href: yahooSale.affiliateUrl ?? yahooRecord.url, ad: !!yahooSale.affiliateUrl, pvImgUrl: yahooSale.pvImgUrl, price: yahooSale.price_jpy, onSale: yahooSale.onSale, availability: yahooSale.availability }];
   }
   // 楽天市場：商品検索APIで取れていれば、その商品ページ（提携済みならアフィリエイトリンク）と価格・在庫。
   if (mall.id === 'rakuten' && rakutenRecord && rakutenSale) {
     const affiliate = mallMyLink(mall.id, rakutenRecord.url, directIds);
-    return [{ id: mall.id, name: mall.name, href: affiliate?.affiliate_url ?? rakutenRecord.url, ad: !!affiliate, pvImgUrl: affiliate?.pv_img_url ?? null, price: rakutenSale.price_jpy, availability: rakutenSale.availability }];
+    return [{ id: mall.id, name: mall.name, href: affiliate?.affiliate_url ?? rakutenRecord.url, ad: !!affiliate, pvImgUrl: affiliate?.pv_img_url ?? null, price: rakutenSale.price_jpy, onSale: rakutenSale.onSale, availability: rakutenSale.availability }];
   }
   const page = mallPages?.[mall.id] ?? null;
   if (!page) return [];
   // Amazon・楽天市場は、提携済み（シークレット設定済み）ならバリューコマース経由のアフィリエイトリンクにする。
   const affiliate = mallMyLink(mall.id, page, directIds);
-  return [{ id: mall.id, name: mall.name, href: affiliate?.affiliate_url ?? page, ad: !!affiliate, pvImgUrl: affiliate?.pv_img_url ?? null, price: null, availability: null }];
+  return [{ id: mall.id, name: mall.name, href: affiliate?.affiliate_url ?? page, ad: !!affiliate, pvImgUrl: affiliate?.pv_img_url ?? null, price: null, onSale: false, availability: null }];
 });
 const showMalls = status !== 'incompatible' && mallLinks.length > 0;
 // 「PR」は直販サイトのボタンの右に1つだけ出す。直販サイトがアフィリエイトでなくても、モール（Yahoo!）の
@@ -59,7 +59,7 @@ const mallPr = !showPurchase && showMalls && mallLinks.some(link => link.ad);
 <div class="product-buy">
 {sale && status !== 'incompatible' && <div class:list={['offer-info', `offer-${sale.availability}`]}>
   <span class="offer-availability">{availabilityLabels[sale.availability]}</span>
-  {sale.price_jpy !== null && <strong class="offer-price">¥{sale.price_jpy.toLocaleString('ja-JP')}<small>（税込）</small></strong>}
+  {sale.price_jpy !== null && <strong class:list={['offer-price', sale.onSale && 'price-sale']} title={sale.onSale ? 'セール価格' : undefined}>¥{sale.price_jpy.toLocaleString('ja-JP')}<small>（税込）</small></strong>}
   <span class="offer-meta">{sale.shopName}{sale.priceAt && `・${sale.priceAt}`}</span>
   {sale.availability === 'discontinued' && <span class="offer-meta">販売先で販売終了を確認しました。</span>}
 </div>}
@@ -72,7 +72,7 @@ const mallPr = !showPurchase && showMalls && mallLinks.some(link => link.ad);
   <div class="mall-row">{mallLinks.map(link => <span class="mall-item">
     <a class="mall-button" href={link.href} target="_blank" rel={link.ad ? 'sponsored nofollow noopener' : 'nofollow noopener'} data-mall-link={link.id} data-placement={placement} data-tv-id={television.id} data-stand-id={stand.id} data-status={status}>
       <span>{link.name}</span>
-      {link.price !== null ? <small class="mall-price"><span>¥{link.price.toLocaleString('ja-JP')}</span>{link.availability && link.availability !== 'unknown' && <span>・{availabilityLabels[link.availability]}</span>}</small> : null}
+      {link.price !== null ? <small class="mall-price"><span class:list={[link.onSale && 'price-sale']}>¥{link.price.toLocaleString('ja-JP')}</span>{link.availability && link.availability !== 'unknown' && <span>・{availabilityLabels[link.availability]}</span>}</small> : null}
     </a>
     {pixels && link.ad && link.pvImgUrl && <img class="ad-pixel" src={link.pvImgUrl} width="1" height="1" alt=""/>}
   </span>)}</div>

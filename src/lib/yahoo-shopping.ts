@@ -28,6 +28,8 @@ export interface YahooHit {
   code?: unknown;
   url?: unknown;
   price?: unknown;
+  /** 通常価格・セール価格・セール期間（UNIX 秒）。セールでなければ discountedPrice などは null。 */
+  priceLabel?: { defaultPrice?: unknown; discountedPrice?: unknown; periodStart?: unknown; periodEnd?: unknown } | null;
   inStock?: unknown;
   image?: YahooImage;
   exImage?: { url?: unknown };
@@ -71,15 +73,40 @@ export function matchYahooHit(hits: readonly YahooHit[], sku: string, seller = Y
     && (hit.seller?.sellerId === undefined || hit.seller.sellerId === seller)) ?? null;
 }
 
+const yen = (value: unknown): number | null => {
+  const raw = typeof value === 'number' ? value : typeof value === 'string' && value.trim() ? Number(value) : Number.NaN;
+  return Number.isFinite(raw) && raw > 0 && raw < 10_000_000 ? Math.round(raw) : null;
+};
+const epochSeconds = (value: unknown): number | null => {
+  const raw = typeof value === 'number' ? value : typeof value === 'string' && /^\d+$/u.test(value.trim()) ? Number(value) : Number.NaN;
+  return Number.isFinite(raw) && raw > 0 ? raw * 1000 : null;
+};
+
+/**
+ * セール中なら通常価格と終了日時。セール価格（discountedPrice）があり、表示価格が通常価格（defaultPrice）より安く、
+ * セール期間中のときだけ。
+ */
+function yahooSale(hit: YahooHit, price: number | null, now: Date): { regular: number; endsAt: string | null } | null {
+  const label = hit.priceLabel;
+  if (!label || price === null || yen(label.discountedPrice) === null) return null;
+  const regular = yen(label.defaultPrice);
+  if (regular === null || regular <= price) return null;
+  const start = epochSeconds(label.periodStart), end = epochSeconds(label.periodEnd);
+  if ((start !== null && now.getTime() < start) || (end !== null && now.getTime() >= end)) return null;
+  return { regular, endsAt: end !== null ? new Date(end).toISOString() : null };
+}
+
 /** 1件の検索結果を、保存する販売情報の形にする。価格は税込。 */
-export function yahooHitOffer(hit: YahooHit, credentials: Pick<YahooCredentials, 'vcSid' | 'vcPid'> = {}): ParsedOffer & { url: string | null } {
-  const raw = typeof hit.price === 'number' ? hit.price : typeof hit.price === 'string' ? Number(hit.price) : Number.NaN;
-  const price_jpy = Number.isFinite(raw) && raw > 0 && raw < 10_000_000 ? Math.round(raw) : null;
+export function yahooHitOffer(hit: YahooHit, credentials: Pick<YahooCredentials, 'vcSid' | 'vcPid'> = {}, now: Date = new Date()): ParsedOffer & { url: string | null } {
+  const price_jpy = yen(hit.price);
+  const sale = yahooSale(hit, price_jpy, now);
   const url = httpsUrl(hit.url, ITEM_HOST);
   const affiliate = url ? vcAffiliate(url, credentials.vcSid, credentials.vcPid) : null;
   return {
     url,
     price_jpy,
+    regular_price_jpy: sale?.regular ?? null,
+    sale_ends_at: sale?.endsAt ?? null,
     availability: hit.inStock === true ? 'in_stock' : hit.inStock === false ? 'out_of_stock' : 'unknown',
     image_url: httpsUrl(hit.exImage?.url) ?? httpsUrl(hit.image?.medium) ?? httpsUrl(hit.image?.small),
     mpn: typeof hit.code === 'string' ? hit.code.replace(/^[^_]+_/u, '').toUpperCase() : null,

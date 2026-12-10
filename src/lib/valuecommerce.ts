@@ -27,6 +27,13 @@ export interface VcItem {
   modelCode?: unknown;
   productCode?: unknown;
   price?: unknown;
+  /** セール価格とセール期間（仕様の vc:sale_price・vc:sale_start_date・vc:sale_end_date。日時は YYYYMMDDhhmm）。 */
+  sale_price?: unknown;
+  sale_start_date?: unknown;
+  sale_end_date?: unknown;
+  salePrice?: unknown;
+  saleStartDate?: unknown;
+  saleEndDate?: unknown;
   stock?: unknown;
   imageFree?: VcImage;
   imageLarge?: VcImage;
@@ -117,10 +124,41 @@ export function vcDescription(value: unknown): string | null {
   return text ? text.slice(0, 400) : null;
 }
 
-export function vcItemOffer(item: VcItem): ParsedOffer {
+/**
+ * 商品APIの日時（YYYYMMDD または YYYYMMDDhhmm、日本時間）を Date にする。空なら null、読めなければ undefined。
+ */
+function vcDate(value: unknown): Date | null | undefined {
+  if (value === undefined || value === null || (typeof value === 'string' && !value.trim())) return null;
+  const digits = String(value).replace(/\D/gu, '');
+  const match = /^(\d{4})(\d{2})(\d{2})(?:(\d{2})(\d{2}))?/u.exec(digits);
+  if (!match) return undefined;
+  const [, y, mo, d, h = '00', mi = '00'] = match;
+  const date = new Date(`${y}-${mo}-${d}T${h}:${mi}:00+09:00`);
+  return Number.isFinite(date.getTime()) ? date : undefined;
+}
+
+/**
+ * セール中なら { セール価格, 通常価格, 終了日時 }。セール価格が通常価格より安く、期間中（期間が無ければ期間の制限なし）のときだけ。
+ * 期間が読めない値なら、終わったセールを出さないようセールとみなさない。
+ */
+function vcSale(item: VcItem, now: Date): { price: number; regular: number; endsAt: string | null } | null {
+  const regular = priceOf(item.price);
+  const sale = priceOf(item.sale_price ?? item.salePrice);
+  if (regular === null || sale === null || sale >= regular) return null;
+  const start = vcDate(item.sale_start_date ?? item.saleStartDate);
+  const end = vcDate(item.sale_end_date ?? item.saleEndDate);
+  if (start === undefined || end === undefined) return null;
+  if ((start && now < start) || (end && now >= end)) return null;
+  return { price: sale, regular, endsAt: end ? end.toISOString() : null };
+}
+
+export function vcItemOffer(item: VcItem, now: Date = new Date()): ParsedOffer {
   const stock = typeof item.stock === 'string' ? item.stock.trim() : '';
+  const sale = vcSale(item, now);
   return {
-    price_jpy: priceOf(item.price),
+    price_jpy: sale?.price ?? priceOf(item.price),
+    regular_price_jpy: sale?.regular ?? null,
+    sale_ends_at: sale?.endsAt ?? null,
     availability: stockMap[stock] ?? 'unknown',
     image_url: secureUrl(item.imageFree?.url) ?? secureUrl(item.imageLarge?.url) ?? secureUrl(item.imageSmall?.url),
     mpn: typeof item.modelCode === 'string' && item.modelCode.trim() ? item.modelCode.trim() : null,
