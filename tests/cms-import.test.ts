@@ -44,6 +44,24 @@ describe('validated CSV import into EmDash', () => {
     expect(body.locale).toBe('ja');
     expect(JSON.stringify(body)).not.toContain('private-test-token');
   });
+  it('with publish, publishes each new entry right after creating it, in plan order', async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const fetch = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      calls.push({ url: String(input), init: init ?? {} });
+      return Response.json({ success: true, data: { item: { id: `cms-${calls.length}` } } }, { status: 201 });
+    }) as unknown as typeof globalThis.fetch;
+    const create = buildImportPlan(fixtures).create;
+    const tv = create.find(item => item.collection === 'televisions')!;
+    const compat = create.find(item => item.collection === 'compatibility')!;
+    expect(await applyImportPlan({ create: [tv, compat] }, { origin: 'https://cms.example.org', token: 'test-token', fetch, writeIntervalMs: 0 }, true)).toBe(2);
+    expect(calls.map(call => `${call.init.method} ${new URL(call.url).pathname}`)).toEqual([
+      'POST /_emdash/api/content/televisions',
+      'POST /_emdash/api/content/televisions/cms-1/publish',
+      'POST /_emdash/api/content/compatibility',
+      'POST /_emdash/api/content/compatibility/cms-3/publish',
+    ]);
+    expect(JSON.parse(String(calls[0]!.init.body)).status).toBe('draft');
+  });
   it('preflights every page and collection before deciding what can be created', async () => {
     const calls: URL[] = [];
     const fetch = vi.fn(async (input: string | URL | Request) => {
