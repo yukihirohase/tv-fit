@@ -57,6 +57,10 @@ header.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-it
 .pill.info { background: var(--info-soft); color: var(--info); }
 .pill.ok { background: var(--ok-soft); color: var(--ok); }
 .pill.plain { background: var(--soft); color: var(--muted); }
+.cms-st { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; white-space: nowrap; color: var(--muted); }
+.cms-st svg { width: 14px; height: 14px; flex: none; }
+.cms-st.pub svg { color: var(--ok); }
+.cms-st.draft svg { color: var(--warn); }
 .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
 table { border-collapse: collapse; width: 100%; font-size: 13px; }
 th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -671,6 +675,7 @@ function buildContext(data) {
   const ratios = data.televisions.map(r => num(r.weight_kg) / (num(r.screen_inches) ** 2)).filter(x => x > 0 && isFinite(x)).sort((a, b) => a - b);
   return {
     tvs, stands, compatCount,
+    compat: new Map(data.compatibility.map(r => [r.television_id + '|' + r.stand_id, r])),
     weightMedian: ratios.length ? ratios[Math.floor(ratios.length / 2)] : null,
     details: new Map(data.details.map(r => [r.television_id, r])),
     specs: new Map(data.specs.map(r => [r.stand_id, r])),
@@ -1270,6 +1275,19 @@ function standName(id) {
   const s = state.ctx && state.ctx.stands.get(id);
   return s ? { maker: s.manufacturer, name: s.sku } : { maker: '', name: id };
 }
+// CMS の下書き・公開の状態（データ点検で読んだ CMS の書き出しから）。色だけに頼らずアイコンと文字で示す
+const CMS_ICON = {
+  pub: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.8 8.2l2.1 2.1 4.3-4.4" fill="none" stroke="var(--panel)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  draft: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 1.9"/><path d="M5.6 10.4l.4-1.7 3.6-3.6 1.3 1.3-3.6 3.6z" fill="currentColor"/></svg>',
+  none: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.2 8h5.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+};
+function cmsCell(row) {
+  if (!state.ctx || !state.meta || state.meta.source_kind !== 'cms') return '<span class="muted">—</span>';
+  if (!row) return `<span class="cms-st none" title="CMS の書き出しに無い（削除済み、またはまだ取り込まれていない）">${CMS_ICON.none}CMS に無い</span>`;
+  if (row.cms_status === 'published') return `<span class="cms-st pub" title="CMS で公開済み">${CMS_ICON.pub}公開</span>`;
+  if (row.cms_status === 'draft') return `<span class="cms-st draft" title="CMS で下書きのまま（未公開）">${CMS_ICON.draft}下書き</span>`;
+  return `<span class="cms-st none">${CMS_ICON.none}${esc(row.cms_status || '不明')}</span>`;
+}
 function prLink(c) {
   return c && c.pr ? `<a href="${REPO_URL}/pull/${c.pr}" class="mono">#${c.pr}</a>` : `<span class="mono muted">${esc(c ? c.sha : '')}</span>`;
 }
@@ -1328,12 +1346,12 @@ function renderAuTv() {
     .sort((a, b) => String(C[b.ci].date).localeCompare(String(C[a.ci].date)) || String(a.maker).localeCompare(String(b.maker), 'ja') || String(a.model).localeCompare(String(b.model)));
   $('au-tv-count').textContent = `${list.length.toLocaleString()}機種`;
   const dash = '<span class="muted">—</span>';
-  $('au-tv').innerHTML = `<thead><tr><th>日時</th><th>メーカー</th><th>型番</th><th class="num">インチ</th><th>発売日</th><th class="num">質量kg</th><th>VESA</th><th>PR</th></tr></thead><tbody>${list.slice(0, AU.tvShown).map(x => `<tr>
+  $('au-tv').innerHTML = `<thead><tr><th>日時</th><th>メーカー</th><th>型番</th><th class="num">インチ</th><th>発売日</th><th class="num">質量kg</th><th>VESA</th><th>PR</th><th>CMS</th></tr></thead><tbody>${list.slice(0, AU.tvShown).map(x => `<tr>
     <td class="mono" style="white-space:nowrap">${esc(fmtDay(C[x.ci].date))}</td><td>${esc(x.maker)}</td>
     <td class="mono">${esc(x.model)}${x.gone ? ' <span class="pill plain">今は無い</span>' : ''}</td>
     <td class="num">${blank(x.inch) ? dash : esc(x.inch)}</td><td class="mono" style="white-space:nowrap">${blank(x.release) ? dash : esc(x.release)}</td>
     <td class="num">${blank(x.weight) ? dash : esc(x.weight)}</td><td class="mono" style="white-space:nowrap">${blank(x.vw) && blank(x.vh) ? dash : `${esc(x.vw || '—')}×${esc(x.vh || '—')}`}</td>
-    <td>${prLink(C[x.ci])}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">該当するテレビはありません。</td></tr>'}</tbody>`;
+    <td>${prLink(C[x.ci])}</td><td>${cmsCell(state.ctx && state.ctx.tvs.get(x.id))}</td></tr>`).join('') || '<tr><td colspan="9" class="muted">該当するテレビはありません。</td></tr>'}</tbody>`;
   $('au-tv-more').hidden = list.length <= AU.tvShown;
 }
 function renderAuCp() {
@@ -1353,13 +1371,13 @@ function renderAuCp() {
   }
   list.sort((a, b) => String(C[b.r[0]].date).localeCompare(String(C[a.r[0]].date)) || a.r[2].localeCompare(b.r[2]) || a.r[3].localeCompare(b.r[3]));
   $('au-cp-count').textContent = `${list.length.toLocaleString()}件`;
-  $('au-cp').innerHTML = `<thead><tr><th>日時</th><th>テレビ</th><th>スタンド・金具</th><th>変更内容</th><th>PR</th></tr></thead><tbody>${list.slice(0, AU.cpShown).map(({ r, tv, st }) => {
+  $('au-cp').innerHTML = `<thead><tr><th>日時</th><th>テレビ</th><th>スタンド・金具</th><th>変更内容</th><th>PR</th><th>CMS</th></tr></thead><tbody>${list.slice(0, AU.cpShown).map(({ r, tv, st }) => {
     const ch = cpChange(r);
     return `<tr><td class="mono" style="white-space:nowrap">${esc(fmtDay(C[r[0]].date))}</td>
       <td><span class="muted small">${esc(tv.maker)}</span> <span class="mono">${esc(tv.name)}</span></td>
       <td><span class="muted small">${esc(st.maker)}</span> <span class="mono">${esc(st.name)}</span></td>
-      <td><span class="pill ${ch.cls}">${esc(ch.text)}</span></td><td>${prLink(C[r[0]])}</td></tr>`;
-  }).join('') || '<tr><td colspan="5" class="muted">該当する変更はありません。</td></tr>'}</tbody>`;
+      <td><span class="pill ${ch.cls}">${esc(ch.text)}</span></td><td>${prLink(C[r[0]])}</td><td>${cmsCell(state.ctx && state.ctx.compat.get(r[2] + '|' + r[3]))}</td></tr>`;
+  }).join('') || '<tr><td colspan="6" class="muted">該当する変更はありません。</td></tr>'}</tbody>`;
   $('au-cp-more').hidden = list.length <= AU.cpShown;
 }
 function wireAu() {
