@@ -1,7 +1,7 @@
 <title>TV FIT ダッシュボード</title>
 <meta name="claude:search" content="テレビとスタンド・壁掛け金具の適合情報サイトの運営ダッシュボード。データ点検、自動化、検索流入、アクセス、報酬のタブを切り替えて見る。自動化タブでは直近1か月に追加したテレビと変わった適合情報を一覧で確かめられる。データ点検では健康状態を色分けの横棒グラフで示し、点検項目別・メーカー別の件数から該当行の一覧に絞り込める。">
 <meta name="claude:viewport-fit-sides" content="cover">
-<script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -220,6 +220,7 @@ code { font-family: var(--mono); font-size: 12px; background: var(--soft); paddi
     <nav class="views" role="tablist" aria-label="画面">
       <a href="#data" id="tab-data" role="tab" aria-controls="view-data">データ点検</a>
       <a href="#automation" id="tab-automation" role="tab" aria-controls="view-automation">自動化</a>
+      <a href="#merge" id="tab-merge" role="tab" aria-controls="view-merge">マージ</a>
       <a href="#search" id="tab-search" role="tab" aria-controls="view-search">検索流入</a>
       <a href="#traffic" id="tab-traffic" role="tab" aria-controls="view-traffic">アクセス</a>
       <a href="#revenue" id="tab-revenue" role="tab" aria-controls="view-revenue">報酬</a>
@@ -367,6 +368,28 @@ code { font-family: var(--mono); font-size: 12px; background: var(--soft); paddi
         <div class="toolbar"><button id="au-cp-more" type="button">さらに表示</button></div>
       </section>
     </div>
+  </div>
+
+  <div class="view" id="view-merge" role="tabpanel" aria-labelledby="tab-merge" hidden>
+    <div class="view-head">
+      <div style="display:grid;gap:4px">
+        <h2>マージできていない PR</h2>
+        <div class="muted small">GitHub の yukihirohase/tv-fit で開いたままの PR。CI が通ったものはここからマージできる。<b>main へのマージ＝本番（tv-fit.com）への公開</b>。</div>
+      </div>
+      <div class="top-right">
+        <div class="refresh-row">
+          <span id="mg-msg" class="small muted" role="status" aria-live="polite"></span>
+          <button id="mg-reload" type="button" hidden>GitHub から読み直す</button>
+        </div>
+        <div class="source" id="mg-source"></div>
+      </div>
+    </div>
+    <section class="panel" id="mg-gate"></section>
+    <section class="panel" id="mg-body" hidden aria-labelledby="mg-h">
+      <div class="panel-head"><h2 id="mg-h">開いている PR</h2><span class="muted small" id="mg-count"></span></div>
+      <div class="table-scroll"><table id="mg-list"></table></div>
+      <div class="muted small" style="margin-top:8px">マージは「Squash and merge」で行い、マージ後にブランチを消す。読み込んだあとに PR が更新されていたら、マージは中止される（読み直してから押し直す）。</div>
+    </section>
   </div>
 
   <div class="view" id="view-search" role="tabpanel" aria-labelledby="tab-search" hidden>
@@ -1219,7 +1242,7 @@ async function boot() {
   }
 }
 /* ---------- 画面の切り替え ---------- */
-const VIEWS = ['data', 'automation', 'search', 'traffic', 'revenue'];
+const VIEWS = ['data', 'automation', 'merge', 'search', 'traffic', 'revenue'];
 function showView(name) {
   if (!VIEWS.includes(name)) name = 'data';
   for (const v of VIEWS) {
@@ -1229,6 +1252,7 @@ function showView(name) {
     tab.tabIndex = v === name ? 0 : -1;
   }
   if (name === 'automation') { if (!AU.data && !AU.loading) loadAu(); else renderAu(); }
+  if (name === 'merge') mgOpen();
   if (name === 'search') renderSc();
   if (name === 'traffic') renderGa();
   if (name === 'revenue') renderVc();
@@ -2163,8 +2187,163 @@ function wireVc() {
   $('vc-reload').addEventListener('click', loadSc);
 }
 
+/* ---------- マージ（開いている PR を GitHub CLI でマージ） ----------
+   GitHub への通信はアーティファクトでは止められるので、インストールしたデスクトップアプリで
+   「full-access」を許可してもらい、この PC の gh コマンド（ログイン済み）で一覧の取得とマージを行う。
+   PR 番号は数字、コミットは40桁の16進だけを受け付けてからコマンドに入れる。 */
+const MG_REPO = 'yukihirohase/tv-fit';
+const MG = { desktop: undefined, ready: false, state: 'init', prs: null, at: null, busy: new Set(), confirm: null, note: {}, err: '' };
+async function mgRun(cmd, timeout = 90000) {
+  if (MG.run) return MG.run(cmd); // 手元の確認用
+  return MG.desktop.childProcess.exec(cmd, { timeout });
+}
+function mgChecks(pr) {
+  const list = (pr.statusCheckRollup || []).map(c => {
+    const name = c.name || c.context || '';
+    let st;
+    if (c.__typename === 'StatusContext') st = c.state === 'SUCCESS' ? 'pass' : (c.state === 'PENDING' || c.state === 'EXPECTED') ? 'pending' : 'fail';
+    else if (c.status !== 'COMPLETED') st = 'pending';
+    else st = ['SUCCESS', 'SKIPPED', 'NEUTRAL'].includes(c.conclusion) ? 'pass' : 'fail';
+    const run = String(c.detailsUrl || c.targetUrl || '').match(/\/actions\/runs\/(\d+)/);
+    return { name, st, run: run ? run[1] : null, event: c.workflowName || '' };
+  });
+  const fail = list.filter(c => c.st === 'fail'), pend = list.filter(c => c.st === 'pending');
+  return { list, overall: !list.length ? 'none' : fail.length ? 'fail' : pend.length ? 'pending' : 'pass', fail, pend };
+}
+function mgBlockers(pr, ck) {
+  const b = [];
+  if (pr.isDraft) b.push('下書きの PR');
+  if (pr.mergeable === 'CONFLICTING') b.push('main と競合している');
+  else if (pr.mergeable !== 'MERGEABLE') b.push('マージできるか GitHub が確認中');
+  if (ck.overall === 'fail') b.push('CI が失敗');
+  else if (ck.overall === 'pending') b.push('CI の実行中');
+  else if (ck.overall === 'none') b.push('CI の結果が無い');
+  return b;
+}
+async function mgLoad() {
+  MG.state = 'loading'; MG.err = ''; $('mg-msg').textContent = 'GitHub から読み込んでいます…'; mgRender();
+  try {
+    const fields = 'number,title,url,headRefName,headRefOid,isDraft,mergeable,mergeStateStatus,createdAt,updatedAt,author,additions,deletions,changedFiles,statusCheckRollup';
+    const r = await mgRun(`gh pr list --repo ${MG_REPO} --state open --limit 50 --json ${fields}`);
+    if (r.code !== 0) throw new Error((r.stderr || r.stdout || '').trim() || `gh が終了コード ${r.code} で止まりました`);
+    MG.prs = JSON.parse(r.stdout || '[]'); MG.at = new Date().toISOString(); MG.state = 'loaded'; MG.confirm = null;
+    $('mg-msg').textContent = '';
+  } catch (e) {
+    MG.state = 'error'; MG.err = String((e && e.message) || e); $('mg-msg').textContent = '';
+  }
+  mgRender();
+}
+async function mgMerge(n) {
+  const pr = (MG.prs || []).find(p => p.number === n);
+  if (!pr || !Number.isInteger(n) || !/^[0-9a-f]{40}$/.test(pr.headRefOid)) return;
+  MG.busy.add(n); MG.confirm = null; MG.note[n] = { cls: 'muted', text: 'マージしています…' }; mgRender();
+  try {
+    const r = await mgRun(`gh pr merge ${n} --repo ${MG_REPO} --squash --delete-branch --match-head-commit ${pr.headRefOid}`, 120000);
+    if (r.code !== 0) throw new Error((r.stderr || r.stdout || '').trim() || `終了コード ${r.code}`);
+    MG.note[n] = { cls: 'ok', text: 'マージしました。本番への反映（Cloudflare のビルドとデプロイ）が始まります。' };
+    MG.merged = (MG.merged || []).concat([{ number: n, title: pr.title, url: pr.url, at: new Date().toISOString() }]);
+  } catch (e) {
+    MG.note[n] = { cls: 'error', text: `マージできませんでした：${String((e && e.message) || e).slice(0, 300)}` };
+  }
+  MG.busy.delete(n);
+  await mgLoad();
+}
+async function mgRerun(n) {
+  const pr = (MG.prs || []).find(p => p.number === n); if (!pr) return;
+  const runs = [...new Set(mgChecks(pr).fail.map(c => c.run).filter(x => /^\d+$/.test(x || '')))];
+  if (!runs.length) return;
+  MG.busy.add(n); MG.note[n] = { cls: 'muted', text: '失敗した CI を再実行しています…' }; mgRender();
+  const errs = [];
+  for (const id of runs) {
+    try { const r = await mgRun(`gh run rerun ${id} --failed --repo ${MG_REPO}`); if (r.code !== 0) errs.push((r.stderr || '').trim()); }
+    catch (e) { errs.push(String((e && e.message) || e)); }
+  }
+  MG.note[n] = errs.length ? { cls: 'error', text: `再実行できませんでした：${errs.join(' / ').slice(0, 300)}` } : { cls: 'ok', text: '失敗した CI を再実行しました。数分後に「GitHub から読み直す」で結果を確かめてください。' };
+  MG.busy.delete(n); await mgLoad();
+}
+async function mgOpen() {
+  if (MG.state === 'init' || MG.state === 'gate') await mgGate();
+  mgRender();
+}
+async function mgGate() {
+  // マージはデスクトップアプリの中だけ。許可済みならすぐ読み込む
+  if (MG.run) { MG.ready = true; if (MG.state !== 'loaded') await mgLoad(); return; }
+  const d = MG.desktop;
+  if (d === undefined && window.claude && window.claude.use) { MG.state = 'gate'; MG.gate = 'checking'; return; }
+  if (!d || !d.childProcess) { MG.state = 'gate'; MG.gate = d && d.install ? 'install' : 'nodesktop'; return; }
+  let st = 'prompt';
+  try { st = await d.permissions.state('full-access'); } catch {}
+  if (st === 'granted') { MG.ready = true; if (MG.state !== 'loaded') await mgLoad(); return; }
+  MG.state = 'gate'; MG.gate = st; // prompt / denied / unavailable
+}
+function mgRender() {
+  const gate = $('mg-gate'), body = $('mg-body');
+  $('mg-reload').hidden = !MG.ready;
+  if (!MG.ready) {
+    body.hidden = true; gate.hidden = false;
+    const g = MG.gate;
+    if (g === 'checking') gate.innerHTML = '<div class="muted">この画面でコマンドを使えるか確かめています…</div>';
+    else if (g === 'prompt') gate.innerHTML = '<div class="empty"><h2>この PC のコマンドを使う許可が必要です</h2><p class="muted" style="margin:0 0 10px">PR の一覧とマージは、この PC の GitHub CLI（gh）で行います。下のボタンを押すと、デスクトップアプリが「プログラムの実行とファイルの変更」の許可を求めます。</p><button type="button" id="mg-allow" class="primary">許可して PR を読み込む</button></div>';
+    else if (g === 'denied') gate.innerHTML = '<div class="empty"><h2>コマンドの実行が許可されていません</h2><p class="muted" style="margin:0 0 10px">アプリの「権限」で full-access を許可すると、ここから PR をマージできます。</p><button type="button" id="mg-manage">権限の設定を開く</button></div>';
+    else if (g === 'unavailable') gate.innerHTML = '<div class="empty"><h2>いまはコマンドを実行できません</h2><p class="muted" style="margin:0">アプリがサインイン中か、別の組織が選ばれている可能性があります。少し待ってからこのタブを開き直してください。</p></div>';
+    else gate.innerHTML = `<div class="empty"><h2>マージはデスクトップアプリで行います</h2><p class="muted" style="margin:0">GitHub への操作はこの PC の gh コマンドで行うため、Claude のデスクトップアプリで「アプリとしてインストール」したダッシュボードを開いてください。${g === 'install' ? '右上の「アプリとしてインストール」から入れられます。' : ''}ブラウザでは PR のページ（<a href="https://github.com/${MG_REPO}/pulls">GitHub の PR 一覧</a>）から操作できます。</p></div>`;
+    return;
+  }
+  if (MG.state === 'error' && !MG.prs) {
+    body.hidden = true; gate.hidden = false;
+    gate.innerHTML = `<div class="empty"><h2>PR を読み込めませんでした</h2><p class="muted" style="margin:0 0 6px">gh がインストールされ、ログインしているか確かめてください（PowerShell で <code>gh auth status</code>）。</p><pre class="small" style="white-space:pre-wrap;margin:0">${esc(MG.err.slice(0, 600))}</pre></div>`;
+    return;
+  }
+  if (!MG.prs) { body.hidden = true; gate.hidden = false; gate.innerHTML = '<div class="muted">GitHub から読み込んでいます…</div>'; return; }
+  gate.hidden = !(MG.merged && MG.merged.length) && MG.state !== 'error';
+  gate.innerHTML = (MG.state === 'error' ? `<div class="pill error" style="white-space:normal">読み直せませんでした：${esc(MG.err.slice(0, 300))}</div>` : '')
+    + (MG.merged && MG.merged.length ? `<div class="small">このウィンドウでマージした PR：${MG.merged.map(m => `<a href="${esc(m.url)}" class="mono">#${m.number}</a> ${esc(m.title)}`).join('、')}</div>` : '');
+  body.hidden = false;
+  $('mg-source').innerHTML = MG.at ? `<span>読み込み <b class="mono">${esc(fmtTime(MG.at))}</b></span>` : '';
+  const prs = MG.prs.slice().sort((a, b) => a.number - b.number);
+  $('mg-count').textContent = `${prs.length}件`;
+  const ckPill = { pass: ['ok', 'CI 通過'], fail: ['error', 'CI 失敗'], pending: ['warn', 'CI 実行中'], none: ['plain', 'CI なし'] };
+  $('mg-list').innerHTML = `<thead><tr><th>PR</th><th>内容</th><th>CI・状態</th><th>操作</th></tr></thead><tbody>${prs.map(pr => {
+    const ck = mgChecks(pr), bl = mgBlockers(pr, ck), busy = MG.busy.has(pr.number), note = MG.note[pr.number];
+    const [pc, pt] = ckPill[ck.overall];
+    const ckTitle = ck.list.map(c => `${c.name}: ${c.st === 'pass' ? '通過' : c.st === 'fail' ? '失敗' : '実行中'}`).join('\n');
+    let ops;
+    if (busy) ops = '<span class="muted small">処理中…</span>';
+    else if (MG.confirm === pr.number) ops = `<div style="display:grid;gap:6px"><span class="small"><b>本番（tv-fit.com）に公開されます。</b>マージしますか？</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="primary" data-act="do" data-n="${pr.number}">マージする</button><button type="button" data-act="cancel">やめる</button></span></div>`;
+    else if (!bl.length) ops = `<button type="button" class="primary" data-act="ask" data-n="${pr.number}">マージ</button>`;
+    else ops = (ck.overall === 'fail' && ck.fail.some(c => c.run) ? `<button type="button" data-act="rerun" data-n="${pr.number}">失敗した CI を再実行</button>` : '<button type="button" disabled>マージ</button>');
+    return `<tr>
+      <td><a href="${esc(pr.url)}" class="mono">#${pr.number}</a></td>
+      <td style="min-width:220px"><div>${esc(pr.title)}</div><div class="muted small"><span class="mono">${esc(pr.headRefName)}</span> ・ ${esc(fmtDay(pr.createdAt))} 作成 ・ ${pr.changedFiles}ファイル <span style="color:var(--ok)">+${pr.additions}</span> <span style="color:var(--err)">−${pr.deletions}</span></div>${note ? `<div class="small" style="margin-top:4px;color:var(--${note.cls === 'ok' ? 'ok' : note.cls === 'error' ? 'err' : 'muted'})">${esc(note.text)}</div>` : ''}</td>
+      <td style="min-width:9em"><span class="pill ${pc}" title="${esc(ckTitle)}">${pt}</span>${ck.fail.length ? `<div class="muted small">${esc(ck.fail.map(c => c.name).join('・'))}</div>` : ''}<div style="margin-top:4px">${bl.length ? bl.map(x => `<div class="small">${esc(x)}</div>`).join('') : '<span class="pill ok">マージできる</span>'}</div></td>
+      <td style="min-width:8em">${ops}</td></tr>`;
+  }).join('') || '<tr><td colspan="4" class="muted">開いている PR はありません。すべてマージ済みです。</td></tr>'}</tbody>`;
+}
+function wireMg() {
+  $('mg-reload').addEventListener('click', () => mgLoad());
+  $('mg-gate').addEventListener('click', async e => {
+    if (e.target.id === 'mg-allow') {
+      e.target.disabled = true;
+      try { await MG.desktop.permissions.request(['full-access']); } catch {}
+      await mgGate(); mgRender();
+    } else if (e.target.id === 'mg-manage') {
+      try { await MG.desktop.permissions.manage(); } catch {}
+      await mgGate(); mgRender();
+    }
+  });
+  $('mg-list').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const n = Number(b.dataset.n);
+    if (b.dataset.act === 'ask') { MG.confirm = n; mgRender(); }
+    else if (b.dataset.act === 'cancel') { MG.confirm = null; mgRender(); }
+    else if (b.dataset.act === 'do') mgMerge(n);
+    else if (b.dataset.act === 'rerun') mgRerun(n);
+  });
+}
+
 wireHealth();
 wireAu();
+wireMg();
 wireSc();
 wireGa();
 wireVc();
@@ -2195,7 +2374,9 @@ function drawAppIcon() {
 (async () => {
   if (!window.claude || !window.claude.use) return;
   let desktop = null;
-  try { desktop = await claude.use('desktop'); } catch { return; }
+  try { desktop = await claude.use('desktop'); } catch { desktop = null; }
+  MG.desktop = desktop || null;
+  if (location.hash === '#merge') { await mgGate(); mgRender(); }
   if (!desktop) return;
   if (desktop.app) {
     // インストールしたアプリのウィンドウの中
