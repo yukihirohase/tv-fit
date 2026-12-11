@@ -184,7 +184,11 @@ export async function listExistingCmsRows(options: ApiOptions, status: 'all' | '
   return rows;
 }
 
-export async function applyImportPlan(plan: Pick<ImportPlan, 'create'>, options: ApiOptions): Promise<number> {
+/**
+ * 新規行を CMS に作成する。既定は下書き。publish=true のときは作成直後にその行を公開する
+ * （テレビ → スタンド → 適合情報の順に作るので、適合情報の公開時には参照先も公開済みになる）。
+ */
+export async function applyImportPlan(plan: Pick<ImportPlan, 'create'>, options: ApiOptions, publish = false): Promise<number> {
   const api = { ...authenticated(options), writeIntervalMs: options.writeIntervalMs };
   let created = 0;
   for (const item of plan.create) {
@@ -197,8 +201,17 @@ export async function applyImportPlan(plan: Pick<ImportPlan, 'create'>, options:
     if (!result.item || typeof result.item !== 'object' || !('id' in result.item) || typeof result.item.id !== 'string') {
       throw new Error('CMS APIの保存結果を確認できませんでした。管理画面で下書きを確認してください。');
     }
+    if (publish) {
+      const publishUrl = new URL(`/_emdash/api/content/${item.collection}/${encodeURIComponent(result.item.id)}/publish`, api.origin);
+      try {
+        await requestJson(publishUrl, { method: 'POST', headers: { ...api.headers, 'Content-Type': 'application/json' }, body: '{}' }, api);
+      } catch (error) {
+        console.error(`${item.collection}/${item.key} は下書きとして保存されましたが、公開できませんでした。管理画面で公開してください。`);
+        throw error;
+      }
+    }
     created += 1;
-    if (created % 50 === 0) console.log(`下書き保存 ${created}/${plan.create.length}件`);
+    if (created % 50 === 0) console.log(`${publish ? '登録・公開' : '下書き保存'} ${created}/${plan.create.length}件`);
     if (options.writeIntervalMs !== 0) await sleep(options.writeIntervalMs ?? 300);
   }
   return created;
@@ -299,10 +312,31 @@ export async function applyPublishPlan(plan: PublishPlan, options: ApiOptions, l
   return published;
 }
 
+/** CMS にある下書きを、テレビ → スタンド → 適合情報の順に全件選ぶ（CSV に無いものも含む）。 */
+export function buildPublishDraftsPlan(existing: CmsCatalogRows): { collection: CmsCollection; id: string }[] {
+  return catalogCollections.flatMap(collection => existing[collection]
+    .filter(entry => (entry as { status?: unknown }).status === 'draft' && typeof entry.id === 'string')
+    .map(entry => ({ collection, id: entry.id as string })));
+}
+
+export async function applyPublishDrafts(items: { collection: CmsCollection; id: string }[], options: ApiOptions, limit = Infinity): Promise<number> {
+  const api = authenticated(options);
+  let published = 0;
+  for (const item of items) {
+    if (published >= limit) break;
+    const url = new URL(`/_emdash/api/content/${item.collection}/${encodeURIComponent(item.id)}/publish`, api.origin);
+    await requestJson(url, { method: 'POST', headers: { ...api.headers, 'Content-Type': 'application/json' }, body: '{}' }, api);
+    published += 1;
+    if (published % 50 === 0) console.log(`下書きの公開 ${published}/${Math.min(items.length, limit)}件`);
+    if (options.writeIntervalMs !== 0) await sleep(options.writeIntervalMs ?? 300);
+  }
+  return published;
+}
+
 export async function runCmsImport(args: string[], env: NodeJS.ProcessEnv = process.env): Promise<void> {
   const valued = ['--directory', '--fill-limit', '--publish-limit', '--overwrite-field'];
-  const unknown = args.filter((arg, index) => !['--apply', '--fill-blanks', '--include-published', '--publish-compatibility', ...valued].includes(arg) && !valued.includes(args[index - 1] ?? ''));
-  if (unknown.length) throw new Error('使用方法: npm run cms:import -- [--directory data] [--apply] [--fill-blanks [--include-published] [--fill-limit N] [--overwrite-field release_date]] [--publish-compatibility [--publish-limit N]]');
+  const unknown = args.filter((arg, index) => !['--apply', '--fill-blanks', '--include-published', '--publish-compatibility', '--publish-new', '--publish-drafts', ...valued].includes(arg) && !valued.includes(args[index - 1] ?? ''));
+  if (unknown.length) throw new Error('使用方法: npm run cms:import -- [--directory data] [--apply] [--fill-blanks [--include-published] [--fill-limit N] [--overwrite-field release_date]] [--publish-compatibility [--publish-limit N]] [--publish-new] [--publish-drafts [--publish-limit N]]');
   const publishIndex = args.indexOf('--publish-limit');
   const publishLimit = publishIndex >= 0 ? Number(args[publishIndex + 1]) : Infinity;
   if (publishIndex >= 0 && (!Number.isInteger(publishLimit) || publishLimit < 1)) throw new Error('--publish-limitには1以上の整数を指定してください。');
@@ -330,6 +364,14 @@ export async function runCmsImport(args: string[], env: NodeJS.ProcessEnv = proc
   if (!origin || !token) throw new Error('--applyにはEMDASH_BASE_URLとEMDASH_API_TOKENが必要です。');
   const options = { origin, token };
   const existing = await listExistingCmsRows(options);
+  if (args.includes('--publish-drafts')) {
+    const items = buildPublishDraftsPlan(existing);
+    const counts = catalogCollections.map(collection => `${collection} ${items.filter(item => item.collection === collection).length}件`).join(' / ');
+    console.log(`公開する下書き: ${counts}`);
+    const count = await applyPublishDrafts(items, options, publishLimit);
+    console.log(`公開完了: 下書き ${count}件を公開しました（残り ${items.length - count}件）。`);
+    return;
+  }
   if (args.includes('--publish-compatibility')) {
     const publishPlan = buildPublishPlan(catalog, existing);
     console.log(`公開対象の適合情報 ${publishPlan.publish.length}件 / 公開済み ${publishPlan.alreadyPublished}件 / 参照先のテレビ・スタンドが未公開のため保留 ${publishPlan.blocked.length}件`);
@@ -354,8 +396,18 @@ export async function runCmsImport(args: string[], env: NodeJS.ProcessEnv = proc
       if (result.published.length) console.log(`::warning::公開済み（または下書き以外）のため更新しなかった項目: ${result.published.join(', ')}。管理画面で更新してください。`);
       if (Number.isFinite(fillLimit)) { console.log('件数指定のため新規登録は行っていません。'); return; }
     }
-    const created = await applyImportPlan(plan, options);
-    console.log(`下書き取込完了: 新規 ${created}件 / 同一内容でスキップ ${plan.skipped}件。公開操作は行っていません。`);
+    const publishNew = args.includes('--publish-new');
+    const created = await applyImportPlan(plan, options, publishNew);
+    console.log(publishNew
+      ? `取込完了（公開）: 新規 ${created}件を登録して公開 / 同一内容でスキップ ${plan.skipped}件。`
+      : `下書き取込完了: 新規 ${created}件 / 同一内容でスキップ ${plan.skipped}件。公開操作は行っていません。`);
+    if (publishNew) {
+      // 以前の取込で下書きのまま残った適合情報も、CSVと同じ内容で参照先が公開済みなら公開する。
+      const publishPlan = buildPublishPlan(catalog, await listExistingCmsRows(options));
+      const count = await applyPublishPlan(publishPlan, options);
+      console.log(`適合情報の公開: ${count}件 / 公開済み ${publishPlan.alreadyPublished}件 / 参照先が未公開のため保留 ${publishPlan.blocked.length}件`);
+      if (publishPlan.blocked.length) console.log(`::warning::参照先のテレビ・スタンドが未公開のため公開しなかった適合情報（先頭20件）: ${publishPlan.blocked.slice(0, 20).join(', ')}`);
+    }
   } catch (error) {
     console.error('取込は複数リクエストです。途中まで保存された下書きがある場合は、管理画面で確認してから再実行してください。');
     throw error;

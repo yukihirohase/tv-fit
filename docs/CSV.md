@@ -1,6 +1,6 @@
 # CSV で一括登録する
 
-`data/` の3つの CSV を編集して `main` にマージすると、GitHub Actions（`.github/workflows/cms-import.yml`）が EmDash（https://tv-fit.com）へ **下書き** として自動登録します。公開はしません。管理画面で内容と出典を確認してから「公開」してください。
+`data/` の3つの CSV を編集して `main` にマージすると、GitHub Actions（`.github/workflows/cms-import.yml`）が EmDash（https://tv-fit.com）へ自動登録し、**そのまま公開** します（2026-12-10 から。毎日のテレビ追加を含む）。CSV の内容が公開ページに出るので、PR の段階で内容と出典を確認してください。
 
 | ファイル | 内容 |
 | --- | --- |
@@ -12,16 +12,16 @@
 
 1. CSV に行を追加する（Claude Code に依頼するか、GitHub 上で直接編集）。
 2. PR を作ると CI が CSV を検証する（形式・参照・重複・適合根拠のルール）。
-3. `main` にマージすると「CMS import」ワークフローが下書きを登録する。
-4. 管理画面 https://tv-fit.com/_emdash/admin/ で、テレビ → スタンド → 適合情報の順に確認して公開する。
+3. `main` にマージすると「CMS import」ワークフローが、テレビ → スタンド → 適合情報の順に登録して公開する。あわせて、CSV と同じ内容で参照先のテレビ・スタンドが公開済みの適合情報の下書きも公開する。
+4. 公開後に直したい点があれば管理画面 https://tv-fit.com/_emdash/admin/ で修正し、CSV も合わせる。
 
-手動で再実行したいときは GitHub の **Actions → CMS import → Run workflow**。
+手動で再実行したいときは GitHub の **Actions → CMS import → Run workflow**。手動実行は既定で下書き登録で、`publish_new` をオンにすると公開する。
 
 ### 登録のルール
 
 - 同じ ID（適合情報はテレビID＋スタンドIDの組）で **同じ内容** の行は、2回目以降スキップされる。何度実行しても重複しない。
 - 同じ ID で **内容が違う** 行があると、書き込む前に全体を中止する。既に登録済みのデータの修正は管理画面で行い、CSV 側も同じ内容に直しておく。
-- 下書きが既に CMS にある行も「登録済み」とみなす。
+- 下書きが既に CMS にある行も「登録済み」とみなす（取込が途中で失敗して下書きのまま残ったテレビ・スタンドは、管理画面で公開する）。
 - 例外：適合情報を `candidate` から `confirmed`（根拠が `manufacturer_individual` / `official_individual`）に上げた行は、中止せずに CMS の該当項目を更新する。公開済みなら公開のまま反映される。格下げや他の変更は従来どおり中止する。
 
 ## 初回だけ必要な設定（API トークン）

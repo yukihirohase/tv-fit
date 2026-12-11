@@ -3,7 +3,7 @@ import { parse } from 'csv-parse/sync';
 import { catalogCsvFiles } from '../scripts/cms-export';
 import { loadCatalog } from '../src/lib/csv';
 import { catalogCollections, toCmsRecord, type CmsCatalogRows } from '../src/lib/cms-mapping';
-import { applyFillPlan, applyImportPlan, applyPublishPlan, buildImportPlan, buildPublishPlan, listExistingCmsRows, validateCmsOrigin } from '../scripts/cms-import';
+import { applyFillPlan, applyImportPlan, applyPublishDrafts, buildPublishDraftsPlan, applyPublishPlan, buildImportPlan, buildPublishPlan, listExistingCmsRows, validateCmsOrigin } from '../scripts/cms-import';
 const fixtures = loadCatalog('fixtures/catalog', { allowFixtures: true });
 const empty = (): CmsCatalogRows => ({ televisions: [], stands: [], compatibility: [] });
 
@@ -43,6 +43,37 @@ describe('validated CSV import into EmDash', () => {
     expect(body.status).toBe('draft');
     expect(body.locale).toBe('ja');
     expect(JSON.stringify(body)).not.toContain('private-test-token');
+  });
+  it('with publish, publishes each new entry right after creating it, in plan order', async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const fetch = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+      calls.push({ url: String(input), init: init ?? {} });
+      return Response.json({ success: true, data: { item: { id: `cms-${calls.length}` } } }, { status: 201 });
+    }) as unknown as typeof globalThis.fetch;
+    const create = buildImportPlan(fixtures).create;
+    const tv = create.find(item => item.collection === 'televisions')!;
+    const compat = create.find(item => item.collection === 'compatibility')!;
+    expect(await applyImportPlan({ create: [tv, compat] }, { origin: 'https://cms.example.org', token: 'test-token', fetch, writeIntervalMs: 0 }, true)).toBe(2);
+    expect(calls.map(call => `${call.init.method} ${new URL(call.url).pathname}`)).toEqual([
+      'POST /_emdash/api/content/televisions',
+      'POST /_emdash/api/content/televisions/cms-1/publish',
+      'POST /_emdash/api/content/compatibility',
+      'POST /_emdash/api/content/compatibility/cms-3/publish',
+    ]);
+    expect(JSON.parse(String(calls[0]!.init.body)).status).toBe('draft');
+  });
+  it('publishes every draft, televisions and stands before compatibility', async () => {
+    const rows: CmsCatalogRows = {
+      televisions: [{ id: 't1', status: 'draft', data: {} }, { id: 't2', status: 'published', data: {} }] as never,
+      stands: [{ id: 's1', status: 'draft', data: {} }] as never,
+      compatibility: [{ id: 'c1', status: 'draft', data: {} }, { id: 'c2', status: 'archived', data: {} }] as never,
+    };
+    const items = buildPublishDraftsPlan(rows);
+    expect(items).toEqual([{ collection: 'televisions', id: 't1' }, { collection: 'stands', id: 's1' }, { collection: 'compatibility', id: 'c1' }]);
+    const calls: string[] = [];
+    const fetch = vi.fn(async (input: string | URL | Request, init?: RequestInit) => { calls.push(`${init?.method} ${new URL(String(input)).pathname}`); return Response.json({ success: true, data: {} }); }) as unknown as typeof globalThis.fetch;
+    expect(await applyPublishDrafts(items, { origin: 'https://cms.example.org', token: 'test-token', fetch, writeIntervalMs: 0 }, 2)).toBe(2);
+    expect(calls).toEqual(['POST /_emdash/api/content/televisions/t1/publish', 'POST /_emdash/api/content/stands/s1/publish']);
   });
   it('preflights every page and collection before deciding what can be created', async () => {
     const calls: URL[] = [];
