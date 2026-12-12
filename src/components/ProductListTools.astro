@@ -1,0 +1,44 @@
+---
+import { listOptions, listSortOrders, listSortLabels, sizeLabels, type ListFacets, type ListKind, type ListRange } from '../lib/product-list';
+/**
+ * 型番ページの商品一覧の上に出す並び替え・絞り込み。JS が動くときだけ表示する（src/scripts/product-list.ts）。
+ * JS が無いときは、サーバーで並べた順（在庫・売れ筋順）の一覧がそのまま見える。
+ */
+interface Props { kind: ListKind; items: readonly ListFacets[] }
+const { kind, items } = Astro.props;
+const options = listOptions(items, kind);
+const id = (name: string) => `list-${kind}-${name}`;
+const yen = (value: number) => `¥${value.toLocaleString('ja-JP')}`;
+const mm = (value: number) => `${value.toLocaleString('ja-JP')}mm`;
+const sliders: { key: 'price' | 'size'; label: string; range: ListRange | null; format: (value: number) => string; unit: 'yen' | 'mm' }[] = [
+  { key: 'price', label: '価格', range: options.price, format: yen, unit: 'yen' },
+  { key: 'size', label: sizeLabels[kind], range: options.size, format: mm, unit: 'mm' },
+];
+const hasFilters = options.types.length > 0 || options.features.length > 0 || sliders.some(slider => slider.range);
+---
+{items.length > 1 && <div class="list-tools" data-list-tools hidden>
+  <div class="list-tools-top">
+    <label class="list-sort" for={id('sort')}><span>並び替え</span>
+      <select id={id('sort')} data-list-sort>{listSortOrders.map(order => <option value={order}>{listSortLabels[order]}</option>)}</select>
+    </label>
+    {hasFilters && <button type="button" class="list-filter-toggle" aria-expanded="false" aria-controls={id('filters')} data-list-filter-toggle>絞り込み<span data-list-filter-count></span></button>}
+    <p class="list-status" role="status" aria-live="polite" data-list-status></p>
+  </div>
+  {hasFilters && <div class="list-filters" id={id('filters')} data-list-filters hidden>
+    {sliders.map(slider => slider.range && <fieldset class="list-range" data-list-range={slider.key} data-unit={slider.unit} data-min={slider.range.min} data-max={slider.range.max}>
+      <legend>{slider.label}<output data-list-range-output>{slider.format(slider.range.min)} 〜 {slider.format(slider.range.max)}</output></legend>
+      <div class="list-range-track">
+        <input type="range" min={slider.range.min} max={slider.range.max} step={slider.range.step} value={slider.range.min} aria-label={`${slider.label}の下限`} data-list-range-low/>
+        <input type="range" min={slider.range.min} max={slider.range.max} step={slider.range.step} value={slider.range.max} aria-label={`${slider.label}の上限`} data-list-range-high/>
+      </div>
+      <p class="list-range-note">{slider.key === 'price' ? '動かすと価格の分からない商品は外れます' : `動かすと${slider.label}が公式に記載されていない商品は外れます`}</p>
+    </fieldset>)}
+    {options.types.length > 0 && <fieldset class="list-checks" data-list-group="types"><legend>タイプ<small>どれかに当てはまる</small></legend>
+      {options.types.map(option => <label><input type="checkbox" value={option.value}/>{option.label}<small>（{option.count}）</small></label>)}
+    </fieldset>}
+    {options.features.length > 0 && <fieldset class="list-checks" data-list-group="features"><legend>機能<small>すべてに当てはまる</small></legend>
+      {options.features.map(option => <label><input type="checkbox" value={option.value}/>{option.label}<small>（{option.count}）</small></label>)}
+    </fieldset>}
+    <button type="button" class="list-reset" data-list-reset>条件をリセット</button>
+  </div>}
+</div>}

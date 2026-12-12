@@ -8,9 +8,12 @@ import {cardMedia} from '../lib/structured-data';
 import StatusBadge from './StatusBadge.astro';
 import Icon from './Icon.astro';
 import StandPurchase from './StandPurchase.astro';
-/** now：価格の新しさの判定に使う日時。型番ページの構造化データと同じ値を渡す。 */
-interface Props { television:Television; stand:Stand; compatibility:Compatibility|null; offer?:Offer|null; offers?:readonly Offer[]; directIds?:VcIds|null; now?:Date; }
-const {television,stand,compatibility,offer,offers,directIds,now = new Date()} = Astro.props;
+/**
+ * now：価格の新しさの判定に使う日時。型番ページの構造化データと同じ値を渡す。
+ * listData：一覧の並び替え・絞り込み用の data-list-* 属性（lib/product-list.ts）。渡したときは「比較する」のチェックも出す（JS が動くときだけ表示）。
+ */
+interface Props { television:Television; stand:Stand; compatibility:Compatibility|null; offer?:Offer|null; offers?:readonly Offer[]; directIds?:VcIds|null; now?:Date; listData?:Record<string,string>; }
+const {television,stand,compatibility,offer,offers,directIds,now = new Date(),listData} = Astro.props;
 const status = compatibility?.status ?? 'unknown';
 const standType = {floor:'フロアスタンド', tabletop:'卓上スタンド', wall:'壁掛け金具'};
 const fit = fitBreakdown(television, stand);
@@ -22,9 +25,9 @@ const shopOffers = offers ?? (offer ? [offer] : []);
 // 一行コメント（data/stand-specs.csv）と商品画像。構造化データ（lib/structured-data.ts）と同じ関数で選ぶ。
 const {image: imageUrl, description} = cardMedia(stand, offer, shopOffers, now);
 ---
-<article id={`stand-${stand.id}`} class:list={['product-card', `product-${status}`]} data-compatibility-view data-tv-id={television.id} data-status={status}>
+<article id={`stand-${stand.id}`} class:list={['product-card', `product-${status}`]} data-compatibility-view data-tv-id={television.id} data-status={status} {...listData}>
   {imageUrl && <div class="product-image"><img src={imageUrl} alt={`${stand.manufacturer} ${stand.sku}`} width="240" height="240" loading="lazy" decoding="async" referrerpolicy="no-referrer"/></div>}
-  <div class="product-card-heading"><StatusBadge status={status}/><span class="product-type">{standType[stand.stand_type]}</span></div>
+  <div class="product-card-heading"><StatusBadge status={status}/><span class="product-type">{standType[stand.stand_type]}</span>{listData && <label class="compare-check" hidden><input type="checkbox" value={stand.id} data-compare-check/>比較する</label>}</div>
   <p class="product-manufacturer">{stand.manufacturer}</p><h3>{stand.sku}</h3>
   {description && <p class="product-description" title={description}>{description}</p>}
   <dl class="product-specs fit-breakdown">

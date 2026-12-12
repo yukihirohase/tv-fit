@@ -5,8 +5,9 @@ import { standSpec } from '../lib/stand-specs';
 import { heightAdjustLabels, styleLabels } from '../lib/spec-fields';
 import type { CandidateEntry } from '../lib/recommendations';
 /**
- * 商品一覧の比較表。画面のカードと同じ順・同じ価格（displayOffer）。値は data/stand-specs.csv の公式仕様。
- * 分からない値は「—」。商品名は同じページの商品カードへのリンク。
+ * 商品一覧の比較表。商品カードの「比較する」で選んだ商品だけを、ボタンを押したときにダイアログで出す（src/scripts/product-list.ts）。
+ * 商品を列、項目を行にした表。列はすべてサーバーで作り、選ばれていない列は隠しておく。価格はカードと同じ（displayOffer）。値は data/stand-specs.csv の公式仕様。
+ * 分からない値は「—」。商品名は同じページの商品カードへのリンク。JS が無いときは何も出ない（比較用のチェックも出ない）。
  */
 interface Props { television: Television; entries: readonly (CandidateEntry & { offer: Offer | null })[]; kind: 'stand' | 'wall'; now: Date }
 const { television: tv, entries, kind, now } = Astro.props;
@@ -40,23 +41,34 @@ const rows = entries.map(entry => {
   };
 });
 ---
-{rows.length > 0 && <div class="compare" data-compare={kind}>
-  <p class="compare-title">比較表（{rows.length}件）<span class="compare-hint">横にスクロールできます</span></p>
-  <div class="compare-scroll" tabindex="0" role="region" aria-label={kind === 'stand' ? 'テレビスタンドの比較表' : '壁掛け金具の比較表'}>
-    <table class="compare-table">
-      <thead><tr>
-        <th scope="col">商品</th><th scope="col">適合</th><th scope="col">タイプ</th><th scope="col">対応サイズ</th>
-        <th scope="col">耐荷重</th><th scope="col">{kind === 'stand' ? '高さ（本体）' : '壁からの奥行'}</th><th scope="col">角度</th><th scope="col">価格</th>
-      </tr></thead>
-      <tbody>
-        {rows.map(row => <tr>
-          <th scope="row"><a href={`#stand-${row.id}`} data-compare-link={row.id}>{row.name}</a>{row.oneLiner && <span class="compare-note">{row.oneLiner}</span>}</th>
-          <td><span class:list={['compare-status', row.confirmed ? 'is-confirmed' : 'is-candidate']}>{row.status}</span></td>
-          <td>{row.type}</td><td>{row.size}</td><td>{row.load}</td><td>{row.reach}</td><td>{row.angle}</td>
-          <td><span class:list={[row.onSale && 'price-sale']}>{row.price}</span>{row.availability && <small>{row.availability}</small>}</td>
-        </tr>)}
-      </tbody>
-    </table>
+{rows.length > 1 && <div class="compare" data-compare={kind}>
+  <div class="compare-bar" data-compare-bar hidden>
+    <p><strong data-compare-count>0</strong>件を選択中<span class="compare-bar-hint" data-compare-hint>2件以上選ぶと比較できます</span></p>
+    <button type="button" class="compare-clear" data-compare-clear>選択を解除</button>
+    <button type="button" class="compare-open" data-compare-open disabled>選んだ商品を比較する</button>
   </div>
-  <p class="compare-source">仕様はメーカー公式の商品ページから。「—」は公式に記載がない項目です。価格は税込・表示時点。</p>
+  <dialog class="compare-dialog" aria-labelledby={`compare-title-${kind}`} data-compare-dialog><div class="compare-dialog-body">
+    <div class="compare-dialog-head">
+      <p class="compare-title" id={`compare-title-${kind}`}>{kind === 'stand' ? 'テレビスタンド' : '壁掛け金具'}の比較（<span data-compare-title-count>0</span>件）<span class="compare-hint">横にスクロールできます</span></p>
+      <form method="dialog"><button class="compare-close" aria-label="比較表を閉じる">閉じる</button></form>
+    </div>
+    <div class="compare-scroll" tabindex="0" role="region" aria-label={kind === 'stand' ? 'テレビスタンドの比較表' : '壁掛け金具の比較表'}>
+      <table class="compare-table">
+        <thead><tr>
+          <th scope="col" class="compare-corner">商品</th>
+          {rows.map(row => <th scope="col" data-compare-col={row.id} hidden><a href={`#stand-${row.id}`} data-compare-link={row.id}>{row.name}</a>{row.oneLiner && <span class="compare-note">{row.oneLiner}</span>}</th>)}
+        </tr></thead>
+        <tbody>
+          <tr><th scope="row">適合</th>{rows.map(row => <td data-compare-col={row.id} hidden><span class:list={['compare-status', row.confirmed ? 'is-confirmed' : 'is-candidate']}>{row.status}</span></td>)}</tr>
+          <tr><th scope="row">価格</th>{rows.map(row => <td data-compare-col={row.id} hidden><span class:list={['compare-price', row.onSale && 'price-sale']}>{row.price}</span>{row.availability && <small>{row.availability}</small>}</td>)}</tr>
+          <tr><th scope="row">タイプ</th>{rows.map(row => <td data-compare-col={row.id} hidden>{row.type}</td>)}</tr>
+          <tr><th scope="row">対応サイズ</th>{rows.map(row => <td data-compare-col={row.id} hidden>{row.size}</td>)}</tr>
+          <tr><th scope="row">耐荷重</th>{rows.map(row => <td data-compare-col={row.id} hidden>{row.load}</td>)}</tr>
+          <tr><th scope="row">{kind === 'stand' ? '高さ（本体）' : '壁からの奥行'}</th>{rows.map(row => <td data-compare-col={row.id} hidden>{row.reach}</td>)}</tr>
+          <tr><th scope="row">角度</th>{rows.map(row => <td data-compare-col={row.id} hidden>{row.angle}</td>)}</tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="compare-source">仕様はメーカー公式の商品ページから。「—」は公式に記載がない項目です。価格は税込・表示時点。</p>
+  </div></dialog>
 </div>}
