@@ -256,3 +256,5 @@ body{background:var(--home-bg)}
 .compare-price{font-size:14px;font-weight:700}
 .compare-close,.compare-open,.compare-clear{white-space:nowrap;flex-shrink:0}
 @media(max-width:700px){.compare-dialog-head .compare-hint{display:block;margin:2px 0 0}.compare-dialog .compare-table [data-compare-col]{min-width:150px}.compare-open{font-size:12px;padding:0 10px}}
+.compare-image{display:block;width:120px;height:120px;margin-bottom:8px;border:1px solid #edf1f6;border-radius:6px;background:#fff;overflow:hidden}.compare-image img{width:100%;height:100%;object-fit:contain;display:block}
+@media(max-width:700px){.compare-image{width:96px;height:96px}}
