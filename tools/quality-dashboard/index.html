@@ -111,7 +111,7 @@ a { color: var(--accent); }
 #sc-types td:first-child, #sc-devices td:first-child, #ga-channels td:first-child, #ga-devices td:first-child { white-space: nowrap; }
 #ga-events td:first-child { min-width: 150px; }
 .view-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: start; }
-@media (max-width: 640px) { .view-head { grid-template-columns: 1fr; } .view-head .top-right { justify-items: start; } .view-head .top-right .source { justify-content: flex-start; } }
+@media (max-width: 820px) { .view-head { grid-template-columns: 1fr; } .view-head .top-right { justify-items: start; } .view-head .top-right .source { justify-content: flex-start; } }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .seg button { border: 0; border-radius: 0; border-right: 1px solid var(--line); }
 .seg button:last-child { border-right: 0; }
@@ -196,6 +196,51 @@ code { font-family: var(--mono); font-size: 12px; background: var(--soft); paddi
 .brow .track span { display: block; height: 100%; border-radius: 0 3px 3px 0; min-width: 2px; }
 .brow .track.stack span { border-radius: 0; min-width: 0; }
 .brow .track.stack { border-radius: 3px; overflow: hidden; background: var(--soft); }
+/* 空欄の見える化・データシート */
+.bk-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 20px; margin-top: 12px; }
+@media (max-width: 900px) { .bk-grid { grid-template-columns: minmax(0, 1fr); } }
+.bk-sub { font-size: 12px; font-weight: 600; color: var(--muted); margin: 6px 0; letter-spacing: .02em; }
+.bk-row { grid-template-columns: minmax(0, 13em) minmax(0, 1fr) 6.5em; }
+@media (max-width: 640px) { .bk-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; } .bk-row .bk-bar { grid-column: 1 / -1; order: 3; } }
+.bk-name { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.bk-tag { font-size: 11px; padding: 0 5px; border-radius: 4px; background: var(--soft); color: var(--muted); flex: none; }
+.bk-tag.main { background: var(--accent-soft); color: var(--accent); }
+.bk-bar { height: 12px; display: flex; gap: 2px; border-radius: 3px; overflow: hidden; background: var(--soft); }
+.bk-bar i { display: block; height: 100%; }
+.bk-bar i.ok { background: var(--ok); opacity: .55; }
+.bk-bar i.pend { background: var(--accent); }
+.bk-bar i.blank { background: var(--warn); }
+.bk-heat { border-collapse: separate; border-spacing: 2px; font-size: 12px; }
+.bk-heat th, .bk-heat td { padding: 2px 4px; border: 0; background: transparent; white-space: nowrap; }
+.bk-heat th.bk-col { font-weight: 500; color: var(--muted); }
+.bk-heat tbody th { text-align: left; font-weight: 500; }
+.bk-cell { display: block; width: 100%; min-width: 3.2em; padding: 4px 6px; border-radius: 4px; border: 0; text-align: center; font: 12px var(--mono);
+  background: color-mix(in srgb, var(--warn) var(--p), var(--panel)); color: var(--ink); }
+.bk-cell:hover { outline: 2px solid var(--accent); }
+.bk-cell.zero { background: transparent; color: var(--ok); }
+.bk-scale { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); margin-top: 6px; }
+.bk-scale i { display: block; width: 120px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, color-mix(in srgb, var(--warn) 15%, var(--panel)), var(--warn)); }
+.sheet-scroll { max-height: 560px; }
+table.sheet { font-size: 12px; }
+table.sheet th, table.sheet td { white-space: nowrap; padding: 3px 6px; }
+table.sheet th.focus, table.sheet td.focus { box-shadow: inset 0 0 0 9999px color-mix(in srgb, var(--accent) 6%, transparent); }
+table.sheet td.ro { color: var(--muted); max-width: 14em; overflow: hidden; text-overflow: ellipsis; }
+table.sheet td.in { background: var(--warn-soft); padding: 2px; }
+table.sheet td.in.pend { background: var(--accent-soft); }
+table.sheet td.in.bad { background: var(--err-soft); }
+table.sheet td.in input, table.sheet td.in select { width: 9em; font: 12px var(--mono); padding: 3px 5px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--ink); }
+table.sheet td.in input::placeholder { color: var(--muted); opacity: .55; font-style: italic; }
+table.sheet td.in.bad input, table.sheet td.in.bad select { border-color: var(--err); }
+table.sheet .stick { position: sticky; left: 0; z-index: 1; background: var(--panel); }
+table.sheet .stick2 { position: sticky; left: 7em; z-index: 1; background: var(--panel); }
+table.sheet th.stick, table.sheet th.stick2 { z-index: 2; }
+table.sheet td.stick { width: 7em; min-width: 7em; max-width: 7em; overflow: hidden; text-overflow: ellipsis; }
+table.sheet tr.rowbad .stick2 { color: var(--err); }
+.sheet-csv { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 6px; }
+.btnlike { display: inline-flex; align-items: center; cursor: pointer; border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; font-size: 13px; background: var(--panel); }
+.btnlike:hover { border-color: var(--accent); }
+.pv { display: inline-flex; gap: 4px; margin-right: 10px; font-size: 12px; white-space: nowrap; }
+button.link { border: 0; background: none; color: var(--accent); padding: 0; font-size: 12px; text-decoration: underline; }
 .brow .val { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 @media (max-width: 560px) { .brow { grid-template-columns: minmax(0, 1fr) 4.5em; } .brow .track { grid-column: 1 / 3; grid-row: 2; } }
 .hpanels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
@@ -264,6 +309,68 @@ code { font-family: var(--mono); font-size: 12px; background: var(--soft); paddi
       <div class="muted small" id="by-maker-note"></div>
     </section>
   </div>
+
+  <section class="panel" aria-labelledby="bk-h" id="bk-panel">
+    <div class="panel-head">
+      <h2 id="bk-h">空欄の見える化</h2>
+      <span class="muted small">項目やマスを押すと、空欄の行をデータシートで開いて直接入力できます</span>
+    </div>
+    <div class="seg" id="bk-sheet" role="group" aria-label="データ"></div>
+    <div class="bk-grid">
+      <div>
+        <div class="bk-sub">項目ごとの空欄</div>
+        <div class="bars" id="bk-fields"></div>
+        <div class="muted small" style="margin-top:6px">「主要」は点検で数えている項目。「任意」は製品によっては当てはまらない（空欄が正しい）こともある項目。</div>
+      </div>
+      <div style="min-width:0">
+        <div class="bk-sub" id="bk-heat-h">メーカー × 主要項目の空欄</div>
+        <div class="table-scroll"><table class="bk-heat" id="bk-heat"></table></div>
+        <div class="bk-scale" aria-hidden="true"><span>空欄 0%</span><i></i><span>100%</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="sheet" hidden aria-labelledby="sheet-h">
+    <div class="panel-head">
+      <h2 id="sheet-h">データシート</h2>
+      <button type="button" id="sheet-close">閉じる</button>
+    </div>
+    <div class="muted small" id="sheet-note">空欄のマスにだけ入力できます（入っている値は変えられません。直すときは管理画面で）。入力した値は「保存待ち」になり、保存すると data/*.csv を直す PR を作ります。</div>
+    <div class="toolbar">
+      <select id="sheet-field" aria-label="空欄の項目"></select>
+      <select id="sheet-maker" aria-label="メーカー"><option value="">すべてのメーカー</option></select>
+      <input type="search" id="sheet-q" placeholder="型番・品番で検索" aria-label="型番・品番で検索">
+      <label class="small"><input type="checkbox" id="sheet-all"> 空欄の無い行も出す</label>
+    </div>
+    <div class="table-scroll sheet-scroll"><table class="sheet" id="sheet-table"></table></div>
+    <div class="toolbar">
+      <button type="button" id="sheet-more">さらに表示</button>
+      <span class="muted small" id="sheet-count"></span>
+    </div>
+    <div class="sheet-csv">
+      <div class="bk-sub">空欄が多いときは CSV でまとめて</div>
+      <div class="toolbar">
+        <button type="button" id="sheet-dl">表示中の行を CSV でダウンロード</button>
+        <label class="btnlike"><input type="file" id="sheet-up" accept=".csv,text/csv" hidden>直した CSV をアップロード</label>
+        <span class="small" id="sheet-csv-msg" role="status" aria-live="polite"></span>
+      </div>
+      <div class="muted small">ダウンロードした CSV の空欄を埋めてアップロードすると、空欄だったマスだけが保存待ちに入ります（見出しと ID は変えない。値の入っていたマスの変更は無視します）。Excel で開くときは「CSV UTF-8」で保存してください。</div>
+    </div>
+  </section>
+
+  <section class="panel" id="pending" hidden aria-labelledby="pending-h">
+    <div class="panel-head">
+      <h2 id="pending-h">保存待ちの入力</h2>
+      <span class="muted small" id="pending-count"></span>
+    </div>
+    <div id="pending-list"></div>
+    <div class="toolbar">
+      <button type="button" class="primary" id="pending-save">保存（data/*.csv を直す PR を作る）</button>
+      <button type="button" id="pending-clear">すべて取り消す</button>
+      <span class="small" id="pending-msg" role="status" aria-live="polite"></span>
+    </div>
+    <div class="muted small">PR は CI の点検のあと「マージ」タブでマージできます。マージすると、テレビ・スタンドの空欄は CMS に自動で反映され（入っている値は変えない）、外形寸法・スタンドの仕様はサイトに直接反映されます。出典 URL・確認日を一緒に入れてください。</div>
+  </section>
 
   <section class="panel" aria-labelledby="types-h">
     <div class="panel-head">
@@ -1001,6 +1108,7 @@ function renderMakers() {
 function renderAll() {
   renderTabs(); renderTypes(); renderRows();
   if (state.issues.length || state.data) { renderByCheck(issueCounts()); renderByMaker(); }
+  renderBk();
 }
 
 /* ---------- export ---------- */
@@ -2341,7 +2449,512 @@ function wireMg() {
   });
 }
 
+/* ---------- 空欄の見える化・データシート ----------
+   データ点検で読んだデータ（テレビ・スタンドは CMS の書き出し、外形寸法・スタンドの仕様は main の CSV）の空欄を数えて見せ、
+   空欄のマスにだけ入力できるデータシートを開く。入力は「保存待ち」としてこのブラウザに残し（localStorage）、
+   保存はデスクトップアプリで gh を使い、main の data/*.csv の空欄だけを埋めたブランチと PR を作る。
+   マージ後、テレビ・スタンドは CMS import が空欄だけを埋め（--fill-blanks）、外形寸法・仕様はビルドでサイトに出る。 */
+const GH_REPO = 'yukihirohase/tv-fit';
+const TV_DETAIL_COLS = ['television_id','model','width_mm','height_mm','depth_mm','height_with_stand_mm','depth_with_stand_mm','stand_width_mm','tabletop_min_width_mm','tabletop_min_depth_mm','vesa_center_from_bottom_mm','back_shape','screw','detail_note','source_url','checked_at'];
+const STAND_SPEC_COLS = ['stand_id','sku','style','height_adjust','min_inches','max_inches','width_mm','depth_min_mm','depth_max_mm','height_min_mm','height_max_mm','size_text','bracket_center_min_mm','bracket_center_max_mm','product_weight_kg','tilt','swivel','wall_distance_mm','casters','shelf','one_liner','spec_note','spec_source_url','spec_checked_at'];
+const STYLE_BY_TYPE = { floor: ['wall_close','floor_caster','floor','low'], tabletop: ['tabletop'], wall: ['wall_fixed','wall_tilt','wall_arm'] };
+const ENUM_JA = {
+  wall_close: '壁寄せ', floor_caster: 'キャスター付き', floor: '据え置き', low: 'ロータイプ', tabletop: '卓上', wall_fixed: '角度固定', wall_tilt: '角度調整', wall_arm: 'アーム',
+  electric: '電動昇降', manual: '手動昇降', steps: '段階調整', flat: '平ら', lower_bulge: '下が膨らむ', center_bulge: '中央が膨らむ', upper_bulge: '上が膨らむ', '1': 'あり', '0': 'なし',
+};
+const SHEETS = {
+  televisions: {
+    label: 'テレビ', file: 'data/televisions.csv', key: 'id', cols: () => COLS.televisions, rows: () => state.data.televisions,
+    who: r => ({ maker: r.manufacturer, name: r.model, cms: r.cms_status }),
+    fields: [
+      { k: 'weight_kg', l: '本体質量kg', t: 'num', range: [0.1, 300], main: true },
+      { k: 'vesa_width_mm', l: 'VESA横mm', t: 'int', range: [50, 1500], main: true },
+      { k: 'vesa_height_mm', l: 'VESA縦mm', t: 'int', range: [50, 1500], main: true },
+      { k: 'release_date', l: '発売日', t: 'release', main: true },
+      { k: 'source_url', l: '出典URL', t: 'url', main: true },
+    ],
+  },
+  details: {
+    label: 'テレビの外形寸法', file: 'data/tv-details.csv', key: 'television_id', cols: () => TV_DETAIL_COLS, rows: () => state.data.details,
+    who: r => { const tv = state.ctx && state.ctx.tvs.get(r.television_id); return { maker: tv ? tv.manufacturer : '', name: r.model, cms: null }; },
+    source: ['source_url', 'checked_at'],
+    fields: [
+      { k: 'width_mm', l: '幅mm', t: 'num', range: [200, 3500], main: true },
+      { k: 'height_mm', l: '高さmm', t: 'num', range: [100, 2500], main: true },
+      { k: 'depth_mm', l: '奥行mm', t: 'num', range: [5, 300], main: true },
+      { k: 'height_with_stand_mm', l: 'スタンド込み高さmm', t: 'num', range: [100, 3000] },
+      { k: 'depth_with_stand_mm', l: 'スタンド込み奥行mm', t: 'num', range: [5, 1000] },
+      { k: 'stand_width_mm', l: 'スタンド幅mm', t: 'num', range: [50, 3500] },
+      { k: 'tabletop_min_width_mm', l: '設置台の最小幅mm', t: 'num', range: [50, 3500] },
+      { k: 'tabletop_min_depth_mm', l: '設置台の最小奥行mm', t: 'num', range: [50, 1500] },
+      { k: 'vesa_center_from_bottom_mm', l: 'VESA中心の高さmm', t: 'num', range: [10, 2000], main: true },
+      { k: 'back_shape', l: '背面の形', t: 'enum', opts: () => ['flat', 'lower_bulge', 'center_bulge', 'upper_bulge'] },
+      { k: 'screw', l: 'ネジ', t: 'text', max: 40 },
+      { k: 'detail_note', l: '補足', t: 'text', max: 300 },
+      { k: 'source_url', l: '出典URL', t: 'url', src: true },
+      { k: 'checked_at', l: '確認日', t: 'date', src: true },
+    ],
+  },
+  stands: {
+    label: 'スタンド・金具', file: 'data/stands.csv', key: 'id', cols: () => COLS.stands, rows: () => state.data.stands,
+    who: r => ({ maker: r.manufacturer, name: r.sku, cms: r.cms_status }),
+    fields: [
+      { k: 'max_weight_kg', l: '耐荷重kg', t: 'num', range: [1, 500], main: true },
+      { k: 'vesa_patterns', l: '対応VESA', t: 'vesa', main: true },
+      { k: 'source_url', l: '出典URL', t: 'url', main: true },
+      { k: 'product_url', l: '購入先URL', t: 'url' },
+    ],
+  },
+  specs: {
+    label: 'スタンドの仕様', file: 'data/stand-specs.csv', key: 'stand_id', cols: () => STAND_SPEC_COLS, rows: () => state.data.specs,
+    who: r => { const s = state.ctx && state.ctx.stands.get(r.stand_id); return { maker: s ? s.manufacturer : '', name: r.sku, cms: null }; },
+    source: ['spec_source_url', 'spec_checked_at'],
+    fields: [
+      { k: 'style', l: '設置タイプ', t: 'enum', main: true, opts: r => { const s = state.ctx && state.ctx.stands.get(r.stand_id); return s ? STYLE_BY_TYPE[s.stand_type] || [] : []; } },
+      { k: 'height_adjust', l: '高さ調整', t: 'enum', opts: r => { const s = state.ctx && state.ctx.stands.get(r.stand_id); return s && s.stand_type === 'wall' ? [] : ['electric', 'manual', 'steps']; } },
+      { k: 'min_inches', l: '対応 最小型', t: 'int', range: [10, 150] },
+      { k: 'max_inches', l: '対応 最大型', t: 'int', range: [10, 150], main: true },
+      { k: 'width_mm', l: '幅mm', t: 'num', range: [10, 5000], main: true },
+      { k: 'depth_min_mm', l: '奥行 最小mm', t: 'num', range: [5, 5000] },
+      { k: 'depth_max_mm', l: '奥行 最大mm', t: 'num', range: [5, 5000], main: true },
+      { k: 'height_min_mm', l: '高さ 最小mm', t: 'num', range: [10, 5000] },
+      { k: 'height_max_mm', l: '高さ 最大mm', t: 'num', range: [10, 5000], main: true },
+      { k: 'size_text', l: '寸法の表記', t: 'text', max: 120 },
+      { k: 'bracket_center_min_mm', l: '取付中心 最小mm', t: 'num', range: [100, 3000] },
+      { k: 'bracket_center_max_mm', l: '取付中心 最大mm', t: 'num', range: [100, 3000] },
+      { k: 'product_weight_kg', l: '製品質量kg', t: 'num', range: [0.05, 300], main: true },
+      { k: 'tilt', l: 'チルト', t: 'angle' },
+      { k: 'swivel', l: 'スイベル', t: 'angle' },
+      { k: 'wall_distance_mm', l: '壁からの距離mm', t: 'num', range: [1, 1500] },
+      { k: 'casters', l: 'キャスター', t: 'enum', opts: r => { const s = state.ctx && state.ctx.stands.get(r.stand_id); return s && s.stand_type === 'wall' ? ['0'] : ['1', '0']; } },
+      { k: 'shelf', l: '棚板', t: 'enum', opts: () => ['1', '0'] },
+      { k: 'one_liner', l: '一行コメント', t: 'text', max: 40, nourl: true },
+      { k: 'spec_note', l: '補足', t: 'text', max: 300 },
+      { k: 'spec_source_url', l: '出典URL', t: 'url', src: true },
+      { k: 'spec_checked_at', l: '確認日', t: 'date', src: true },
+    ],
+  },
+};
+const SHEET_ORDER = ['televisions', 'details', 'stands', 'specs'];
+const BK = { sheet: 'televisions' };
+const SH = { open: false, sheet: 'televisions', field: '', maker: '', q: '', all: false, shown: 100 };
+const PENDING_KEY = 'tvfit-dashboard-pending-v1';
+let PENDING = {};
+try { PENDING = JSON.parse(localStorage.getItem(PENDING_KEY) || '{}') || {}; } catch { PENDING = {}; }
+function savePendingStore() { try { localStorage.setItem(PENDING_KEY, JSON.stringify(PENDING)); } catch {} }
+const pget = (s, k, f) => (PENDING[s] && PENDING[s][k] && PENDING[s][k][f] !== undefined) ? PENDING[s][k][f] : undefined;
+function pset(s, k, f, v) {
+  v = String(v ?? '').trim();
+  if (!v) { if (PENDING[s] && PENDING[s][k]) { delete PENDING[s][k][f]; if (!Object.keys(PENDING[s][k]).length) delete PENDING[s][k]; if (!Object.keys(PENDING[s]).length) delete PENDING[s]; } }
+  else { ((PENDING[s] ||= {})[k] ||= {})[f] = v; }
+  savePendingStore();
+}
+function pendingCells() {
+  const out = [];
+  for (const s of SHEET_ORDER) for (const [k, o] of Object.entries(PENDING[s] || {})) for (const [f, v] of Object.entries(o)) out.push({ s, k, f, v });
+  return out;
+}
+function sheetRow(s, k) {
+  const sh = SHEETS[s];
+  const rows = sh.rows() || [];
+  if (!sh._map || sh._mapOf !== rows) { sh._map = new Map(rows.map(r => [r[sh.key], r])); sh._mapOf = rows; }
+  return sh._map.get(k);
+}
+// 1マスの値の点検（空なら ''）
+function cellError(s, f, v, row) {
+  if (blank(v)) return '';
+  v = String(v).trim();
+  if (f.t === 'num' || f.t === 'int') {
+    if (!/^\d+(\.\d+)?$/.test(v)) return '数字だけで書く';
+    const n = Number(v);
+    if (f.t === 'int' && !Number.isInteger(n)) return '整数にする';
+    if (f.range && (n < f.range[0] || n > f.range[1])) return `${f.range[0]}〜${f.range[1]} の範囲`;
+  } else if (f.t === 'release') {
+    if (!/^\d{4}-(0[1-9]|1[0-2])(-((0[1-9]|[12]\d|3[01])|上旬|中旬|下旬))?$/.test(v)) return 'YYYY-MM-DD／YYYY-MM-上旬・中旬・下旬／YYYY-MM';
+  } else if (f.t === 'url') {
+    if (!/^https:\/\/\S+$/.test(v)) return 'https:// の URL';
+    if (/example\.(com|net|org)|\.invalid\b|localhost/i.test(v)) return 'テスト用の URL は使えない';
+  } else if (f.t === 'date') {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || isNaN(Date.parse(v))) return 'YYYY-MM-DD';
+    if (v > new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' })) return '未来の日付は使えない';
+  } else if (f.t === 'vesa') {
+    if (!/^\d+x\d+(;\d+x\d+)*$/.test(v)) return '横x縦、複数は ; 区切り（例 200x200;300x300）';
+  } else if (f.t === 'enum') {
+    const opts = f.opts(row || {});
+    if (!opts.includes(v)) return opts.length ? `${opts.join('・')} のどれか` : 'この製品には入れられない';
+  } else if (f.t === 'angle') {
+    if (!/°/.test(v) || v.length > 30) return '公式の表記を短く（例 上8°・下10°）';
+  } else {
+    if ([...v].length > (f.max || 200)) return `${f.max || 200}字以内`;
+    if (f.nourl && /https?:\/\//.test(v)) return 'URL は書けない';
+  }
+  return '';
+}
+// 行としての点検（保存待ちの値を入れた状態で）
+function rowErrors(s, k) {
+  const sh = SHEETS[s], row = sheetRow(s, k), p = (PENDING[s] || {})[k];
+  if (!row || !p) return [];
+  const val = c => (p[c] !== undefined ? p[c] : row[c]);
+  const errs = [];
+  if (s === 'televisions' && blank(val('vesa_width_mm')) !== blank(val('vesa_height_mm'))) errs.push('VESA は横と縦を両方入れる');
+  if (sh.source) {
+    const filled = Object.keys(p).some(c => !sh.source.includes(c) && !['detail_note', 'spec_note', 'one_liner'].includes(c));
+    if (filled && sh.source.some(c => blank(val(c)))) errs.push('値を入れた行は出典 URL と確認日も入れる');
+  }
+  for (const [lo, hi] of [['min_inches', 'max_inches'], ['depth_min_mm', 'depth_max_mm'], ['height_min_mm', 'height_max_mm'], ['bracket_center_min_mm', 'bracket_center_max_mm']]) {
+    if (s === 'specs' && (p[lo] !== undefined || p[hi] !== undefined) && !blank(val(lo)) && !blank(val(hi)) && Number(val(lo)) > Number(val(hi))) errs.push(`${lo} が ${hi} より大きい`);
+  }
+  if (s === 'details' && (p.height_with_stand_mm !== undefined || p.height_mm !== undefined) && !blank(val('height_mm')) && !blank(val('height_with_stand_mm')) && Number(val('height_with_stand_mm')) < Number(val('height_mm'))) errs.push('スタンド込みの高さが本体より低い');
+  for (const [c, v] of Object.entries(p)) {
+    const f = sh.fields.find(x => x.k === c);
+    const e = f ? cellError(s, f, v, row) : '入力できない列';
+    if (e) errs.push(`${f ? f.l : c}：${e}`);
+  }
+  return errs;
+}
+
+/* 見える化 */
+function renderBk() {
+  if (!state.data || !state.ctx) return;
+  $('bk-sheet').innerHTML = SHEET_ORDER.map(s => `<button type="button" data-s="${s}" aria-pressed="${s === BK.sheet}">${SHEETS[s].label}</button>`).join('');
+  const sh = SHEETS[BK.sheet], rows = sh.rows() || [], total = rows.length;
+  const items = sh.fields.map(f => {
+    const blanks = rows.filter(r => blank(r[f.k]));
+    const pend = blanks.filter(r => pget(BK.sheet, r[sh.key], f.k) !== undefined).length;
+    return { f, blank: blanks.length - pend, pend, filled: total - blanks.length };
+  });
+  const order = items.slice().sort((a, b) => (b.f.main ? 1 : 0) - (a.f.main ? 1 : 0) || (b.blank + b.pend) - (a.blank + a.pend));
+  $('bk-fields').innerHTML = order.map(x => {
+    const pct = v => total ? (v / total * 100) : 0;
+    return `<button type="button" class="brow bk-row" data-f="${x.f.k}" title="${esc(x.f.l)}：空欄 ${x.blank}件${x.pend ? `・保存待ち ${x.pend}件` : ''}（全 ${total}件）">
+      <span class="bk-name"><span class="bk-tag ${x.f.main ? 'main' : ''}">${x.f.main ? '主要' : '任意'}</span>${esc(x.f.l)}</span>
+      <span class="bk-bar" aria-hidden="true"><i class="ok" style="width:${pct(x.filled)}%"></i><i class="pend" style="width:${pct(x.pend)}%"></i><i class="blank" style="width:${pct(x.blank)}%"></i></span>
+      <span class="num small">${x.blank ? `空欄 <b>${x.blank.toLocaleString()}</b>` : '<span class="muted">空欄なし</span>'}</span></button>`;
+  }).join('');
+  // メーカー × 主要項目
+  const mains = sh.fields.filter(f => f.main);
+  const by = new Map();
+  for (const r of rows) { const m = sh.who(r).maker || '（不明）'; if (!by.has(m)) by.set(m, []); by.get(m).push(r); }
+  const makers = [...by.keys()].sort((a, b) => a.localeCompare(b, 'ja'));
+  $('bk-heat-h').textContent = `メーカー × 主要項目の空欄（${sh.label}）`;
+  $('bk-heat').innerHTML = `<thead><tr><th>メーカー</th><th class="num">件数</th>${mains.map(f => `<th class="bk-col">${esc(f.l)}</th>`).join('')}</tr></thead><tbody>${makers.map(m => {
+    const rs = by.get(m);
+    return `<tr><th scope="row">${esc(m)}</th><td class="num">${rs.length}</td>${mains.map(f => {
+      const n = rs.filter(r => blank(r[f.k]) && pget(BK.sheet, r[sh.key], f.k) === undefined).length, p = n / rs.length;
+      return n ? `<td><button type="button" class="bk-cell" data-m="${esc(m)}" data-f="${f.k}" style="--p:${Math.round(15 + p * 85)}%" title="${esc(m)}・${esc(f.l)}：空欄 ${n}/${rs.length}件">${n}</button></td>`
+        : '<td><span class="bk-cell zero" title="空欄なし">✓</span></td>';
+    }).join('')}</tr>`;
+  }).join('')}</tbody>`;
+  renderPending();
+  if (SH.open) renderSheet();
+}
+
+/* データシート */
+function openSheet(s, field, maker) {
+  Object.assign(SH, { open: true, sheet: s, field: field || '', maker: maker || '', q: '', shown: 100 });
+  $('sheet-q').value = ''; $('sheet-all').checked = SH.all;
+  $('sheet').hidden = false; renderSheet();
+  $('sheet').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function sheetList() {
+  const sh = SHEETS[SH.sheet], q = SH.q.trim().toLowerCase();
+  return (sh.rows() || []).filter(r => {
+    const w = sh.who(r);
+    if (SH.maker && (w.maker || '（不明）') !== SH.maker) return false;
+    if (q && !`${r[sh.key]} ${w.name}`.toLowerCase().includes(q)) return false;
+    if (SH.all) return true;
+    const fs = SH.field ? sh.fields.filter(f => f.k === SH.field) : sh.fields;
+    return fs.some(f => blank(r[f.k]));
+  }).sort((a, b) => String(sh.who(a).maker).localeCompare(String(sh.who(b).maker), 'ja') || String(sh.who(a).name).localeCompare(String(sh.who(b).name)));
+}
+function cellHtml(s, f, r) {
+  const sh = SHEETS[s], k = r[sh.key];
+  if (!blank(r[f.k])) return `<td class="ro${f.k === SH.field ? ' focus' : ''}" title="${esc(r[f.k])}">${esc(f.t === 'enum' && ENUM_JA[r[f.k]] ? ENUM_JA[r[f.k]] : r[f.k])}</td>`;
+  const pv = pget(s, k, f.k), err = pv !== undefined ? cellError(s, f, pv, r) : '';
+  const cls = `in${pv !== undefined ? ' pend' : ''}${err ? ' bad' : ''}${f.k === SH.field ? ' focus' : ''}`;
+  const attrs = `data-k="${esc(k)}" data-f="${f.k}" aria-label="${esc(sh.who(r).name)} の ${esc(f.l)}"`;
+  let ctl;
+  if (f.t === 'enum') {
+    const opts = f.opts(r);
+    ctl = `<select ${attrs}${opts.length ? '' : ' disabled'}><option value="">${opts.length ? '（空欄）' : '—'}</option>${opts.map(o => `<option value="${esc(o)}"${pv === o ? ' selected' : ''}>${esc(ENUM_JA[o] ? `${ENUM_JA[o]}（${o}）` : o)}</option>`).join('')}</select>`;
+  } else {
+    const ph = f.t === 'release' ? 'YYYY-MM(-DD/上中下旬)' : f.t === 'date' ? 'YYYY-MM-DD' : f.t === 'url' ? 'https://…' : f.t === 'vesa' ? '横x縦;横x縦' : f.t === 'num' || f.t === 'int' ? '数字' : '';
+    ctl = `<input type="text" ${attrs} value="${esc(pv ?? '')}" placeholder="${esc(ph)}"${f.t === 'num' || f.t === 'int' ? ' inputmode="decimal"' : ''}>`;
+  }
+  return `<td class="${cls}"${err ? ` title="${esc(err)}"` : ''}>${ctl}</td>`;
+}
+function renderSheet() {
+  const s = SH.sheet, sh = SHEETS[s];
+  $('sheet-h').textContent = `データシート：${sh.label}`;
+  $('sheet-field').innerHTML = `<option value="">空欄のある項目すべて</option>${sh.fields.map(f => `<option value="${f.k}"${f.k === SH.field ? ' selected' : ''}>${esc(f.l)} が空欄</option>`).join('')}`;
+  const makers = [...new Set((sh.rows() || []).map(r => sh.who(r).maker || '（不明）'))].sort((a, b) => a.localeCompare(b, 'ja'));
+  $('sheet-maker').innerHTML = `<option value="">すべてのメーカー</option>${makers.map(m => `<option value="${esc(m)}"${m === SH.maker ? ' selected' : ''}>${esc(m)}</option>`).join('')}`;
+  const fields = SH.field ? [sh.fields.find(f => f.k === SH.field), ...sh.fields.filter(f => f.k !== SH.field)] : sh.fields;
+  const list = sheetList(), hasCms = s === 'televisions' || s === 'stands';
+  $('sheet-count').textContent = `${list.length.toLocaleString()}行${list.length > SH.shown ? `（${SH.shown}行まで表示）` : ''}`;
+  $('sheet-table').innerHTML = `<thead><tr><th class="stick">メーカー</th><th class="stick2">${s === 'televisions' || s === 'details' ? '型番' : '品番'}</th>${hasCms ? '<th>CMS</th>' : ''}${fields.map(f => `<th class="${f.k === SH.field ? 'focus' : ''}">${esc(f.l)}${f.main ? '' : ''}</th>`).join('')}</tr></thead><tbody>${list.slice(0, SH.shown).map(r => {
+    const w = sh.who(r), errs = rowErrors(s, r[sh.key]);
+    return `<tr${errs.length ? ' class="rowbad"' : ''}><td class="stick">${esc(w.maker)}</td><td class="stick2 mono" title="${esc(errs.join('\n') || r[sh.key])}">${esc(w.name)}${errs.length ? ' <span class="pill error" style="padding:0 6px">!</span>' : ''}</td>${hasCms ? `<td>${cmsCell(s === 'televisions' ? state.ctx.tvs.get(r.id) : state.ctx.stands.get(r.id))}</td>` : ''}${fields.map(f => cellHtml(s, f, r)).join('')}</tr>`;
+  }).join('') || `<tr><td colspan="${fields.length + 3}" class="muted">空欄の行はありません。</td></tr>`}</tbody>`;
+  $('sheet-more').hidden = list.length <= SH.shown;
+}
+function onSheetEdit(e) {
+  const el = e.target.closest('[data-k][data-f]'); if (!el) return;
+  const s = SH.sheet, sh = SHEETS[s], k = el.dataset.k, f = sh.fields.find(x => x.k === el.dataset.f), row = sheetRow(s, k);
+  if (!f || !row || !blank(row[f.k])) return;
+  pset(s, k, f.k, el.value);
+  const pv = pget(s, k, f.k), err = pv !== undefined ? cellError(s, f, pv, row) : '';
+  const td = el.closest('td');
+  td.classList.toggle('pend', pv !== undefined); td.classList.toggle('bad', !!err);
+  if (err) td.title = err; else td.removeAttribute('title');
+  const tr = el.closest('tr'), errs = rowErrors(s, k);
+  tr.classList.toggle('rowbad', errs.length > 0);
+  const nameCell = tr.querySelector('.stick2');
+  nameCell.title = errs.join('\n') || k;
+  const mark = nameCell.querySelector('.pill'); if (errs.length && !mark) nameCell.insertAdjacentHTML('beforeend', ' <span class="pill error" style="padding:0 6px">!</span>'); if (!errs.length && mark) mark.remove();
+  renderPending(); renderBkCounts();
+}
+let bkTimer = null;
+function renderBkCounts() { clearTimeout(bkTimer); bkTimer = setTimeout(() => { const keep = SH.open; SH.open = false; renderBk(); SH.open = keep; }, 400); }
+
+/* 保存待ち */
+function renderPending() {
+  const cells = pendingCells();
+  $('pending').hidden = !cells.length && !$('pending-msg').textContent;
+  $('pending-count').textContent = cells.length ? `${cells.length}マス` : '';
+  const groups = SHEET_ORDER.filter(s => PENDING[s]);
+  let bad = 0;
+  $('pending-list').innerHTML = groups.map(s => {
+    const sh = SHEETS[s];
+    const rows = Object.keys(PENDING[s]).map(k => {
+      const row = sheetRow(s, k), w = row ? sh.who(row) : { maker: '', name: k }, errs = row ? rowErrors(s, k) : ['データに無い行'];
+      bad += errs.length ? 1 : 0;
+      const vals = Object.entries(PENDING[s][k]).map(([f, v]) => { const fd = sh.fields.find(x => x.k === f); return `<span class="pv"><span class="muted">${esc(fd ? fd.l : f)}</span> ${esc(fd && fd.t === 'enum' && ENUM_JA[v] ? ENUM_JA[v] : v)}</span>`; }).join('');
+      return `<tr><td><span class="muted small">${esc(w.maker)}</span> <span class="mono">${esc(w.name)}</span></td><td>${vals}${errs.length ? `<div class="small" style="color:var(--err)">${esc(errs.join(' / '))}</div>` : ''}</td><td><button type="button" class="link" data-ps="${s}" data-pk="${esc(k)}">取り消す</button></td></tr>`;
+    }).join('');
+    return `<div class="bk-sub">${esc(sh.label)}（${sh.file}）</div><div class="table-scroll" style="max-height:280px"><table><tbody>${rows}</tbody></table></div>`;
+  }).join('');
+  $('pending-save').disabled = !cells.length || bad > 0 || PSAVE.busy;
+  $('pending-save').title = bad ? '入力に直すところがある行があります' : '';
+}
+
+/* CSV のダウンロード・アップロード */
+function csvText(cols, rows) {
+  const cell = v => { const t = v === undefined || v === null ? '' : String(v); return /[",\r\n]/.test(t) || /^\s|\s$/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  return '﻿' + [cols.join(','), ...rows.map(r => cols.map(c => cell(r[c])).join(','))].join('\r\n') + '\r\n';
+}
+async function sheetDownload() {
+  const s = SH.sheet, sh = SHEETS[s], cols = sh.cols();
+  const rows = sheetList().map(r => { const o = {}; for (const c of cols) { const pv = pget(s, r[sh.key], c); o[c] = pv !== undefined ? pv : (r[c] ?? ''); } return o; });
+  const msg = $('sheet-csv-msg');
+  if (!rows.length) { msg.textContent = '表示中の行がありません。'; return; }
+  if (!downloads) { msg.textContent = 'この画面ではファイルを保存できません。ブラウザか Claude のデスクトップアプリで開いてください。'; return; }
+  const date = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });
+  const filename = `tv-fit-${sh.file.replace(/^data\/|\.csv$/g, '')}-blanks-${date}.csv`;
+  try { const r = await downloads.save({ filename, data: csvText(cols, rows) }); msg.textContent = r && r.status === 'saved' ? `${filename}（${rows.length}行）を保存しました。` : `${filename} を渡しました。`; }
+  catch (e) { msg.textContent = e && e.code === 'declined' ? '保存を取り消しました。' : `保存できませんでした（${(e && e.code) || 'エラー'}）。`; }
+}
+async function sheetUpload(file) {
+  const msg = $('sheet-csv-msg');
+  if (!file) return;
+  let text;
+  try { text = await file.text(); } catch { msg.textContent = 'ファイルを読めませんでした。'; return; }
+  const p = parseCsv(text), head = p.fields.map(h => String(h).replace(/^﻿/, '').trim()).join(',');
+  const s = SHEET_ORDER.find(x => SHEETS[x].cols().join(',') === head);
+  if (!s) { msg.textContent = '見出しが data/televisions・tv-details・stands・stand-specs のどれとも合いません（1行目の見出しは変えないでください）。'; return; }
+  const sh = SHEETS[s];
+  let put = 0, ignored = 0, unknown = 0, same = 0;
+  for (const r of p.rows) {
+    const k = String(r[sh.key] ?? '').trim(); if (!k) continue;
+    const cur = sheetRow(s, k); if (!cur) { unknown++; continue; }
+    for (const f of sh.fields) {
+      const v = String(r[f.k] ?? '').trim();
+      if (blank(cur[f.k])) { if (v) { if (pget(s, k, f.k) === v) same++; else { pset(s, k, f.k, v); put++; } } }
+      else if (v && v !== String(cur[f.k]).trim() && !(/^\d+(\.\d+)?$/.test(v) && Number(v) === Number(cur[f.k]))) ignored++;
+    }
+  }
+  msg.textContent = `${sh.label}：${put}マスを保存待ちに入れました${same ? `（入力済みと同じ ${same}マス）` : ''}。${ignored ? `値が入っていたマスの変更 ${ignored}件は無視しました。` : ''}${unknown ? `データに無い ID ${unknown}行は飛ばしました。` : ''}`;
+  if (!SH.open || SH.sheet !== s) openSheet(s, '', ''); else renderSheet();
+  renderBk();
+}
+
+/* 保存：main の CSV の空欄だけを埋めたブランチと PR を作る */
+const PSAVE = { busy: false };
+const asciiJson = o => JSON.stringify(o).replace(/[\u007f-￿]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+function b64utf8(str) {
+  const bytes = new TextEncoder().encode(str); let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+async function gitBlobSha(str) {
+  const body = new TextEncoder().encode(str), head = new TextEncoder().encode(`blob ${body.length}\0`);
+  const all = new Uint8Array(head.length + body.length); all.set(head); all.set(body, head.length);
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-1', all))].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+// CSV の行と列の位置を、元の書き方を崩さずに調べる
+function csvRecords(text) {
+  const recs = []; let i = 0; const n = text.length;
+  while (i < n) {
+    const start = i, fields = []; let fs = i, q = false;
+    for (;;) {
+      if (i >= n) { fields.push([fs, i]); break; }
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') i += 2; else { q = false; i++; } } else i++; continue; }
+      if (c === '"') { q = true; i++; continue; }
+      if (c === ',') { fields.push([fs, i]); fs = ++i; continue; }
+      if (c === '\r' || c === '\n') { fields.push([fs, i]); break; }
+      i++;
+    }
+    const end = i;
+    if (text[i] === '\r') i++;
+    if (text[i] === '\n') i++;
+    if (end > start) recs.push({ start, end, fields });
+  }
+  return recs;
+}
+const csvUnq = t => (t.startsWith('"') && t.endsWith('"') && t.length >= 2 ? t.slice(1, -1).replace(/""/g, '"') : t);
+const csvEnq = v => (/[",\r\n]/.test(v) || /^\s|\s$/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+function patchCsv(text, keyCol, edits) {
+  const recs = csvRecords(text);
+  if (!recs.length) throw new Error('CSV が空です');
+  const header = recs[0].fields.map(([a, b]) => csvUnq(text.slice(a, b)).replace(/^﻿/, '').trim());
+  const ki = header.indexOf(keyCol);
+  if (ki < 0) throw new Error(`見出しに ${keyCol} がありません`);
+  const reps = [], applied = [], skipped = [], seen = new Set();
+  for (const rec of recs.slice(1)) {
+    const key = csvUnq(text.slice(...rec.fields[ki])).trim();
+    const ed = edits[key]; if (!ed) continue;
+    seen.add(key);
+    if (rec.fields.length !== header.length) { skipped.push({ key, why: '列の数が見出しと合わない' }); continue; }
+    for (const [col, val] of Object.entries(ed)) {
+      const ci = header.indexOf(col);
+      if (ci < 0) { skipped.push({ key, col, why: '見出しに無い列' }); continue; }
+      const cur = csvUnq(text.slice(...rec.fields[ci])).trim();
+      if (cur !== '') { skipped.push({ key, col, why: `main ではもう値が入っている（${cur}）` }); continue; }
+      reps.push([rec.fields[ci][0], rec.fields[ci][1], csvEnq(val)]); applied.push({ key, col, val });
+    }
+  }
+  for (const key of Object.keys(edits)) if (!seen.has(key)) skipped.push({ key, why: 'main の CSV に行が無い' });
+  reps.sort((a, b) => a[0] - b[0]);
+  let out = '', pos = 0;
+  for (const [a, b, v] of reps) { out += text.slice(pos, a) + v; pos = b; }
+  out += text.slice(pos);
+  return { text: out, applied, skipped };
+}
+async function ghRun(cmd, input) {
+  const r = MG.run ? await MG.run(cmd, input) : await MG.desktop.childProcess.exec(cmd, { timeout: 120000, ...(input !== undefined ? { input } : {}) });
+  if (r.code !== 0) throw new Error((r.stderr || r.stdout || '').trim().slice(0, 400) || `gh が終了コード ${r.code} で止まりました`);
+  if (r.truncated) throw new Error('gh の出力が大きすぎて途中で切れました');
+  return r.stdout;
+}
+async function savePending() {
+  const msg = $('pending-msg');
+  if (PSAVE.busy) return;
+  if (!MG.ready) {
+    await mgGate();
+    if (!MG.ready && MG.gate === 'prompt') { try { await MG.desktop.permissions.request(['full-access']); } catch {} await mgGate(); }
+  }
+  if (!MG.ready) {
+    msg.textContent = MG.gate === 'denied' ? 'コマンドの実行が許可されていません。「マージ」タブから権限の設定を開いてください。'
+      : '保存はインストールしたデスクトップアプリで行います（この PC の gh で PR を作るため）。ここでは CSV にダウンロードして、アプリで開き直してからアップロードしてください。';
+    return;
+  }
+  const groups = SHEET_ORDER.filter(s => PENDING[s] && Object.keys(PENDING[s]).length);
+  for (const s of groups) for (const k of Object.keys(PENDING[s])) if (rowErrors(s, k).length) { msg.textContent = '入力に直すところがある行があります。'; return; }
+  PSAVE.busy = true; renderPending();
+  const step = t => { msg.textContent = t; };
+  try {
+    step('main の最新を確かめています…');
+    const sha = (await ghRun(`gh api repos/${GH_REPO}/git/ref/heads/main --jq .object.sha`)).trim();
+    if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error('main のコミットを読めませんでした');
+    const files = [];
+    for (const s of groups) {
+      const sh = SHEETS[s];
+      step(`${sh.file} を読み込んでいます…`);
+      const blob = (await ghRun(`gh api "repos/${GH_REPO}/contents/${sh.file}?ref=${sha}" --jq .sha`)).trim();
+      const raw = await ghRun(`gh api "repos/${GH_REPO}/contents/${sh.file}?ref=${sha}" -H "Accept: application/vnd.github.raw"`);
+      if (await gitBlobSha(raw) !== blob) throw new Error(`${sh.file} を正しく読み込めませんでした（文字化けの恐れがあるため中止）`);
+      const res = patchCsv(raw, sh.key, PENDING[s]);
+      if (res.applied.length) files.push({ s, sh, blob, ...res });
+      else if (res.skipped.length) files.push({ s, sh, blob, ...res, noop: true });
+    }
+    const writes = files.filter(f => !f.noop);
+    if (!writes.length) throw new Error('main の CSV では、入力したマスにもう値が入っているか、行がありません');
+    const stamp = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Tokyo' }).replace(/[-: ]/g, '').slice(0, 14);
+    const branch = `dashboard/fill-blanks-${stamp}`;
+    step('ブランチを作っています…');
+    await ghRun(`gh api -X POST repos/${GH_REPO}/git/refs -f ref=refs/heads/${branch} -f sha=${sha} --jq .ref`);
+    for (const f of writes) {
+      step(`${f.sh.file} を書き込んでいます…`);
+      await ghRun(`gh api -X PUT repos/${GH_REPO}/contents/${f.sh.file} --input - --jq .commit.sha`, asciiJson({
+        message: `データ点検のダッシュボードで${f.sh.label}の空欄を${f.applied.length}マス埋める`, content: b64utf8(f.text), sha: f.blob, branch,
+      }));
+    }
+    const total = writes.reduce((n, f) => n + f.applied.length, 0);
+    const label = (f, a) => { const fd = f.sh.fields.find(x => x.k === a.col); const row = sheetRow(f.s, a.key); const w = row ? f.sh.who(row) : { maker: '', name: a.key }; return `| ${w.maker} ${w.name} | ${fd ? fd.l : a.col} | ${String(a.val).replace(/\|/g, '\\|')} |`; };
+    const body = [
+      'TV FIT ダッシュボード（データ点検 → データシート）で入力した値で、data/*.csv の空欄だけを埋めました。既に値が入っているマスは変えていません。',
+      '',
+      ...writes.flatMap(f => [`## ${f.sh.label}（\`${f.sh.file}\`）：${f.applied.length}マス`, '', '| 製品 | 項目 | 値 |', '| --- | --- | --- |', ...f.applied.slice(0, 300).map(a => label(f, a)), ...(f.applied.length > 300 ? [`| … | ほか ${f.applied.length - 300}マス | |`] : []), '']),
+      ...(files.some(f => f.skipped.length) ? ['## 反映しなかった入力', '', ...files.flatMap(f => f.skipped.map(x => `- ${f.sh.file} ${x.key}${x.col ? ` ${x.col}` : ''}：${x.why}`)), ''] : []),
+      '## マージの前に',
+      '- 値と出典 URL がメーカー公式の資料と合っているか確かめる（推測の値は入れない）。',
+      '- CI（verify）で CSV の形式と範囲を点検する。',
+      '- マージすると、テレビ・スタンドの空欄は CMS import が埋め（入っている値は変えない）、外形寸法・スタンドの仕様はビルドでサイトに出る。',
+    ].join('\n');
+    step('PR を作っています…');
+    const url = (await ghRun(`gh api -X POST repos/${GH_REPO}/pulls --input - --jq .html_url`, asciiJson({
+      title: `データ点検のダッシュボードで空欄を埋める（${total}マス）`, head: branch, base: 'main', body,
+    }))).trim();
+    // 反映した分を保存待ちから外す（main で入っていて反映しなかった分も外す）
+    for (const f of files) {
+      for (const a of f.applied) pset(f.s, a.key, a.col, '');
+      for (const x of f.skipped) if (x.col && /もう値が入っている/.test(x.why)) pset(f.s, x.key, x.col, '');
+    }
+    const left = pendingCells().length;
+    msg.innerHTML = `PR を作りました：<a href="${esc(/^https:\/\/github\.com\//.test(url) ? url : `https://github.com/${GH_REPO}/pulls`)}">${esc(url)}</a>。CI が通ったら「マージ」タブでマージできます。${left ? `（反映できなかった ${left}マスは残しています）` : ''}`;
+    if (MG.state === 'loaded') mgLoad();
+  } catch (e) {
+    msg.textContent = `保存できませんでした：${String((e && e.message) || e).slice(0, 400)}`;
+  }
+  PSAVE.busy = false;
+  renderPending(); renderBk();
+}
+function wireBk() {
+  $('bk-sheet').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (!b) return; BK.sheet = b.dataset.s; renderBk(); });
+  $('bk-fields').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) openSheet(BK.sheet, b.dataset.f, ''); });
+  $('bk-heat').addEventListener('click', e => { const b = e.target.closest('button[data-f]'); if (b) openSheet(BK.sheet, b.dataset.f, b.dataset.m); });
+  $('sheet-close').addEventListener('click', () => { SH.open = false; $('sheet').hidden = true; $('bk-panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('sheet-field').addEventListener('change', e => { SH.field = e.target.value; SH.shown = 100; renderSheet(); });
+  $('sheet-maker').addEventListener('change', e => { SH.maker = e.target.value; SH.shown = 100; renderSheet(); });
+  let t; $('sheet-q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { SH.q = e.target.value; SH.shown = 100; renderSheet(); }, 200); });
+  $('sheet-all').addEventListener('change', e => { SH.all = e.target.checked; SH.shown = 100; renderSheet(); });
+  $('sheet-more').addEventListener('click', () => { SH.shown += 200; renderSheet(); });
+  $('sheet-table').addEventListener('change', onSheetEdit);
+  $('sheet-table').addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || !e.target.matches('input[data-f]')) return;
+    e.preventDefault(); e.target.dispatchEvent(new Event('change', { bubbles: true }));
+    const td = e.target.closest('td'), idx = [...td.parentNode.children].indexOf(td);
+    let tr = td.parentNode.nextElementSibling;
+    while (tr) { const c = tr.children[idx] && tr.children[idx].querySelector('input,select'); if (c) { c.focus(); break; } tr = tr.nextElementSibling; }
+  });
+  $('sheet-dl').addEventListener('click', sheetDownload);
+  $('sheet-up').addEventListener('change', e => { sheetUpload(e.target.files[0]); e.target.value = ''; });
+  $('pending-save').addEventListener('click', savePending);
+  $('pending-clear').addEventListener('click', () => {
+    const b = $('pending-clear');
+    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = '本当にすべて取り消す'; setTimeout(() => { b.dataset.armed = ''; b.textContent = 'すべて取り消す'; }, 4000); return; }
+    PENDING = {}; savePendingStore(); b.dataset.armed = ''; b.textContent = 'すべて取り消す'; $('pending-msg').textContent = ''; renderBk();
+  });
+  $('pending-list').addEventListener('click', e => {
+    const b = e.target.closest('button[data-ps]'); if (!b) return;
+    if (PENDING[b.dataset.ps]) { delete PENDING[b.dataset.ps][b.dataset.pk]; if (!Object.keys(PENDING[b.dataset.ps]).length) delete PENDING[b.dataset.ps]; savePendingStore(); }
+    renderBk();
+  });
+}
+
 wireHealth();
+wireBk();
 wireAu();
 wireMg();
 wireSc();
