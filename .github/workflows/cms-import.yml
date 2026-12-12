@@ -85,8 +85,10 @@ jobs:
         # 内容の不一致など、それ以外のエラーはすぐに止める。
         timeout-minutes: 345
         env:
-          FILL_BLANKS: ${{ inputs.fill_blanks && '--fill-blanks' || '' }}
-          INCLUDE_PUBLISHED: ${{ inputs.fill_blanks && inputs.include_published && '--include-published' || '' }}
+          # main へのマージ時は空欄補完もオン（CMS で空欄の項目だけ CSV の値で埋める。入っている値は変えない。公開状態のまま）。
+          # ダッシュボードのデータシートで埋めた空欄を CMS に反映するため。
+          FILL_BLANKS: ${{ (github.event_name == 'push' || inputs.fill_blanks) && '--fill-blanks' || '' }}
+          INCLUDE_PUBLISHED: ${{ (github.event_name == 'push' || (inputs.fill_blanks && inputs.include_published)) && '--include-published' || '' }}
           OVERWRITE: ${{ inputs.fill_blanks && inputs.overwrite_release_date && '--overwrite-field release_date' || '' }}
           FILL_LIMIT: ${{ inputs.fill_limit && format('--fill-limit {0}', inputs.fill_limit) || '' }}
           PUBLISH: ${{ inputs.publish_compatibility && '--publish-compatibility' || '' }}
@@ -102,8 +104,8 @@ jobs:
           MAX_CHAIN: '12'
           BUDGET_SECONDS: '19800'   # 330分。これを過ぎたら次の実行に引き継ぐ
           GH_TOKEN: ${{ github.token }}
-          IN_FILL_BLANKS: ${{ inputs.fill_blanks || false }}
-          IN_INCLUDE_PUBLISHED: ${{ inputs.include_published || false }}
+          IN_FILL_BLANKS: ${{ github.event_name == 'push' || inputs.fill_blanks || false }}
+          IN_INCLUDE_PUBLISHED: ${{ github.event_name == 'push' || inputs.include_published || false }}
           IN_FILL_LIMIT: ${{ inputs.fill_limit || '' }}
           IN_OVERWRITE: ${{ inputs.overwrite_release_date || false }}
         shell: bash
