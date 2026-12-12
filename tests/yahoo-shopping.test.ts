@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { load } from 'cheerio';
 import { isAutoCheckedShop, nextOffer, type Offer } from '../src/lib/offers';
-import { matchYahooHit, observeYahooLowest, observeYahooShopping, pickLowestYahooHit, vcAffiliate, yahooHitOffer, yahooItemUrl, YAHOO_SEARCH_URL, type YahooHit } from '../src/lib/yahoo-shopping';
+import { matchYahooHit, matchYahooPage, observeYahooLowest, observeYahooPage, observeYahooShopping, pickLowestYahooHit, vcAffiliate, yahooHitOffer, yahooItemUrl, YAHOO_SEARCH_URL, type YahooHit } from '../src/lib/yahoo-shopping';
 import { runOfferCheck } from '../src/lib/offer-check';
 import type { OfferDatabase } from '../src/lib/offer-store';
 import ProductCard from '../src/components/ProductCard.astro';
@@ -158,6 +158,53 @@ describe('Yahoo!ショッピング（公式ストアの無い商品：JAN で在
   });
 });
 
+describe('Yahoo!ショッピング（登録済みの商品ページ：EQUALS など）', () => {
+  const page = 'https://store.shopping.yahoo.co.jp/joshin/4589443475324-31-72960.html';
+  const joshin = (overrides: Partial<YahooHit> = {}): YahooHit => hit({ code: 'joshin_4589443475324-31-72960', url: page, price: 39800, janCode: '4589443475324', seller: { sellerId: 'joshin' }, ...overrides });
+  const db = (saved: unknown[][]): OfferDatabase => ({
+    prepare(query: string) {
+      const statement = {
+        bind(...values: unknown[]) { if (query.startsWith('INSERT')) saved.push(values); return statement; },
+        async run() { return undefined; },
+        async all<T>() { return { results: [] as T[] }; },
+      };
+      return statement;
+    },
+  });
+
+  it('登録した商品ページの出品だけを選ぶ（同じストアの別商品・別ストアは使わない）', () => {
+    const other = joshin({ code: 'joshin_4589443475324-31-99999', url: 'https://store.shopping.yahoo.co.jp/joshin/4589443475324-31-99999.html' });
+    expect(matchYahooPage([other, joshin()], page)?.code).toBe('joshin_4589443475324-31-72960');
+    expect(matchYahooPage([hit({ code: 'ksdenki_4589443475324', url: 'https://store.shopping.yahoo.co.jp/ksdenki/4589443475324.html' })], page)).toBeNull();
+    expect(matchYahooPage([joshin()], 'https://shopping.yahoo.co.jp/search?p=1')).toBeNull();
+  });
+
+  it('ストアに絞って JAN で検索し、価格・在庫・画像を返す。無ければ一時的なエラー', async () => {
+    const found = json({ hits: [joshin()] });
+    const result = await observeYahooPage(page, { jan: '4589443475324', sku: 'WALL V3SW LOW' }, { appId: 'APP', vcSid: '1', vcPid: '2' }, found);
+    const requested = new URL(found.mock.calls[0]![0] as string);
+    expect(requested.searchParams.get('seller_id')).toBe('joshin');
+    expect(requested.searchParams.get('jan_code')).toBe('4589443475324');
+    expect(result).toMatchObject({ kind: 'found', offer: { price_jpy: 39800, availability: 'in_stock' } });
+    expect(result.kind === 'found' && result.offer.affiliate_url).toContain(encodeURIComponent(page));
+    // JAN が無ければ型番で検索する
+    const bySku = json({ hits: [] });
+    expect(await observeYahooPage(page, { jan: null, sku: 'WALL V3SW LOW' }, { appId: 'APP' }, bySku)).toEqual({ kind: 'error', detail: 'Yahoo API: 登録した商品ページの出品なし（joshin、検索結果 0件）' });
+    expect(new URL(bySku.mock.calls[0]![0] as string).searchParams.get('query')).toBe('WALL V3SW LOW');
+  });
+
+  it('定期チェックは、直販サイトで価格を取れないスタンドの登録済み商品ページを確認する（JAN の最安探しより優先）', async () => {
+    const saved: unknown[][] = [];
+    const fetcher = json({ hits: [joshin()] });
+    const stands = [{ id: 'equals-v3sw-low', sku: 'WALL V3SW LOW', product_url: 'https://equals.tokyo/products/wltvb6' }];
+    const result = await runOfferCheck({ db: db(saved), stands, yahoo: { appId: 'APP' }, fetcher, sleep: async () => {} });
+    expect(result).toMatchObject({ checked: 1, found: 1 });
+    expect(saved[0]!.slice(0, 3)).toEqual(['equals-v3sw-low', 'yahoo_sanwa', page]);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(new URL(fetcher.mock.calls[0]![0] as string).searchParams.get('seller_id')).toBe('joshin');
+  });
+});
+
 describe('商品カード（モールのボタン）', () => {
   const television: Television = { id: 'tv', manufacturer: 'SONY', model: 'KJ-1', screen_inches: 50, weight_kg: 12, vesa_width_mm: 300, vesa_height_mm: 300, source_url: null, release_date: null };
   const stand: Stand = { id: 'sanwa-cr-last1', manufacturer: 'サンワサプライ', sku: 'CR-LAST1', stand_type: 'floor', max_weight_kg: 30, vesa_patterns: [{ width: 300, height: 300 }], source_url: 'https://www.sanwa.co.jp/product/syohin?code=CR-LAST1', product_url: 'https://direct.sanwa.co.jp/ItemPage/CR-LAST1' };
@@ -218,6 +265,21 @@ describe('商品カード（モールのボタン）', () => {
     expect(both('.product-image img').attr('src')).toBe('https://img.example.jp/sanwa/CR-LAST1.jpg');
     const yahooOnly = await render({ offer: yahooOffer, offers: [{ ...directOffer, image_url: null }, yahooOffer] });
     expect(yahooOnly('.product-image img').attr('src')).toBe('https://item-shopping.c.yimg.jp/i/n/sanwadirect_cr-last1');
+  });
+
+  it('EQUALS：3つのモールのボタンを出し、Yahoo!の価格・在庫・画像を表示する', async () => {
+    const equals: Stand = { ...stand, id: 'equals-v3sw-low', manufacturer: 'EQUALS', sku: 'WALL V3SW LOW', product_url: 'https://equals.tokyo/products/wltvb6' };
+    const page = 'https://store.shopping.yahoo.co.jp/joshin/4589443475324-31-72960.html';
+    const found = yahooHitOffer(hit({ code: 'joshin_4589443475324-31-72960', url: page, price: 39800, inStock: true, exImage: { url: 'https://item-shopping.c.yimg.jp/i/n/joshin_4589443475324-31-72960' } }), { vcSid: '1', vcPid: '2' });
+    const offer = nextOffer(null, { stand_id: equals.id, shop: 'yahoo_sanwa', url: page }, { kind: 'found', offer: found }, new Date());
+    const $ = await render({ stand: equals, offer, offers: [offer] });
+    expect($('[data-mall-link]').map((_, a) => $(a).attr('data-mall-link')).get()).toEqual(['amazon', 'rakuten', 'yahoo']);
+    expect($('[data-mall-link="amazon"]').attr('href')).toBe('https://www.amazon.co.jp/dp/B0DJV6QQ8H/');
+    expect($('[data-mall-link="rakuten"]').attr('href')).toBe('https://item.rakuten.co.jp/ffws/m0500128/');
+    expect($('[data-mall-link="yahoo"]').attr('href')).toContain(encodeURIComponent(page));
+    expect($('[data-mall-link="yahoo"] .mall-price').text()).toContain('¥39,800');
+    expect($('.offer-price').text()).toContain('¥39,800');
+    expect($('.product-image img').attr('src')).toBe('https://item-shopping.c.yimg.jp/i/n/joshin_4589443475324-31-72960');
   });
 
   it('非対応の組み合わせにはモールのボタンも出さない', async () => {
