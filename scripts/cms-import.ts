@@ -157,13 +157,16 @@ async function requestJson(url: URL, init: RequestInit, options: ReturnType<type
   return envelope.data as Record<string, unknown>;
 }
 
+/** 一覧のページ数の上限（1ページ25件。適合情報が数万件あるため、20万件まで読めるようにする）。 */
+export const CMS_LIST_MAX_PAGES = 8000;
+
 export async function listExistingCmsRows(options: ApiOptions, status: 'all' | 'published' = 'all'): Promise<CmsCatalogRows> {
   const api = authenticated(options);
   const rows: Record<CmsCollection, CmsEntryRow[]> = { televisions: [], stands: [], compatibility: [] };
   for (const collection of catalogCollections) {
     let cursor: string | undefined;
     const seen = new Set<string>();
-    for (let page = 0; page < 1000; page += 1) {
+    for (let page = 0; page < CMS_LIST_MAX_PAGES; page += 1) {
       const url = new URL(`/_emdash/api/content/${collection}`, api.origin);
       url.searchParams.set('status', status);
       url.searchParams.set('limit', '25');
@@ -178,7 +181,7 @@ export async function listExistingCmsRows(options: ApiOptions, status: 'all' | '
       if (typeof data.nextCursor !== 'string' || seen.has(data.nextCursor)) throw new Error('CMS APIのページ送りを確認できませんでした。');
       seen.add(data.nextCursor);
       cursor = data.nextCursor;
-      if (page === 999) throw new Error('CMS APIの一覧が上限を超えました。取込対象を確認してください。');
+      if (page === CMS_LIST_MAX_PAGES - 1) throw new Error('CMS APIの一覧が上限を超えました。取込対象を確認してください。');
     }
   }
   return rows;

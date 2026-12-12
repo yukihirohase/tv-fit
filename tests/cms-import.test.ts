@@ -86,6 +86,17 @@ describe('validated CSV import into EmDash', () => {
     expect(calls[1]!.searchParams.get('cursor')).toBe('next');
     expect(calls.every(url => url.searchParams.get('status') === 'all')).toBe(true);
   });
+  it('reads compatibility lists longer than 25,000 rows (more than 1,000 pages)', async () => {
+    let pages = 0;
+    const fetch = vi.fn(async (input: string | URL | Request) => {
+      const url = new URL(String(input));
+      if (!url.pathname.endsWith('/compatibility')) return Response.json({ success: true, data: { items: [] } });
+      pages += 1;
+      return Response.json({ success: true, data: { items: [], ...(pages < 1200 ? { nextCursor: `c${pages}` } : {}) } });
+    }) as unknown as typeof globalThis.fetch;
+    expect(await listExistingCmsRows({ origin: 'https://cms.example.org', token: 'test-token', fetch })).toEqual(empty());
+    expect(pages).toBe(1200);
+  });
   it('exports the original CSV columns with VESA patterns and quoted notes intact', () => {
     const notes = '架空の注記, \"引用\"\n次の行';
     const catalog = { ...fixtures, compatibility: [{ ...fixtures.compatibility[0]!, notes }] };
