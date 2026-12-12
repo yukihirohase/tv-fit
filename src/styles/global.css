@@ -201,3 +201,58 @@ body{background:var(--home-bg)}
 .mount-memo-note,.mount-memo-source{margin-top:8px;font-size:11px;line-height:1.8;color:#6a7c94}
 .mount-memo-source a{display:inline-flex;align-items:center;gap:2px;color:var(--blue);text-decoration:underline}
 @media(max-width:700px){.mount-memo{margin-top:32px;padding:18px 16px}.mount-memo h2{font-size:18px}.mount-memo-list>div{grid-template-columns:1fr}}
+/* 型番ページの一覧：並び替え・絞り込み（src/components/ProductListTools.astro） */
+.list-tools{margin:16px 0 4px;border:1px solid #dfe7f1;border-radius:8px;background:#f8fafd;padding:12px 14px}
+.list-tools-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.list-sort{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#3c5677}
+.list-sort select{height:40px;border:1px solid #cfdbeb;border-radius:7px;padding:0 10px;background:#fff;color:inherit;font-size:14px;font-weight:400}
+.list-filter-toggle{height:40px;padding:0 14px;border:1px solid #cfdbeb;border-radius:7px;background:#fff;color:var(--blue);font-size:13px;font-weight:700}
+.list-filter-toggle[aria-expanded="true"]{background:#eaf2fd;border-color:#9fbde4}
+.list-status{margin:0 0 0 auto;font-size:12px;color:#5f7590}
+.list-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin-top:12px;padding-top:12px;border-top:1px solid #e4ebf4}
+.list-filters fieldset{border:0;margin:0;padding:0;min-width:0}
+.list-filters legend{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:0;font-size:12px;font-weight:700;color:#3c5677;margin-bottom:6px}
+.list-filters legend small{font-size:10px;font-weight:400;color:#6a7c94}
+.list-filters output{font-size:12px;font-weight:700;color:#1c2d43}
+.list-range-track{position:relative;height:28px}
+.list-range-track::before{content:"";position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:#d5e1f2}
+.list-range-track input{position:absolute;inset:0;width:100%;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.list-range-track input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--blue);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.list-range-track input::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--blue);cursor:pointer}
+.list-range-track input::-webkit-slider-runnable-track{background:none}
+.list-range-track input::-moz-range-track{background:none}
+.list-range-note{font-size:10px;color:#6a7c94;margin-top:2px}
+.list-checks label{display:inline-flex;align-items:center;gap:5px;margin:0 14px 6px 0;font-size:13px;cursor:pointer}
+.list-checks input{width:17px;height:17px;accent-color:var(--blue)}
+.list-checks small{font-size:10px;color:#6a7c94}
+.list-reset{grid-column:1/-1;justify-self:start;height:36px;padding:0 14px;border:1px solid #cfdbeb;border-radius:7px;background:#fff;color:var(--blue);font-size:12px}
+.list-empty{text-align:center;padding:26px 16px;margin-top:16px;background:#f6f9fe;border:1px dashed #d5e1f2;border-radius:8px;color:#637a96;font-size:13px}
+@media(max-width:700px){.list-filters{grid-template-columns:1fr}.list-status{flex-basis:100%;margin:0}}
+/* 比較：カードの「比較する」と、選んだ商品の比較表（src/components/CompareTable.astro） */
+.compare-check{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--blue);cursor:pointer;padding:3px 8px;border:1px solid #cfdbeb;border-radius:5px;background:#fff}
+.compare-check input{width:16px;height:16px;margin:0;accent-color:var(--blue)}
+.product-card.is-compared{border-color:#9fbde4;box-shadow:0 0 0 2px #dbe8fb}
+.compare{display:contents}
+.compare-bar{position:sticky;bottom:12px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px;padding:10px 14px;border:1px solid #9fbde4;border-radius:10px;background:#fff;box-shadow:0 4px 16px rgba(18,98,206,.16)}
+.compare-bar p{margin:0 auto 0 0;font-size:13px}
+.compare-bar strong{font-size:16px;color:var(--blue);margin-right:2px}
+.compare-bar-hint{margin-left:8px;font-size:11px;color:#6a7c94}
+.compare-clear{height:38px;padding:0 12px;border:1px solid #cfdbeb;border-radius:7px;background:#fff;color:#3c5677;font-size:12px}
+.compare-open{height:38px;padding:0 16px;border-radius:7px;background:var(--blue);color:#fff;font-size:13px;font-weight:700}
+.compare-dialog{width:min(1080px,calc(100% - 24px));max-height:calc(100vh - 40px);padding:0;border:0;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.compare-dialog::backdrop{background:rgba(16,32,56,.5)}
+.compare-dialog-body{padding:16px 18px}
+.compare-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.compare-dialog-head .compare-title{margin:0;font-size:15px}
+.compare-close{height:36px;padding:0 14px;border:1px solid #cfdbeb;border-radius:7px;background:#fff;color:#3c5677;font-size:12px}
+.compare-dialog .compare-scroll{max-height:calc(100vh - 190px)}
+@media(max-width:700px){.compare-bar{bottom:8px;padding:8px 10px;gap:6px 8px}.compare-bar p{flex-basis:100%;font-size:12px}.compare-bar-hint{font-size:10px}.compare-clear,.compare-open{height:36px;flex:1 1 0}.compare-dialog-body{padding:12px}}
+.compare-dialog .compare-table{width:auto;min-width:0}
+.compare-dialog .compare-table tbody th{min-width:92px;max-width:110px;white-space:nowrap;color:#5f7590;font-weight:700;background:#f8fafd}
+.compare-dialog .compare-table thead th.compare-corner{position:sticky;left:0;z-index:3;min-width:92px}
+.compare-dialog .compare-table [data-compare-col]{min-width:180px;max-width:240px}
+.compare-dialog .compare-table thead th[data-compare-col]{white-space:normal;vertical-align:top}
+.compare-dialog .compare-table thead th a{display:block;color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.compare-price{font-size:14px;font-weight:700}
+.compare-close,.compare-open,.compare-clear{white-space:nowrap;flex-shrink:0}
+@media(max-width:700px){.compare-dialog-head .compare-hint{display:block;margin:2px 0 0}.compare-dialog .compare-table [data-compare-col]{min-width:150px}.compare-open{font-size:12px;padding:0 10px}}

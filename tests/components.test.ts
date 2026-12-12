@@ -119,13 +119,20 @@ describe('rendered television detail page', () => {
     expect($('#wall .product-candidate').length).toBe(1);
     expect($('.product-incompatible, .product-unknown').length).toBe(0);
     expect($('.other-products').length).toBe(0);
-    expect($('[data-compare-check]').length).toBe(0);
-    // 比較表は一覧ごとに1つ。行は商品カードと同じ順・同じ商品で、商品名はカードへのページ内リンク。
-    for (const section of ['#stands', '#wall']) {
-      const cards = $(`${section} .product-card`).map((_, node) => $(node).attr('id')).get();
-      const rows = $(`${section} .compare-table tbody th a`).map((_, node) => $(node).attr('href')?.slice(1)).get();
-      expect(rows).toEqual(cards);
-    }
+    // 比較表は常には出さない：カードの「比較する」で2件以上選んでボタンを押したときにダイアログで出す（JS が動くときだけ）。
+    expect($('.compare-table').closest('dialog').length).toBe($('.compare-table').length);
+    expect($('[data-compare-col]').filter((_, node) => node.attribs.hidden === undefined).length).toBe(0);
+    expect($('.compare-check').filter((_, node) => node.attribs.hidden === undefined).length).toBe(0);
+    // スタンドは2件なので比較できる。列は商品カードと同じ商品で、商品名はカードへのページ内リンク。壁掛け金具は1件なので比較も並び替えも出さない。
+    const standCards = $('#stands .product-card').map((_, node) => $(node).attr('id')).get();
+    expect($('#stands [data-compare-check]').map((_, node) => `stand-${$(node).attr('value')}`).get()).toEqual(standCards);
+    expect($('#stands .compare-table thead th a').map((_, node) => $(node).attr('href')?.slice(1)).get()).toEqual(standCards);
+    expect($('#wall .compare-table').length).toBe(0);
+    // 並び替え・絞り込み：JS が動くときだけ出す。カードには売れ筋順の番号を書く。
+    expect($('#stands [data-list-tools]').attr('hidden')).toBeDefined();
+    expect($('#stands [data-list-sort] option').map((_, node) => $(node).text()).get()).toEqual(['売れ筋順', '価格の安い順', '価格の高い順']);
+    expect($('#stands .product-card').map((_, node) => $(node).attr('data-list-order')).get()).toEqual(['0', '1']);
+    expect($('#wall [data-list-tools]').length).toBe(0);
     // 結論ブロックのリンク先は、どれもページ内にある商品カード。
     for (const href of $('[data-conclusion-link]').map((_, node) => $(node).attr('href')).get()) expect($(href).hasClass('product-card')).toBe(true);
     expect($('.detail-toc a').map((_, node) => $(node).attr('href')).get()).toEqual(['#stands', '#wall']);
