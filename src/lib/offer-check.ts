@@ -1,6 +1,6 @@
 import type { Stand } from './data';
 import { isAutoCheckedShop, nextOffer, observeOffer, offerTargetUrl, RAKUTEN_SHOP, shopForUrl, shops, YAHOO_SHOP, yahooMirroredShops, type Observation, type Offer } from './offers';
-import { observeYahooLowest, observeYahooShopping, yahooItemUrl, type YahooCredentials } from './yahoo-shopping';
+import { observeYahooLowest, observeYahooPage, observeYahooShopping, yahooItemUrl, type YahooCredentials } from './yahoo-shopping';
 import { janFor, mallPagesFor } from './mall-links';
 import { observeRakuten, type RakutenShoppingCredentials } from './rakuten-shopping';
 import { deleteOffer, ensureOffersTable, readOffers, saveOffer, type OfferDatabase } from './offer-store';
@@ -26,6 +26,8 @@ export interface OfferCheckOptions {
   isChecked?: (shop: string) => boolean;
   /** スタンドの JAN コード。既定は data/mall-links.csv。 */
   janOf?: (standId: string) => string | null;
+  /** スタンドの Yahoo!ショッピングの商品ページ。既定は data/mall-links.csv。 */
+  yahooPageOf?: (standId: string) => string | null;
 }
 
 export interface OfferCheckResult { checked: number; found: number; missing: number; errors: number; removed: number }
@@ -35,7 +37,7 @@ export interface OfferCheckResult { checked: number; found: number; missing: num
  * 対応していない販売店のリンクは飛ばす。
  */
 export async function runOfferCheck(options: OfferCheckOptions): Promise<OfferCheckResult> {
-  const { db, stands, vcToken = null, yahoo = null, fetcher = fetch, now = () => new Date(), delayMs = 1000, janOf = janFor, rakuten = null, rakutenPageOf = (id: string) => mallPagesFor(id)?.rakuten ?? null } = options;
+  const { db, stands, vcToken = null, yahoo = null, fetcher = fetch, now = () => new Date(), delayMs = 1000, janOf = janFor, rakuten = null, rakutenPageOf = (id: string) => mallPagesFor(id)?.rakuten ?? null, yahooPageOf = (id: string) => mallPagesFor(id)?.yahoo ?? null } = options;
   const isChecked = options.isChecked ?? ((shop: string) => isAutoCheckedShop(shop, { vcToken, yahooAppId: yahoo?.appId ?? null, rakutenAppId: rakuten?.appId ?? null }));
   const observe = (shop: string, url: string, sku: string): Promise<Observation> => {
     const source = shops[shop]?.source;
@@ -61,9 +63,18 @@ export async function runOfferCheck(options: OfferCheckOptions): Promise<OfferCh
       await pause();
       observed.push({ key, base: { stand_id: stand.id, shop: target.shop, url: target.url }, observation: await observe(target.shop, target.url, stand.sku), at: now() });
     }
-    // 直販サイトの登録が無い商品（公式ストアの無いメーカー）は、JAN コードで Yahoo!ショッピングの
-    // 在庫ありで最安の出品を探す。商品ページは毎回選んだ出品のもの。見つからなければ前回の商品ページを残す。
-    const jan = shop ? null : janOf(stand.id);
+    // 直販サイトで価格を取れない商品（公式ストアの無いメーカー、EQUALS など）は、登録済みの Yahoo!ショッピングの
+    // 商品ページがあればその出品の価格・在庫・画像を取る。
+    const yahooPage = shop ? null : yahooPageOf(stand.id);
+    if (yahooPage && yahoo && isChecked(YAHOO_SHOP)) {
+      const key = `${stand.id}:${YAHOO_SHOP}`;
+      current.add(key);
+      await pause();
+      observed.push({ key, base: { stand_id: stand.id, shop: YAHOO_SHOP, url: yahooPage }, observation: await observeYahooPage(yahooPage, { jan: janOf(stand.id), sku: stand.sku }, yahoo, fetcher), at: now() });
+    }
+    // 商品ページの登録が無ければ、JAN コードで Yahoo!ショッピングの在庫ありで最安の出品を探す。
+    // 商品ページは毎回選んだ出品のもの。見つからなければ前回の商品ページを残す。
+    const jan = shop || yahooPage ? null : janOf(stand.id);
     if (jan && yahoo && isChecked(YAHOO_SHOP)) {
       const key = `${stand.id}:${YAHOO_SHOP}`;
       current.add(key);

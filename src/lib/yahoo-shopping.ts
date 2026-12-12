@@ -169,6 +169,51 @@ export function pickLowestYahooHit(hits: readonly YahooHit[], jan: string): Yaho
   return cheapest(candidates.filter(hit => hit.inStock === true)) ?? cheapest(candidates);
 }
 
+/** 登録済みの商品ページ（`https://store.shopping.yahoo.co.jp/<ストアID>/<商品コード>.html`）のストアIDと商品コード。 */
+export function yahooPageParts(pageUrl: string): { seller: string; code: string } | null {
+  const match = /^https:\/\/store\.shopping\.yahoo\.co\.jp\/([a-z0-9_-]+)\/([a-z0-9_-]+)\.html$/u.exec(pageUrl);
+  return match ? { seller: match[1]!, code: match[2]! } : null;
+}
+
+/** 検索結果から、登録済みの商品ページそのものの出品を選ぶ（商品コード `<ストアID>_<商品コード>` か商品ページURLの一致）。 */
+export function matchYahooPage(hits: readonly YahooHit[], pageUrl: string): YahooHit | null {
+  const parts = yahooPageParts(pageUrl);
+  if (!parts) return null;
+  const code = `${parts.seller}_${parts.code}`;
+  return hits.find(hit => (typeof hit.code === 'string' && hit.code.toLowerCase() === code) || httpsUrl(hit.url, ITEM_HOST)?.split('?')[0] === pageUrl) ?? null;
+}
+
+/**
+ * 公式ストアの無いメーカー（EQUALS など）で、モールの商品ページを登録した商品（data/mall-links.csv の yahoo_url）の
+ * 価格・在庫・画像。そのストアに絞って JAN コード（無ければ型番）で検索し、登録した商品ページの出品だけを使う。
+ * 見つからない・API の不調は一時的なエラー（販売終了とは数えない）。
+ */
+export async function observeYahooPage(pageUrl: string, search: { jan: string | null; sku: string }, credentials: YahooCredentials, fetcher: typeof fetch = fetch): Promise<Observation> {
+  const parts = yahooPageParts(pageUrl);
+  if (!parts) return { kind: 'error', detail: `Yahoo: 商品ページのURLの形が違います（${pageUrl}）` };
+  const url = new URL(YAHOO_SEARCH_URL);
+  url.searchParams.set('appid', credentials.appId);
+  if (search.jan) url.searchParams.set('jan_code', search.jan);
+  else url.searchParams.set('query', search.sku);
+  url.searchParams.set('seller_id', parts.seller);
+  url.searchParams.set('results', '50');
+  url.searchParams.set('image_size', '600');
+  let response: Response;
+  try {
+    response = await fetcher(url.href, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(20_000) });
+  } catch (error) {
+    return { kind: 'error', detail: error instanceof Error ? `Yahoo API ${error.name}: ${error.message}`.slice(0, 200) : 'Yahoo API fetch failed' };
+  }
+  if (!response.ok) return { kind: 'error', detail: await yahooErrorDetail(response) };
+  let data: { hits?: unknown };
+  try { data = await response.json() as typeof data; } catch { return { kind: 'error', detail: 'Yahoo API: JSON を読めませんでした' }; }
+  const hits = Array.isArray(data.hits) ? data.hits.filter((hit): hit is YahooHit => hit !== null && typeof hit === 'object') : [];
+  const hit = matchYahooPage(hits, pageUrl);
+  if (!hit) return { kind: 'error', detail: `Yahoo API: 登録した商品ページの出品なし（${parts.seller}、検索結果 ${hits.length}件）` };
+  const { url: _itemUrl, ...offer } = yahooHitOffer(hit, credentials);
+  return { kind: 'found', offer };
+}
+
 export async function observeYahooLowest(jan: string, credentials: YahooCredentials, fetcher: typeof fetch = fetch): Promise<{ observation: Observation; url: string | null }> {
   const url = new URL(YAHOO_SEARCH_URL);
   url.searchParams.set('appid', credentials.appId);
