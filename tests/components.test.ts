@@ -128,6 +128,8 @@ describe('rendered television detail page', () => {
     expect($('#stands [data-compare-check]').map((_, node) => `stand-${$(node).attr('value')}`).get()).toEqual(standCards);
     expect($('#stands .compare-table thead th a').map((_, node) => $(node).attr('href')?.slice(1)).get()).toEqual(standCards);
     expect($('#wall .compare-table').length).toBe(0);
+    // 画像は商品カードと同じものを、商品名の上に出す（フィクスチャには販売情報が無いので画像も無い）。
+    expect($('.compare-image').length).toBe($('#stands .product-image').length);
     // 並び替え・絞り込み：JS が動くときだけ出す。カードには売れ筋順の番号を書く。
     expect($('#stands [data-list-tools]').attr('hidden')).toBeDefined();
     expect($('#stands [data-list-sort] option').map((_, node) => $(node).text()).get()).toEqual(['売れ筋順', '価格の安い順', '価格の高い順']);
@@ -169,5 +171,27 @@ describe('rendered television detail page', () => {
     expect($('#wall .empty-state').text()).toContain('登録されていません');
     expect($('.product-card').length).toBe(0);
     expect($('.detail-meta').text()).toContain('未確認');
+  });
+});
+
+describe('比較表（選んだ商品だけをダイアログで出す）', () => {
+  it('商品名の上に、商品カードと同じ商品画像を出す（画像が無い商品は出さない）', async () => {
+    const { default: CompareTable } = await import('../src/components/CompareTable.astro');
+    const container = await AstroContainer.create();
+    const television = fixtures.televisions[0]!;
+    const [first, second] = fixtures.stands.filter(stand => stand.stand_type !== 'wall');
+    const at = new Date().toISOString();
+    const offer = { stand_id: first!.id, shop: 'yahoo_sanwa', url: 'https://example.invalid/item', price_jpy: 12800, availability: 'in_stock' as const, image_url: 'https://img.example.invalid/a.jpg', mpn: null, checked_at: at, last_success_at: at, missing_count: 0, error_count: 0, last_error: null, affiliate_url: null, pv_img_url: null };
+    const entries = [
+      { stand: first!, compatibility: null, offer, offers: [offer] },
+      { stand: second!, compatibility: null, offer: null, offers: [] },
+    ];
+    const $ = load(await container.renderToString(CompareTable, { props: { television, entries, kind: 'stand', now: new Date() } }));
+    const heads = $('thead th[data-compare-col]');
+    expect(heads.length).toBe(2);
+    expect(heads.eq(0).children().first().is('.compare-image')).toBe(true);
+    expect(heads.eq(0).find('.compare-image img').attr('src')).toBe('https://img.example.invalid/a.jpg');
+    expect(heads.eq(0).find('.compare-image img').attr('alt')).toBe(`${first!.manufacturer} ${first!.sku}`);
+    expect(heads.eq(1).find('.compare-image').length).toBe(0);
   });
 });

@@ -4,6 +4,7 @@ import { displayOffer, availabilityLabels, type Offer } from '../lib/offers';
 import { standSpec } from '../lib/stand-specs';
 import { heightAdjustLabels, styleLabels } from '../lib/spec-fields';
 import type { CandidateEntry } from '../lib/recommendations';
+import { cardMedia } from '../lib/structured-data';
 /**
  * 商品一覧の比較表。商品カードの「比較する」で選んだ商品だけを、ボタンを押したときにダイアログで出す（src/scripts/product-list.ts）。
  * 商品を列、項目を行にした表。列はすべてサーバーで作り、選ばれていない列は隠しておく。価格はカードと同じ（displayOffer）。値は data/stand-specs.csv の公式仕様。
@@ -28,6 +29,8 @@ const rows = entries.map(entry => {
     id: entry.stand.id,
     name: `${entry.stand.manufacturer} ${entry.stand.sku}`,
     oneLiner: spec?.oneLiner ?? null,
+    // 商品カードと同じ商品画像（販売店の商品データ）。無ければ出さない。
+    image: cardMedia(entry.stand, entry.offer, entry.offers, now).image,
     status: entry.compatibility?.status === 'confirmed' ? '確認済み' : '仕様上適合',
     confirmed: entry.compatibility?.status === 'confirmed',
     type: type || dash,
@@ -56,7 +59,7 @@ const rows = entries.map(entry => {
       <table class="compare-table">
         <thead><tr>
           <th scope="col" class="compare-corner">商品</th>
-          {rows.map(row => <th scope="col" data-compare-col={row.id} hidden><a href={`#stand-${row.id}`} data-compare-link={row.id}>{row.name}</a>{row.oneLiner && <span class="compare-note">{row.oneLiner}</span>}</th>)}
+          {rows.map(row => <th scope="col" data-compare-col={row.id} hidden>{row.image && <span class="compare-image"><img src={row.image} alt={row.name} width="120" height="120" loading="lazy" decoding="async" referrerpolicy="no-referrer"/></span>}<a href={`#stand-${row.id}`} data-compare-link={row.id}>{row.name}</a>{row.oneLiner && <span class="compare-note">{row.oneLiner}</span>}</th>)}
         </tr></thead>
         <tbody>
           <tr><th scope="row">適合</th>{rows.map(row => <td data-compare-col={row.id} hidden><span class:list={['compare-status', row.confirmed ? 'is-confirmed' : 'is-candidate']}>{row.status}</span></td>)}</tr>
