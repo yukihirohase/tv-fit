@@ -1,5 +1,5 @@
 <title>TV FIT ダッシュボード</title>
-<meta name="claude:search" content="テレビとスタンド・壁掛け金具の適合情報サイトの運営ダッシュボード。データ点検、自動化、検索流入、アクセス、報酬のタブを切り替えて見る。自動化タブでは直近1か月に追加したテレビと変わった適合情報を一覧で確かめられる。データ点検では健康状態を色分けの横棒グラフで示し、点検項目別・メーカー別の件数から該当行の一覧に絞り込める。">
+<meta name="claude:search" content="テレビとスタンド・壁掛け金具の適合情報サイトの運営ダッシュボード。上部の概要カードでデータの点検・検索クリック・セッション・今月の報酬をひと目で見て、データ点検、自動化、検索流入、アクセス、報酬のタブを切り替えて詳しく見る。自動化タブでは直近1か月に追加したテレビと変わった適合情報を一覧で確かめられる。データ点検では健康状態を色分けの横棒グラフで示し、点検項目別・メーカー別の件数から該当行の一覧に絞り込める。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -251,25 +251,81 @@ button.link { border: 0; background: none; color: var(--accent); padding: 0; fon
 .install { display: flex; gap: 8px; align-items: center; }
 #install-msg { font-size: 12px; color: var(--muted); }
 #install svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
+/* ---------- 見た目（色分け・概要カード・タブのアイコン） ---------- */
+:root { --shadow: 0 1px 2px rgb(16 24 40 / .05), 0 2px 6px rgb(16 24 40 / .05);
+  --c-data: #2b5c8a; --c-auto: #0f7f86; --c-search: #2f6fd0; --c-traffic: #7a4fc9; --c-revenue: #2f7a4f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --shadow: none; --c-data: #79a9d6; --c-auto: #5cc3c9; --c-search: #7fa9f0; --c-traffic: #b49af0; --c-revenue: #7cc79b; } }
+:root[data-theme="dark"] { --shadow: none; --c-data: #79a9d6; --c-auto: #5cc3c9; --c-search: #7fa9f0; --c-traffic: #b49af0; --c-revenue: #7cc79b; }
+.brand { display: flex; gap: 12px; align-items: center; }
+.brand-mark { width: 38px; height: 38px; border-radius: 10px; background: #1262ce; color: #fff; display: grid; place-items: center; flex: none; }
+.brand-mark svg { width: 22px; height: 22px; }
+.brand-sub { font-size: 12px; color: var(--muted); }
+.views { gap: 4px; border: 1px solid var(--line); border-radius: 12px; padding: 4px; background: var(--panel); box-shadow: var(--shadow); width: max-content; max-width: 100%; }
+.views a { border-bottom: 0; margin: 0; border-radius: 8px; padding: 7px 14px; }
+.views a svg { width: 16px; height: 16px; flex: none; }
+.views a:hover { background: var(--soft); }
+.views a[aria-selected="true"] { background: var(--tone); color: #fff; }
+:root[data-theme="dark"] .views a[aria-selected="true"] { color: #10161d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .views a[aria-selected="true"] { color: #10161d; } }
+#tab-data, #view-data, .pcard[data-view="data"] { --tone: var(--c-data); }
+#tab-automation, #view-automation { --tone: var(--c-auto); }
+#tab-search, #view-search, .pcard[data-view="search"] { --tone: var(--c-search); }
+#tab-traffic, #view-traffic, .pcard[data-view="traffic"] { --tone: var(--c-traffic); }
+#tab-revenue, #view-revenue, .pcard[data-view="revenue"] { --tone: var(--c-revenue); }
+.panel { border-radius: 12px; box-shadow: var(--shadow); }
+.panel-head h2, .view-head h2 { display: flex; align-items: center; gap: 8px; }
+.panel-head h2::before, .view-head h2::before { content: ""; width: 4px; height: 1em; border-radius: 2px; background: var(--tone, var(--accent)); flex: none; }
+.tile { border-radius: 12px; border-top: 3px solid var(--tone, var(--accent)); box-shadow: var(--shadow); padding: 14px 16px; }
+.tile .big { font-size: 28px; line-height: 1.2; }
+.delta { display: inline-block; padding: 0 7px; border-radius: 999px; line-height: 1.6; }
+.delta.up { background: var(--ok-soft); }
+.delta.down { background: var(--err-soft); }
+.view .ch-cur { stroke: var(--tone); stroke-width: 2.25; }
+.view .ch-area { fill: var(--tone); fill-opacity: .14; }
+.view .ch-dot { fill: var(--tone); }
+.view .share span { background: var(--tone); }
+.view .legend i:not(.prev):not(.ok):not(.pend) { border-top-color: var(--tone); }
+.pulse { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.pulse:empty { display: none; }
+.pcard { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; align-items: center; text-decoration: none; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); min-width: 0; }
+.pcard:hover { border-color: var(--tone); }
+.pcard:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+.pcard[aria-current="true"] { border-color: var(--tone); box-shadow: inset 0 0 0 1px var(--tone), var(--shadow); }
+.pcard .ic { grid-row: span 2; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--tone) 14%, var(--panel)); color: var(--tone); }
+.pcard .ic svg { width: 18px; height: 18px; }
+.pcard .lab { font-size: 12px; color: var(--muted); }
+.pcard .val { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; font: 500 22px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+.pcard .val small { font: 400 12px var(--font); color: var(--muted); }
+.pcard .foot { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 6px; min-height: 26px; }
+.pcard .foot > span { min-width: 0; }
+.pcard .foot b { color: var(--ink); font-weight: 500; font-family: var(--mono); }
+.spark { width: 96px; height: 26px; flex: none; }
+.sp-line { fill: none; stroke: var(--tone); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.sp-area { fill: var(--tone); fill-opacity: .12; }
+.pcard.st-error { --tone: var(--err); } .pcard.st-warn { --tone: var(--warn); } .pcard.st-ok { --tone: var(--ok); }
+.hbar, .tile .bar, .brow .track.stack, .bk-bar { border-radius: 999px; }
 </style>
 
 <div class="wrap">
   <header style="display:grid;gap:12px">
     <div class="title-row">
-      <h1>TV FIT ダッシュボード</h1>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2m4 18h8m-4-3v3"/></svg></span>
+        <div><h1>TV FIT ダッシュボード</h1><div class="brand-sub">tv-fit.com のデータ・検索・アクセス・報酬をひと目で</div></div>
+      </div>
       <div class="install" id="install-row" hidden>
         <span id="install-msg" role="status" aria-live="polite"></span>
         <button id="install" type="button" title="Claude のデスクトップアプリに、専用のウィンドウとアイコンを持つアプリとして追加する"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg>アプリとしてインストール</button>
       </div>
     </div>
     <nav class="views" role="tablist" aria-label="画面">
-      <a href="#data" id="tab-data" role="tab" aria-controls="view-data">データ点検</a>
-      <a href="#automation" id="tab-automation" role="tab" aria-controls="view-automation">自動化</a>
-      <a href="#merge" id="tab-merge" role="tab" aria-controls="view-merge">マージ</a>
-      <a href="#search" id="tab-search" role="tab" aria-controls="view-search">検索流入</a>
-      <a href="#traffic" id="tab-traffic" role="tab" aria-controls="view-traffic">アクセス</a>
-      <a href="#revenue" id="tab-revenue" role="tab" aria-controls="view-revenue">報酬</a>
+      <a href="#data" id="tab-data" role="tab" aria-controls="view-data"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h7M3 8h7M3 12h4.5"/><path d="M10.5 11.8l1.6 1.6 2.6-3.2"/></svg>データ点検</a>
+      <a href="#automation" id="tab-automation" role="tab" aria-controls="view-automation"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.6 2.4v2.8h-2.8"/></svg>自動化</a>
+      <a href="#search" id="tab-search" role="tab" aria-controls="view-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4 14 14"/></svg>検索流入</a>
+      <a href="#traffic" id="tab-traffic" role="tab" aria-controls="view-traffic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13.5h12"/><path d="M3 10.5l3-3.8 3 2.4 4.5-5.6"/></svg>アクセス</a>
+      <a href="#revenue" id="tab-revenue" role="tab" aria-controls="view-revenue"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M5.8 4.9 8 7.9l2.2-3M5.6 8.6h4.8M5.6 10.6h4.8M8 7.9V12.3"/></svg>報酬</a>
     </nav>
+    <section class="pulse" id="pulse" aria-label="いまの状況（押すとそのタブを開く）"></section>
   </header>
 
   <div class="view" id="view-data" role="tabpanel" aria-labelledby="tab-data">
@@ -369,7 +425,7 @@ button.link { border: 0; background: none; color: var(--accent); padding: 0; fon
       <button type="button" id="pending-clear">すべて取り消す</button>
       <span class="small" id="pending-msg" role="status" aria-live="polite"></span>
     </div>
-    <div class="muted small">PR は CI の点検のあと「マージ」タブでマージできます。マージすると、テレビ・スタンドの空欄は CMS に自動で反映され（入っている値は変えない）、外形寸法・スタンドの仕様はサイトに直接反映されます。出典 URL・確認日を一緒に入れてください。</div>
+    <div class="muted small">PR は CI の点検のあと GitHub でマージします。マージすると、テレビ・スタンドの空欄は CMS に自動で反映され（入っている値は変えない）、外形寸法・スタンドの仕様はサイトに直接反映されます。出典 URL・確認日を一緒に入れてください。</div>
   </section>
 
   <section class="panel" aria-labelledby="types-h">
@@ -475,28 +531,6 @@ button.link { border: 0; background: none; color: var(--accent); padding: 0; fon
         <div class="toolbar"><button id="au-cp-more" type="button">さらに表示</button></div>
       </section>
     </div>
-  </div>
-
-  <div class="view" id="view-merge" role="tabpanel" aria-labelledby="tab-merge" hidden>
-    <div class="view-head">
-      <div style="display:grid;gap:4px">
-        <h2>マージできていない PR</h2>
-        <div class="muted small">GitHub の yukihirohase/tv-fit で開いたままの PR。CI が通ったものはここからマージできる。<b>main へのマージ＝本番（tv-fit.com）への公開</b>。</div>
-      </div>
-      <div class="top-right">
-        <div class="refresh-row">
-          <span id="mg-msg" class="small muted" role="status" aria-live="polite"></span>
-          <button id="mg-reload" type="button" hidden>GitHub から読み直す</button>
-        </div>
-        <div class="source" id="mg-source"></div>
-      </div>
-    </div>
-    <section class="panel" id="mg-gate"></section>
-    <section class="panel" id="mg-body" hidden aria-labelledby="mg-h">
-      <div class="panel-head"><h2 id="mg-h">開いている PR</h2><span class="muted small" id="mg-count"></span></div>
-      <div class="table-scroll"><table id="mg-list"></table></div>
-      <div class="muted small" style="margin-top:8px">マージは「Squash and merge」で行い、マージ後にブランチを消す。読み込んだあとに PR が更新されていたら、マージは中止される（読み直してから押し直す）。</div>
-    </section>
   </div>
 
   <div class="view" id="view-search" role="tabpanel" aria-labelledby="tab-search" hidden>
@@ -1319,7 +1353,7 @@ async function loadPublished(fresh) {
 function applyData(data, meta) {
   state.data = data; state.meta = meta; state.shown = 200;
   analyse();
-  renderSource(); renderTiles(); renderMakers(); renderAll();
+  renderSource(); renderTiles(); renderMakers(); renderAll(); renderPulse();
   pageIndex = null; SC.parsed = {};
   if (SC.docs) renderSc();
   if (AU.data) renderAu(); // テレビ・スタンドの名前を CMS のデータで引き直す
@@ -1350,7 +1384,7 @@ async function boot() {
   }
 }
 /* ---------- 画面の切り替え ---------- */
-const VIEWS = ['data', 'automation', 'merge', 'search', 'traffic', 'revenue'];
+const VIEWS = ['data', 'automation', 'search', 'traffic', 'revenue'];
 function showView(name) {
   if (!VIEWS.includes(name)) name = 'data';
   for (const v of VIEWS) {
@@ -1360,10 +1394,10 @@ function showView(name) {
     tab.tabIndex = v === name ? 0 : -1;
   }
   if (name === 'automation') { if (!AU.data && !AU.loading) loadAu(); else renderAu(); }
-  if (name === 'merge') mgOpen();
   if (name === 'search') renderSc();
   if (name === 'traffic') renderGa();
   if (name === 'revenue') renderVc();
+  markPulse();
 }
 window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
 
@@ -1863,7 +1897,7 @@ async function loadSc() {
   try {
     let docs = await loadAnalyticsFiles();
     if (!docs) {
-      if (!db) { SC.state = 'no-db'; msg.textContent = ''; $('ga-msg').textContent = ''; $('vc-msg').textContent = ''; renderSc(); renderGa(); renderVc(); return; }
+      if (!db) { SC.state = 'no-db'; msg.textContent = ''; $('ga-msg').textContent = ''; $('vc-msg').textContent = ''; renderSc(); renderGa(); renderVc(); renderPulse(); return; }
       const snap = await Promise.race([db.collection('analytics').get(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]);
       docs = {};
       for (const d of snap.docs) docs[d.id] = d.data();
@@ -1874,7 +1908,7 @@ async function loadSc() {
     SC.state = SC.docs ? SC.state : 'error';
     msg.textContent = '読み込めませんでした'; $('ga-msg').textContent = '読み込めませんでした'; $('vc-msg').textContent = '読み込めませんでした';
   }
-  renderSc(); renderGa(); renderVc();
+  renderSc(); renderGa(); renderVc(); renderPulse();
 }
 
 function wireSc() {
@@ -2295,158 +2329,19 @@ function wireVc() {
   $('vc-reload').addEventListener('click', loadSc);
 }
 
-/* ---------- マージ（開いている PR を GitHub CLI でマージ） ----------
+/* ---------- この PC の gh を使う許可（データシートの PR 作成で使う） ----------
    GitHub への通信はアーティファクトでは止められるので、インストールしたデスクトップアプリで
-   「full-access」を許可してもらい、この PC の gh コマンド（ログイン済み）で一覧の取得とマージを行う。
-   PR 番号は数字、コミットは40桁の16進だけを受け付けてからコマンドに入れる。 */
-const MG_REPO = 'yukihirohase/tv-fit';
-const MG = { desktop: undefined, ready: false, state: 'init', prs: null, at: null, busy: new Set(), confirm: null, note: {}, err: '' };
-async function mgRun(cmd, timeout = 90000) {
-  if (MG.run) return MG.run(cmd); // 手元の確認用
-  return MG.desktop.childProcess.exec(cmd, { timeout });
-}
-function mgChecks(pr) {
-  const list = (pr.statusCheckRollup || []).map(c => {
-    const name = c.name || c.context || '';
-    let st;
-    if (c.__typename === 'StatusContext') st = c.state === 'SUCCESS' ? 'pass' : (c.state === 'PENDING' || c.state === 'EXPECTED') ? 'pending' : 'fail';
-    else if (c.status !== 'COMPLETED') st = 'pending';
-    else st = ['SUCCESS', 'SKIPPED', 'NEUTRAL'].includes(c.conclusion) ? 'pass' : 'fail';
-    const run = String(c.detailsUrl || c.targetUrl || '').match(/\/actions\/runs\/(\d+)/);
-    return { name, st, run: run ? run[1] : null, event: c.workflowName || '' };
-  });
-  const fail = list.filter(c => c.st === 'fail'), pend = list.filter(c => c.st === 'pending');
-  return { list, overall: !list.length ? 'none' : fail.length ? 'fail' : pend.length ? 'pending' : 'pass', fail, pend };
-}
-function mgBlockers(pr, ck) {
-  const b = [];
-  if (pr.isDraft) b.push('下書きの PR');
-  if (pr.mergeable === 'CONFLICTING') b.push('main と競合している');
-  else if (pr.mergeable !== 'MERGEABLE') b.push('マージできるか GitHub が確認中');
-  if (ck.overall === 'fail') b.push('CI が失敗');
-  else if (ck.overall === 'pending') b.push('CI の実行中');
-  else if (ck.overall === 'none') b.push('CI の結果が無い');
-  return b;
-}
-async function mgLoad() {
-  MG.state = 'loading'; MG.err = ''; $('mg-msg').textContent = 'GitHub から読み込んでいます…'; mgRender();
-  try {
-    const fields = 'number,title,url,headRefName,headRefOid,isDraft,mergeable,mergeStateStatus,createdAt,updatedAt,author,additions,deletions,changedFiles,statusCheckRollup';
-    const r = await mgRun(`gh pr list --repo ${MG_REPO} --state open --limit 50 --json ${fields}`);
-    if (r.code !== 0) throw new Error((r.stderr || r.stdout || '').trim() || `gh が終了コード ${r.code} で止まりました`);
-    MG.prs = JSON.parse(r.stdout || '[]'); MG.at = new Date().toISOString(); MG.state = 'loaded'; MG.confirm = null;
-    $('mg-msg').textContent = '';
-  } catch (e) {
-    MG.state = 'error'; MG.err = String((e && e.message) || e); $('mg-msg').textContent = '';
-  }
-  mgRender();
-}
-async function mgMerge(n) {
-  const pr = (MG.prs || []).find(p => p.number === n);
-  if (!pr || !Number.isInteger(n) || !/^[0-9a-f]{40}$/.test(pr.headRefOid)) return;
-  MG.busy.add(n); MG.confirm = null; MG.note[n] = { cls: 'muted', text: 'マージしています…' }; mgRender();
-  try {
-    const r = await mgRun(`gh pr merge ${n} --repo ${MG_REPO} --squash --delete-branch --match-head-commit ${pr.headRefOid}`, 120000);
-    if (r.code !== 0) throw new Error((r.stderr || r.stdout || '').trim() || `終了コード ${r.code}`);
-    MG.note[n] = { cls: 'ok', text: 'マージしました。本番への反映（Cloudflare のビルドとデプロイ）が始まります。' };
-    MG.merged = (MG.merged || []).concat([{ number: n, title: pr.title, url: pr.url, at: new Date().toISOString() }]);
-  } catch (e) {
-    MG.note[n] = { cls: 'error', text: `マージできませんでした：${String((e && e.message) || e).slice(0, 300)}` };
-  }
-  MG.busy.delete(n);
-  await mgLoad();
-}
-async function mgRerun(n) {
-  const pr = (MG.prs || []).find(p => p.number === n); if (!pr) return;
-  const runs = [...new Set(mgChecks(pr).fail.map(c => c.run).filter(x => /^\d+$/.test(x || '')))];
-  if (!runs.length) return;
-  MG.busy.add(n); MG.note[n] = { cls: 'muted', text: '失敗した CI を再実行しています…' }; mgRender();
-  const errs = [];
-  for (const id of runs) {
-    try { const r = await mgRun(`gh run rerun ${id} --failed --repo ${MG_REPO}`); if (r.code !== 0) errs.push((r.stderr || '').trim()); }
-    catch (e) { errs.push(String((e && e.message) || e)); }
-  }
-  MG.note[n] = errs.length ? { cls: 'error', text: `再実行できませんでした：${errs.join(' / ').slice(0, 300)}` } : { cls: 'ok', text: '失敗した CI を再実行しました。数分後に「GitHub から読み直す」で結果を確かめてください。' };
-  MG.busy.delete(n); await mgLoad();
-}
-async function mgOpen() {
-  if (MG.state === 'init' || MG.state === 'gate') await mgGate();
-  mgRender();
-}
+   「full-access」を許可してもらい、この PC の gh コマンド（ログイン済み）で PR を作る。 */
+const MG = { desktop: undefined, ready: false, gate: '' };
 async function mgGate() {
-  // マージはデスクトップアプリの中だけ。許可済みならすぐ読み込む
-  if (MG.run) { MG.ready = true; if (MG.state !== 'loaded') await mgLoad(); return; }
+  if (MG.run) { MG.ready = true; return; } // 手元の確認用
   const d = MG.desktop;
-  if (d === undefined && window.claude && window.claude.use) { MG.state = 'gate'; MG.gate = 'checking'; return; }
-  if (!d || !d.childProcess) { MG.state = 'gate'; MG.gate = d && d.install ? 'install' : 'nodesktop'; return; }
+  if (d === undefined && window.claude && window.claude.use) { MG.gate = 'checking'; return; }
+  if (!d || !d.childProcess) { MG.gate = d && d.install ? 'install' : 'nodesktop'; return; }
   let st = 'prompt';
   try { st = await d.permissions.state('full-access'); } catch {}
-  if (st === 'granted') { MG.ready = true; if (MG.state !== 'loaded') await mgLoad(); return; }
-  MG.state = 'gate'; MG.gate = st; // prompt / denied / unavailable
-}
-function mgRender() {
-  const gate = $('mg-gate'), body = $('mg-body');
-  $('mg-reload').hidden = !MG.ready;
-  if (!MG.ready) {
-    body.hidden = true; gate.hidden = false;
-    const g = MG.gate;
-    if (g === 'checking') gate.innerHTML = '<div class="muted">この画面でコマンドを使えるか確かめています…</div>';
-    else if (g === 'prompt') gate.innerHTML = '<div class="empty"><h2>この PC のコマンドを使う許可が必要です</h2><p class="muted" style="margin:0 0 10px">PR の一覧とマージは、この PC の GitHub CLI（gh）で行います。下のボタンを押すと、デスクトップアプリが「プログラムの実行とファイルの変更」の許可を求めます。</p><button type="button" id="mg-allow" class="primary">許可して PR を読み込む</button></div>';
-    else if (g === 'denied') gate.innerHTML = '<div class="empty"><h2>コマンドの実行が許可されていません</h2><p class="muted" style="margin:0 0 10px">アプリの「権限」で full-access を許可すると、ここから PR をマージできます。</p><button type="button" id="mg-manage">権限の設定を開く</button></div>';
-    else if (g === 'unavailable') gate.innerHTML = '<div class="empty"><h2>いまはコマンドを実行できません</h2><p class="muted" style="margin:0">アプリがサインイン中か、別の組織が選ばれている可能性があります。少し待ってからこのタブを開き直してください。</p></div>';
-    else gate.innerHTML = `<div class="empty"><h2>マージはデスクトップアプリで行います</h2><p class="muted" style="margin:0">GitHub への操作はこの PC の gh コマンドで行うため、Claude のデスクトップアプリで「アプリとしてインストール」したダッシュボードを開いてください。${g === 'install' ? '右上の「アプリとしてインストール」から入れられます。' : ''}ブラウザでは PR のページ（<a href="https://github.com/${MG_REPO}/pulls">GitHub の PR 一覧</a>）から操作できます。</p></div>`;
-    return;
-  }
-  if (MG.state === 'error' && !MG.prs) {
-    body.hidden = true; gate.hidden = false;
-    gate.innerHTML = `<div class="empty"><h2>PR を読み込めませんでした</h2><p class="muted" style="margin:0 0 6px">gh がインストールされ、ログインしているか確かめてください（PowerShell で <code>gh auth status</code>）。</p><pre class="small" style="white-space:pre-wrap;margin:0">${esc(MG.err.slice(0, 600))}</pre></div>`;
-    return;
-  }
-  if (!MG.prs) { body.hidden = true; gate.hidden = false; gate.innerHTML = '<div class="muted">GitHub から読み込んでいます…</div>'; return; }
-  gate.hidden = !(MG.merged && MG.merged.length) && MG.state !== 'error';
-  gate.innerHTML = (MG.state === 'error' ? `<div class="pill error" style="white-space:normal">読み直せませんでした：${esc(MG.err.slice(0, 300))}</div>` : '')
-    + (MG.merged && MG.merged.length ? `<div class="small">このウィンドウでマージした PR：${MG.merged.map(m => `<a href="${esc(m.url)}" class="mono">#${m.number}</a> ${esc(m.title)}`).join('、')}</div>` : '');
-  body.hidden = false;
-  $('mg-source').innerHTML = MG.at ? `<span>読み込み <b class="mono">${esc(fmtTime(MG.at))}</b></span>` : '';
-  const prs = MG.prs.slice().sort((a, b) => a.number - b.number);
-  $('mg-count').textContent = `${prs.length}件`;
-  const ckPill = { pass: ['ok', 'CI 通過'], fail: ['error', 'CI 失敗'], pending: ['warn', 'CI 実行中'], none: ['plain', 'CI なし'] };
-  $('mg-list').innerHTML = `<thead><tr><th>PR</th><th>内容</th><th>CI・状態</th><th>操作</th></tr></thead><tbody>${prs.map(pr => {
-    const ck = mgChecks(pr), bl = mgBlockers(pr, ck), busy = MG.busy.has(pr.number), note = MG.note[pr.number];
-    const [pc, pt] = ckPill[ck.overall];
-    const ckTitle = ck.list.map(c => `${c.name}: ${c.st === 'pass' ? '通過' : c.st === 'fail' ? '失敗' : '実行中'}`).join('\n');
-    let ops;
-    if (busy) ops = '<span class="muted small">処理中…</span>';
-    else if (MG.confirm === pr.number) ops = `<div style="display:grid;gap:6px"><span class="small"><b>本番（tv-fit.com）に公開されます。</b>マージしますか？</span><span style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="primary" data-act="do" data-n="${pr.number}">マージする</button><button type="button" data-act="cancel">やめる</button></span></div>`;
-    else if (!bl.length) ops = `<button type="button" class="primary" data-act="ask" data-n="${pr.number}">マージ</button>`;
-    else ops = (ck.overall === 'fail' && ck.fail.some(c => c.run) ? `<button type="button" data-act="rerun" data-n="${pr.number}">失敗した CI を再実行</button>` : '<button type="button" disabled>マージ</button>');
-    return `<tr>
-      <td><a href="${esc(pr.url)}" class="mono">#${pr.number}</a></td>
-      <td style="min-width:220px"><div>${esc(pr.title)}</div><div class="muted small"><span class="mono">${esc(pr.headRefName)}</span> ・ ${esc(fmtDay(pr.createdAt))} 作成 ・ ${pr.changedFiles}ファイル <span style="color:var(--ok)">+${pr.additions}</span> <span style="color:var(--err)">−${pr.deletions}</span></div>${note ? `<div class="small" style="margin-top:4px;color:var(--${note.cls === 'ok' ? 'ok' : note.cls === 'error' ? 'err' : 'muted'})">${esc(note.text)}</div>` : ''}</td>
-      <td style="min-width:9em"><span class="pill ${pc}" title="${esc(ckTitle)}">${pt}</span>${ck.fail.length ? `<div class="muted small">${esc(ck.fail.map(c => c.name).join('・'))}</div>` : ''}<div style="margin-top:4px">${bl.length ? bl.map(x => `<div class="small">${esc(x)}</div>`).join('') : '<span class="pill ok">マージできる</span>'}</div></td>
-      <td style="min-width:8em">${ops}</td></tr>`;
-  }).join('') || '<tr><td colspan="4" class="muted">開いている PR はありません。すべてマージ済みです。</td></tr>'}</tbody>`;
-}
-function wireMg() {
-  $('mg-reload').addEventListener('click', () => mgLoad());
-  $('mg-gate').addEventListener('click', async e => {
-    if (e.target.id === 'mg-allow') {
-      e.target.disabled = true;
-      try { await MG.desktop.permissions.request(['full-access']); } catch {}
-      await mgGate(); mgRender();
-    } else if (e.target.id === 'mg-manage') {
-      try { await MG.desktop.permissions.manage(); } catch {}
-      await mgGate(); mgRender();
-    }
-  });
-  $('mg-list').addEventListener('click', e => {
-    const b = e.target.closest('button[data-act]'); if (!b) return;
-    const n = Number(b.dataset.n);
-    if (b.dataset.act === 'ask') { MG.confirm = n; mgRender(); }
-    else if (b.dataset.act === 'cancel') { MG.confirm = null; mgRender(); }
-    else if (b.dataset.act === 'do') mgMerge(n);
-    else if (b.dataset.act === 'rerun') mgRerun(n);
-  });
+  if (st === 'granted') { MG.ready = true; return; }
+  MG.gate = st; // prompt / denied / unavailable
 }
 
 /* ---------- 空欄の見える化・データシート ----------
@@ -2855,7 +2750,7 @@ async function savePending() {
     if (!MG.ready && MG.gate === 'prompt') { try { await MG.desktop.permissions.request(['full-access']); } catch {} await mgGate(); }
   }
   if (!MG.ready) {
-    msg.textContent = MG.gate === 'denied' ? 'コマンドの実行が許可されていません。「マージ」タブから権限の設定を開いてください。'
+    msg.textContent = MG.gate === 'denied' ? 'コマンドの実行が許可されていません。アプリの「権限」で full-access を許可してから、もう一度保存してください。'
       : '保存はインストールしたデスクトップアプリで行います（この PC の gh で PR を作るため）。ここでは CSV にダウンロードして、アプリで開き直してからアップロードしてください。';
     return;
   }
@@ -2912,8 +2807,7 @@ async function savePending() {
       for (const x of f.skipped) if (x.col && /もう値が入っている/.test(x.why)) pset(f.s, x.key, x.col, '');
     }
     const left = pendingCells().length;
-    msg.innerHTML = `PR を作りました：<a href="${esc(/^https:\/\/github\.com\//.test(url) ? url : `https://github.com/${GH_REPO}/pulls`)}">${esc(url)}</a>。CI が通ったら「マージ」タブでマージできます。${left ? `（反映できなかった ${left}マスは残しています）` : ''}`;
-    if (MG.state === 'loaded') mgLoad();
+    msg.innerHTML = `PR を作りました：<a href="${esc(/^https:\/\/github\.com\//.test(url) ? url : `https://github.com/${GH_REPO}/pulls`)}">${esc(url)}</a>。CI が通ったら GitHub でマージしてください。${left ? `（反映できなかった ${left}マスは残しています）` : ''}`;
   } catch (e) {
     msg.textContent = `保存できませんでした：${String((e && e.message) || e).slice(0, 400)}`;
   }
@@ -2956,11 +2850,11 @@ function wireBk() {
 wireHealth();
 wireBk();
 wireAu();
-wireMg();
 wireSc();
 wireGa();
 wireVc();
 showView(location.hash.slice(1));
+renderPulse();
 boot();
 (async () => {
   if (!window.claude || !window.claude.use) { startRequests(); loadSc(); return; }
@@ -2968,6 +2862,61 @@ boot();
   startRequests();
   loadSc();
 })();
+
+/* ---------- 概要カード（ヘッダーの下。各タブの要点を1枚ずつ、押すとそのタブへ） ---------- */
+function sparkSvg(vals) {
+  const v = vals.map(x => (fin(x) ? x : 0));
+  if (v.length < 2) return '';
+  const W = 96, H = 26, max = Math.max(...v, 1);
+  const pts = v.map((y, i) => [(i / (v.length - 1)) * W, H - 2 - (y / max) * (H - 4)]);
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path class="sp-area" d="${line}L${W} ${H}L0 ${H}Z"/><path class="sp-line" d="${line}"/></svg>`;
+}
+function withPeriod(obj, key, val, fn) { const old = obj[key]; obj[key] = val; try { return fn(); } finally { obj[key] = old; } }
+function renderPulse() {
+  const el = $('pulse'); if (!el) return;
+  const icon = v => { const s = $('tab-' + v) && $('tab-' + v).querySelector('svg'); return s ? s.outerHTML : ''; };
+  const card = (view, cls, label, val, foot, spark = '') => `<a class="pcard${cls ? ' ' + cls : ''}" href="#${view}" data-view="${view}"><span class="ic">${icon(view)}</span><span class="lab">${label}</span><span class="val">${val}</span><span class="foot"><span>${foot}</span>${spark}</span></a>`;
+  const out = [];
+  try {
+    if (state.data) {
+      let err = 0, warn = 0;
+      for (const coll of Object.keys(COLS)) { const h = healthOf(coll); err += h.c.error; warn += h.c.warn; }
+      const cls = err ? 'st-error' : warn ? 'st-warn' : 'st-ok';
+      const val = err ? `${fmtN(err)}<small>行が要修正</small>` : warn ? `${fmtN(warn)}<small>行が要確認</small>` : '問題なし';
+      out.push(card('data', cls, 'データの点検', val, `テレビ <b>${fmtN(state.data.televisions.length)}</b>・適合 <b>${fmtN(state.data.compatibility.length)}</b>${err && warn ? `・要確認 <b>${fmtN(warn)}</b>` : ''}`));
+    } else out.push(card('data', '', 'データの点検', '<small>読み込み中…</small>', ''));
+  } catch { out.push(card('data', '', 'データの点検', '—', '')); }
+  const d = SC.docs;
+  try {
+    if (d && d.sc_meta && d.sc_daily) {
+      const w = withPeriod(SC, 'period', 28, scWindow);
+      out.push(card('search', '', 'Google 検索のクリック（28日）', `${fmtN(w.a.clicks)}${w.b ? deltaPct(w.a.clicks, w.b.clicks) : ''}`, `表示 <b>${fmtN(w.a.impressions)}</b>・CTR <b>${fmtPct(w.a.ctr)}</b>`, sparkSvg(w.cur.map(c => c.row.clicks))));
+    } else out.push(card('search', '', 'Google 検索のクリック（28日）', '—', d ? 'データがまだありません' : '読み込み中…'));
+  } catch { out.push(card('search', '', 'Google 検索のクリック（28日）', '—', '')); }
+  try {
+    const t = d && d.ga_meta && (d.ga_meta.totals || {})[28];
+    if (t && d.ga_daily) {
+      const w = withPeriod(GA, 'period', 28, gaWindow), a = t.cur, b = t.prev;
+      const ev = (d.ga_meta.events || {})[28] || {};
+      const store = (d.ga_meta.store_events || ['affiliate_click', 'mall_click']).reduce((s, e) => s + ((ev[e] || {}).cur || 0), 0);
+      out.push(card('traffic', '', 'サイトのセッション（28日）', `${fmtN(a.sessions)}${b && b.sessions > 0 ? deltaPct(a.sessions, b.sessions) : ''}`, `ユーザー <b>${fmtN(a.activeUsers)}</b>・ストアへ <b>${fmtN(store)}</b>`, sparkSvg(w.cur.map(c => c.row.all))));
+    } else out.push(card('traffic', '', 'サイトのセッション（28日）', '—', d ? 'データがまだありません' : '読み込み中…'));
+  } catch { out.push(card('traffic', '', 'サイトのセッション（28日）', '—', '')); }
+  try {
+    if (d && d.vc_meta && d.vc_meta.through) {
+      const w = withPeriod(VC, 'period', 'm0', vcWindow), rows = vcRows();
+      const a = vcSum(rows.filter(r => inRange(r, w.from, w.to))), b = vcSum(rows.filter(r => inRange(r, w.pfrom, w.pto)));
+      out.push(card('revenue', '', '今月の報酬', `${fmtYen(a.reward)}${b.orders || b.rejected ? deltaPct(a.reward, b.reward) : ''}`, `確定 <b>${fmtYen(a.ok)}</b>・保留 <b>${fmtYen(a.pending)}</b>・注文 <b>${fmtN(a.orders)}</b>件`));
+    } else out.push(card('revenue', '', '今月の報酬', '—', d ? 'データがまだありません' : '読み込み中…'));
+  } catch { out.push(card('revenue', '', '今月の報酬', '—', '')); }
+  el.innerHTML = out.join('');
+  markPulse();
+}
+function markPulse() {
+  const cur = VIEWS.find(v => !$('view-' + v).hidden);
+  for (const a of document.querySelectorAll('#pulse .pcard')) a.setAttribute('aria-current', String(a.dataset.view === cur));
+}
 
 /* ---------- デスクトップアプリ ----------
    Claude のデスクトップアプリでは「アプリとしてインストール」で専用のウィンドウとアイコンを持つアプリになる。
@@ -2989,7 +2938,6 @@ function drawAppIcon() {
   let desktop = null;
   try { desktop = await claude.use('desktop'); } catch { desktop = null; }
   MG.desktop = desktop || null;
-  if (location.hash === '#merge') { await mgGate(); mgRender(); }
   if (!desktop) return;
   if (desktop.app) {
     // インストールしたアプリのウィンドウの中

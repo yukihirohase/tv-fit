@@ -1,15 +1,14 @@
 # TV FIT ダッシュボード
 
-Claude 上のアーティファクト。画面上部のタブで切り替える（URL の `#data` `#automation` `#merge` `#search` `#traffic` `#revenue`）。
+Claude 上のアーティファクト。画面上部の概要カード（データの点検・検索クリック28日・セッション28日・今月の報酬。押すとそのタブを開く）で要点を見て、タブで切り替えて詳しく見る（URL の `#data` `#automation` `#search` `#traffic` `#revenue`）。タブごとに色を分けている（データ点検は紺、自動化は青緑、検索流入は青、アクセスは紫、報酬は緑）。
 
-Claude のデスクトップアプリで開くと、右上に「アプリとしてインストール」ボタンが出る（アーティファクトのメニューの「Install as app」でも同じ）。インストールすると専用のウィンドウとアイコン（サイトのロゴ）を持つアプリとして開ける。中身は同じアーティファクトなので、公開し直すとアプリも新しい版になる。宣言は `capabilities` に `desktop: {}`（manifest の permissions は `["full-access"]`。マージタブで gh コマンドを動かすため）。公開し直すときは capabilities を渡さない（今の宣言を引き継ぐ）か、渡すなら db・downloads・user・desktop をすべて書く。
+Claude のデスクトップアプリで開くと、右上に「アプリとしてインストール」ボタンが出る（アーティファクトのメニューの「Install as app」でも同じ）。インストールすると専用のウィンドウとアイコン（サイトのロゴ）を持つアプリとして開ける。中身は同じアーティファクトなので、公開し直すとアプリも新しい版になる。宣言は `capabilities` に `desktop: {}`（manifest の permissions は `["full-access"]`。データシートの「保存」で gh コマンドを動かして PR を作るため）。公開し直すときは capabilities を渡さない（今の宣言を引き継ぐ）か、渡すなら db・downloads・user・desktop をすべて書く。
 
 | タブ | 中身 | データ |
 | --- | --- | --- |
 | データ点検 | CMS の空欄・要確認の値・CSV との食い違い（下記） | 公開した `data/`（GitHub の `cms-snapshot` と `main` から毎朝集計） |
 | データ点検（空欄の見える化） | 項目ごとの空欄の数、メーカー × 主要項目の空欄のマス（テレビ・外形寸法・スタンド・スタンドの仕様）。項目やマスを押すとデータシートが開き、空欄のマスにだけ直接入力できる（入力の形式・範囲・VESA の横縦・出典と確認日をその場で点検）。表示中の行を CSV でダウンロードし、埋めた CSV をアップロードするとまとめて入力できる（空欄だったマスだけ）。入力は「保存待ち」としてブラウザに残り、「保存」で PR を作る | 保存はインストールしたデスクトップアプリで full-access を許可したときだけ。この PC の `gh` で main の `data/televisions.csv`・`tv-details.csv`・`stands.csv`・`stand-specs.csv` を読み（GitHub の blob の SHA と照合して文字化けを防ぐ）、空欄のマスだけを書き換えたブランチ `dashboard/fill-blanks-*` と PR を作る。マージ後、テレビ・スタンドは CMS import（push 時は `--fill-blanks --include-published`）が CMS の空欄を埋め、外形寸法・仕様はビルドでサイトに出る |
 | 自動化 | 直近1か月に main に入った変更：PR ごとの内訳、追加したテレビ・ディスプレイ（日時・型番・インチ・発売日・質量・VESA）、変更された適合情報（日時・テレビとスタンドの組み合わせ・変更内容）。両方の表の右端に CMS の状態（公開・下書き・CMS に無い）をアイコンと文字で出す（CMS の書き出しから） | 公開した `data/changes.json`（`changes.mjs` が main の履歴から毎朝集計。各コミットの `data/televisions.csv`・`data/compatibility.csv` を1つ前と比べる。日時はマージした日時） |
-| マージ | GitHub で開いたままの PR の一覧（CI・競合・下書きの状態）。CI が通りマージできる PR は「マージ」→「マージする」で squash マージしてブランチを消す（main へのマージ＝本番公開）。CI が失敗した PR は失敗したジョブを再実行できる | インストールしたデスクトップアプリの中だけで動く。GitHub への通信はアーティファクトでは止められるので、full-access を許可してもらい、この PC の `gh`（ログイン済み）を `childProcess.exec` で呼ぶ（`gh pr list`・`gh pr merge --squash --delete-branch --match-head-commit`・`gh run rerun --failed`）。ブラウザでは案内だけ出す |
 | 検索流入 | Search Console のクリック・表示回数・CTR・掲載順位、日別推移、ページの種類別、デバイス別、キーワード・ページ別（伸びしろ・クリック減） | ファイル `analytics/sc_*.json`（`tools/analytics/README.md`） |
 | アクセス | GA4 のセッション・チャネル・ページ・ストアへのクリック | ファイル `analytics/ga_*.json` |
 | 報酬 | 準備中（バリューコマース） | |
