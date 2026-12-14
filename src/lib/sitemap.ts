@@ -2,6 +2,12 @@ import { isIndexableTelevisionWith, televisionPath, type Television } from './da
 import { getManufacturers } from './manufacturers';
 import { canonicalUrl, escapeXml } from './seo';
 import type { CompatibilitySummary } from './compatibility-summary';
+import type { Stand } from './data';
+import type { StandSummary } from './stand-compatibility';
+import {
+  MIN_INDEXABLE_PRODUCTS, STANDS_PATH, isIndexableSizeBand, sizeBandLabel, sizeBands, sizePath, standList, standPath, televisionsInBand,
+  useGroups, usePath,
+} from './stand-pages';
 
 export interface SitemapEntry { path: string; lastmod?: string }
 
@@ -20,9 +26,22 @@ function indexableManufacturers(televisions: readonly Television[], summary: Com
 }
 
 /**
+ * スタンド・壁掛け金具のページ（商品ページと、まとめページ）のうちインデックス対象のもの。
+ * 各ページの indexable と同じ条件で選ぶ（src/pages/stands/）。
+ */
+export function standPages(televisions: readonly Television[], stands: readonly Stand[], summary: CompatibilitySummary, standSummary: StandSummary) {
+  const all = standList(stands, standSummary);
+  const products = all.filter(item => item.counts.hasEvidence);
+  const uses = useGroups.map(group => ({ group, items: products.filter(item => item.spec?.style === group.style) }))
+    .filter(use => use.items.length >= MIN_INDEXABLE_PRODUCTS);
+  const bands = sizeBands.filter(band => televisionsInBand(band, televisions).length > 0 && isIndexableSizeBand(band, televisions, summary));
+  return { products, uses, bands };
+}
+
+/**
  * インデックス対象のページだけを、適合情報の最終確認日（型番ページの「最終確認」・dateModified と同じ値）つきで返す。
  */
-export function sitemapEntries(televisions: readonly Television[], summary: CompatibilitySummary): SitemapEntry[] {
+export function sitemapEntries(televisions: readonly Television[], summary: CompatibilitySummary, stands: readonly Stand[] = [], standSummary: StandSummary = new Map()): SitemapEntry[] {
   const latest = (tv: Television) => summary.get(tv.id)?.latestCheckedAt ?? null;
   const entries: SitemapEntry[] = staticSitemapPaths.map(path => ({ path }));
   for (const { manufacturer, televisions: models } of indexableManufacturers(televisions, summary)) {
@@ -33,6 +52,16 @@ export function sitemapEntries(televisions: readonly Television[], summary: Comp
     if (!indexable(tv, summary)) continue;
     const lastmod = latest(tv);
     entries.push({ path: televisionPath(tv), ...(lastmod ? { lastmod } : {}) });
+  }
+  const { products, uses, bands } = standPages(televisions, stands, summary, standSummary);
+  if (products.length) entries.push({ path: STANDS_PATH });
+  for (const { group, items } of uses) {
+    const lastmod = items.flatMap(item => item.counts.latestCheckedAt ?? []).sort().at(-1);
+    entries.push({ path: usePath(group), ...(lastmod ? { lastmod } : {}) });
+  }
+  for (const band of bands) entries.push({ path: sizePath(band) });
+  for (const { stand, counts } of products) {
+    entries.push({ path: standPath(stand), ...(counts.latestCheckedAt ? { lastmod: counts.latestCheckedAt } : {}) });
   }
   const seen = new Set<string>();
   return entries.filter(entry => !seen.has(entry.path) && seen.add(entry.path));
@@ -50,9 +79,11 @@ export function sitemapXml(entries: readonly SitemapEntry[], siteUrl: string): s
  * AI アシスタント・検索エンジン向けのサイト案内（https://llmstxt.org/ の形式）。
  * 画面に表示している内容だけを要約し、型番データは作らない。
  */
-export function llmsTxt(televisions: readonly Television[], summary: CompatibilitySummary, siteUrl: string, indexingEnabled: boolean): string {
+export function llmsTxt(televisions: readonly Television[], summary: CompatibilitySummary, siteUrl: string, indexingEnabled: boolean,
+  stands: readonly Stand[] = [], standSummary: StandSummary = new Map()): string {
   const url = (path: string) => canonicalUrl(path, siteUrl);
   const manufacturers = indexingEnabled ? indexableManufacturers(televisions, summary) : [];
+  const standIndex = indexingEnabled ? standPages(televisions, stands, summary, standSummary) : { products: [], uses: [], bands: [] };
   const lines = [
     '# TV FIT（テレビスタンド対応検索）',
     '',
@@ -65,7 +96,7 @@ export function llmsTxt(televisions: readonly Television[], summary: Compatibili
     '- 非対応（incompatible）: 明確な非対応の根拠がある。',
     '- 判断材料不足（unknown）: 判断する材料が足りない。非対応とは異なる。',
     '',
-    '情報は各ページに記載した確認日時点のものです。購入・施工前にはメーカーの最新情報と取扱説明書の確認を案内してください。型番ページのURLは `/{メーカー}/{型番}/` の形式です。',
+    '情報は各ページに記載した確認日時点のものです。購入・施工前にはメーカーの最新情報と取扱説明書の確認を案内してください。型番ページのURLは `/{メーカー}/{型番}/`、商品（スタンド・壁掛け金具）ごとの対応テレビ一覧のURLは `/stands/{商品ID}/` の形式です。',
     '',
     '## 主なページ',
     '',
@@ -78,6 +109,11 @@ export function llmsTxt(televisions: readonly Television[], summary: Compatibili
     for (const { manufacturer, televisions: models } of manufacturers) {
       lines.push(`- [${manufacturer.name}のテレビ型番一覧](${url(manufacturer.url)}): 適合情報を掲載している型番 ${models.length}件`);
     }
+  }
+  if (standIndex.products.length) {
+    lines.push('', '## スタンド・壁掛け金具から探す', '', `- [テレビスタンド・壁掛け金具の一覧](${url(STANDS_PATH)}): 商品ごとの対応テレビ一覧への入口（${standIndex.products.length}件）`);
+    for (const { group, items } of standIndex.uses) lines.push(`- [${group.title}](${url(usePath(group))}): ${items.length}件`);
+    for (const band of standIndex.bands) lines.push(`- [${sizeBandLabel(band, televisions)}テレビに対応するスタンド・壁掛け金具](${url(sizePath(band))})`);
   }
   if (indexingEnabled) lines.push('', '## その他', '', `- [サイトマップ](${url('/sitemap.xml')}): 掲載中の全型番ページ`);
   return `${lines.join('\n')}\n`;

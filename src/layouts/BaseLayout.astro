@@ -53,6 +53,7 @@ const path = Astro.url.pathname;
         <nav class="header-nav" aria-label="メインメニュー">
           <a href="/#manufacturers" aria-current={path === '/' ? 'page' : undefined}>メーカーから探す</a>
           <a href="/guides/vesa/" aria-current={path === '/guides/vesa/' ? 'page' : undefined}>VESAの確認方法</a>
+          <a href="/stands/" aria-current={path === '/stands/' ? 'page' : undefined}>スタンド・金具から探す</a>
           <a class="nav-about" href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>このサイトについて <Icon name="arrow" size={15}/></a>
         </nav>
       </div>
@@ -61,7 +62,7 @@ const path = Astro.url.pathname;
     <footer class="site-footer">
       <div class="container footer-top">
         <div><a class="brand footer-brand" href="/"><span class="brand-mark"><Icon name="tv" size={23}/></span><span><span class="brand-name">TV FIT<span class="brand-dot">.</span></span><span class="brand-subtitle">テレビスタンド対応検索</span></span></a><p class="footer-description">テレビとスタンドの、確かな接点を。<br/>型番・仕様・根拠を確認して、納得できる一台選びへ。</p></div>
-        <nav class="footer-links" aria-label="フッターメニュー"><a href="/guides/vesa/">VESAの確認方法</a><a href="/about/">運営方針・適合情報について</a><a href="/privacy/">プライバシーポリシー</a></nav>
+        <nav class="footer-links" aria-label="フッターメニュー"><a href="/stands/">スタンド・壁掛け金具から探す</a><a href="/guides/vesa/">VESAの確認方法</a><a href="/about/">運営方針・適合情報について</a><a href="/privacy/">プライバシーポリシー</a></nav>
       </div>
       <div class="container footer-bottom"><p>広告：購入先リンクにはアフィリエイトリンクを使用する場合があります。</p><p class="api-credit"><a href="https://developer.yahoo.co.jp/sitemap/" target="_blank" rel="noopener">Web Services by Yahoo! JAPAN</a> ／ <a href="https://developers.rakuten.com/" target="_blank" rel="noopener">Supported by Rakuten Developers</a></p><p>© {new Date().getFullYear()} TV FIT</p></div>
     </footer>

@@ -8,6 +8,7 @@ import {cardMedia} from '../lib/structured-data';
 import StatusBadge from './StatusBadge.astro';
 import Icon from './Icon.astro';
 import StandPurchase from './StandPurchase.astro';
+import {standPath} from '../lib/stand-pages';
 /**
  * now：価格の新しさの判定に使う日時。型番ページの構造化データと同じ値を渡す。
  * listData：一覧の並び替え・絞り込み用の data-list-* 属性（lib/product-list.ts）。渡したときは「比較する」のチェックも出す（JS が動くときだけ表示）。
@@ -53,6 +54,6 @@ const {image: imageUrl, description} = cardMedia(stand, offer, shopOffers, now);
         {television.source_url && <p class="product-notes">出典：<a href={television.source_url} target="_blank" rel="noopener noreferrer">{television.manufacturer} {television.model} の仕様（メーカー公式） <Icon name="external" size={12}/></a></p>}
       </details>
     : notes && <details class="product-more"><summary>適合の根拠と取付時の注意</summary><p class="product-notes">{notes}</p></details>}
-  <div class="product-sources"><a href={stand.source_url} target="_blank" rel="noopener noreferrer">公式の商品詳細 <Icon name="external" size={13}/></a>{compatibility?.evidence_url && <a href={compatibility.evidence_url} target="_blank" rel="noopener noreferrer">適合判断の出典 <Icon name="external" size={13}/></a>}{compatibility?.checked_at && <span>確認日：<time datetime={compatibility.checked_at}>{compatibility.checked_at}</time></span>}</div>
+  <div class="product-sources"><a href={standPath(stand)} data-stand-page-link data-stand-id={stand.id}>この商品に対応するテレビ一覧 <Icon name="arrow" size={13}/></a><a href={stand.source_url} target="_blank" rel="noopener noreferrer">公式の商品詳細 <Icon name="external" size={13}/></a>{compatibility?.evidence_url && <a href={compatibility.evidence_url} target="_blank" rel="noopener noreferrer">適合判断の出典 <Icon name="external" size={13}/></a>}{compatibility?.checked_at && <span>確認日：<time datetime={compatibility.checked_at}>{compatibility.checked_at}</time></span>}</div>
   <StandPurchase television={television} stand={stand} status={status} offer={offer} offers={offers} directIds={directIds} now={now}/>
 </article>

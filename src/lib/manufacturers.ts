@@ -1,7 +1,7 @@
 import { isIndexableTelevision, manufacturerSlug, type Catalog, type Television } from './data';
 
 export const commonManufacturers = ['SONY', 'Panasonic', 'SHARP', 'TVS REGZA', 'LG', 'Hisense', 'TCL'] as const;
-const reservedSlugs = new Set(['about', 'privacy', 'guides', '404']);
+const reservedSlugs = new Set(['about', 'privacy', 'guides', 'stands', '404']);
 
 export interface Manufacturer {
   name: string;

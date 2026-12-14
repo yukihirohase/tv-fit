@@ -93,6 +93,16 @@ export function modelListNode(manufacturerName: string, televisions: readonly Te
   };
 }
 
+/** まとめページの商品一覧（画面の並びのまま、商品ページへのリンク）。 */
+export function linkListNode(name: string, items: readonly { name: string; path: string }[], url: string, siteUrl = getSeoConfig().siteUrl): Node {
+  return {
+    '@type': 'ItemList', '@id': `${url}#list`, name, numberOfItems: items.length,
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem', position: index + 1, name: item.name, url: canonicalUrl(item.path, siteUrl),
+    })),
+  };
+}
+
 /* ---------- テレビ本体（型番ページの主題） ---------- */
 
 /**
