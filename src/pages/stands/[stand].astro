@@ -10,6 +10,8 @@ import StatusBadge from '../../components/StatusBadge.astro';
 import StandPurchase from '../../components/StandPurchase.astro';
 import StandListCard from '../../components/StandListCard.astro';
 import StandBrowse from '../../components/StandBrowse.astro';
+import Faq from '../../components/Faq.astro';
+import { standFaq, standSummaryText } from '../../lib/page-answers';
 import { televisionPath, type Catalog } from '../../lib/data';
 import { getPublishedCatalog } from '../../lib/cms-catalog';
 import { getStandFits, getStandSummary, type StandFit, type StandSummary } from '../../lib/stand-compatibility';
@@ -76,8 +78,12 @@ const specRows = [
   ['キャスター', spec?.casters == null ? null : spec.casters ? 'あり' : 'なし'],
 ].filter((row): row is [string, string] => row[1] !== null);
 const makers = groups.map(group => group.manufacturer);
+// 要点とよくある質問（画面の件数・仕様欄と同じ値）。本文と FAQPage は同じ文面。
+const answerInput = { ...counts, sizeRange, manufacturers: makers, makerSizeRange: range(spec?.minInches, spec?.maxInches, '型') };
+const pageSummary = standSummaryText(stand, answerInput);
+const faq = standFaq(stand, answerInput);
 ---
-<BaseLayout title={standTitle(stand, total)} description={standDescription(stand, counts, sizeRange, makers)} indexable={indexable} canonicalPath={standPath(stand)} pageType="ItemPage" crumbs={crumbs} mainEntity={standProductNode({ stand, offer, offers }, pageUrl, now)} dateModified={checkedAt}>
+<BaseLayout title={standTitle(stand, total)} description={standDescription(stand, counts, sizeRange, makers)} indexable={indexable} canonicalPath={standPath(stand)} pageType="ItemPage" crumbs={crumbs} mainEntity={standProductNode({ stand, offer, offers }, pageUrl, now)} dateModified={checkedAt} faq={faq} ogImage={media.image}>
   <div class="container detail-page stand-page">
     <Breadcrumbs items={crumbs}/>
     <header class="detail-header stand-header">
@@ -97,6 +103,7 @@ const makers = groups.map(group => group.manufacturer);
       <div><dt>仕様上適合</dt><dd>{counts.candidate}<small> 機種</small></dd></div>
       <div><dt>対応テレビの画面サイズ</dt><dd>{sizeRange ?? '—'}</dd></div>
     </dl>
+    <p class="detail-summary">{pageSummary}</p>
     <p class="advertising-notice">広告：購入先へのリンクにはアフィリエイトリンクを含む場合があります。価格・在庫は表示の日時時点のものです。最新の情報は購入先でご確認ください。</p>
     <section class="stand-buy" aria-labelledby="stand-buy-title">
       <h2 id="stand-buy-title">{name}の価格・購入先</h2>
@@ -140,6 +147,7 @@ const makers = groups.map(group => group.manufacturer);
       <a class="text-link" href={usePath(use)}>{use.title}をすべて見る <Icon name="arrow" size={15}/></a>
     </section>}
 
+    <Faq items={faq} title={`${name}についてよくある質問`}/>
     <StandBrowse televisions={catalog.televisions} uses={usesWithProducts}/>
     <section class="installation-notes"><h2>購入・取り付け前の確認事項</h2><ul><li>テレビの正式型番を、末尾の記号まで確認してください。型番のページで、この商品との適合の根拠を確認できます。</li><li>取扱説明書でネジの径・長さ・本数、スペーサーの指定を確認してください。</li><li>テレビ背面の段差、突起、端子・配線と金具が干渉しないか確認してください。</li><li>{stand.stand_type === 'wall' ? '壁の下地・強度と施工条件を、専門業者に確認してください。' : '設置面の強度と、転倒防止の方法を確認してください。'}</li></ul><a class="text-link" href="/guides/vesa/">VESAと取付条件の確認方法 <Icon name="arrow" size={16}/></a></section>
   </div>

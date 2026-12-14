@@ -307,3 +307,7 @@ body{background:var(--home-bg)}
 @media(max-width:900px){.finder-main{grid-template-columns:repeat(2,minmax(0,1fr))}.stand-tree{grid-template-columns:1fr}}
 @media(max-width:700px){.finder-tools{padding:14px}.finder-more{grid-template-columns:1fr}.finder-place span{height:38px;line-height:36px;padding:0 13px;font-size:13px}.finder-bar .list-status{flex-basis:auto}}
 .stand-collection .advertising-notice{margin-top:18px}
+/* 要点（型番ページ・商品ページ冒頭の1〜2文）と、詳細ページ内のよくある質問 */
+.detail-summary{margin-top:18px;font-size:14px;line-height:1.95;color:#3d5069}
+.detail-page .faq{margin-top:45px}.detail-page .faq h2{font-size:20px;margin-bottom:12px}
+@media (max-width:640px){.detail-summary{font-size:13px}.detail-page .faq h2{font-size:18px}}

@@ -17,6 +17,21 @@ export const SITE_NAME = 'TV FIT';
 export const SITE_ALTERNATE_NAME = 'テレビスタンド対応検索';
 
 const websiteId = (siteUrl: string) => `${canonicalUrl('/', siteUrl)}#website`;
+const organizationId = (siteUrl: string) => `${canonicalUrl('/', siteUrl)}#organization`;
+/** 運営者のロゴ（Google はラスター画像・112px 以上を推奨）とSNS共有用の既定画像。 */
+export const LOGO_PATH = '/images/logo-512.png';
+export const DEFAULT_OG_IMAGE_PATH = '/images/og-default.png';
+
+/** 運営者。運営方針（/about/）を説明ページとする。 */
+export function organizationNode(siteUrl = getSeoConfig().siteUrl): Node {
+  return {
+    '@type': 'Organization', '@id': organizationId(siteUrl),
+    name: SITE_NAME, alternateName: SITE_ALTERNATE_NAME,
+    url: canonicalUrl('/', siteUrl),
+    logo: { '@type': 'ImageObject', url: canonicalUrl(LOGO_PATH, siteUrl), width: 512, height: 512 },
+    publishingPrinciples: canonicalUrl('/about/', siteUrl),
+  };
+}
 export const pageId = (url: string) => `${url}#webpage`;
 export const breadcrumbId = (url: string) => `${url}#breadcrumb`;
 
@@ -29,6 +44,7 @@ export function websiteNode(siteUrl = getSeoConfig().siteUrl): Node {
     name: SITE_NAME, alternateName: SITE_ALTERNATE_NAME,
     url: canonicalUrl('/', siteUrl), inLanguage: 'ja',
     description: 'テレビのメーカー・型番から、テレビスタンドと壁掛け金具の適合情報を確認するサイト。',
+    publisher: { '@id': organizationId(siteUrl) },
   };
 }
 
@@ -70,13 +86,14 @@ export function pageGraph(input: PageGraphInput): Node {
     '@type': input.type ?? 'WebPage', '@id': pageId(input.url),
     url: input.url, name: input.name, description: input.description, inLanguage: 'ja',
     isPartOf: { '@id': websiteId(siteUrl) },
+    publisher: { '@id': organizationId(siteUrl) },
     ...(crumbs ? { breadcrumb: { '@id': crumbs['@id'] } } : {}),
     ...(input.mainEntity ? { mainEntity: { '@id': input.mainEntity['@id'] } } : {}),
     ...(input.dateModified ? { dateModified: input.dateModified } : {}),
   };
   return {
     '@context': 'https://schema.org',
-    '@graph': [websiteNode(siteUrl), page, ...(crumbs ? [crumbs] : []), ...(input.mainEntity ? [input.mainEntity] : []), ...(input.nodes ?? [])],
+    '@graph': [websiteNode(siteUrl), organizationNode(siteUrl), page, ...(crumbs ? [crumbs] : []), ...(input.mainEntity ? [input.mainEntity] : []), ...(input.nodes ?? [])],
   };
 }
 
