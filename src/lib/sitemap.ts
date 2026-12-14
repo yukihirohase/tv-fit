@@ -5,7 +5,7 @@ import type { CompatibilitySummary } from './compatibility-summary';
 import type { Stand } from './data';
 import type { StandSummary } from './stand-compatibility';
 import {
-  MIN_INDEXABLE_PRODUCTS, STANDS_PATH, isIndexableSizeBand, sizeBandLabel, sizeBands, sizePath, standList, standPath, televisionsInBand,
+  MIN_INDEXABLE_PRODUCTS, STANDS_PATH, isIndexableSizeBand, standTypeLabels, sizeBandLabel, sizeBands, sizePath, standList, standPath, televisionsInBand,
   useGroups, usePath,
 } from './stand-pages';
 
@@ -115,6 +115,43 @@ export function llmsTxt(televisions: readonly Television[], summary: Compatibili
     for (const { group, items } of standIndex.uses) lines.push(`- [${group.title}](${url(usePath(group))}): ${items.length}件`);
     for (const band of standIndex.bands) lines.push(`- [${sizeBandLabel(band, televisions)}テレビに対応するスタンド・壁掛け金具](${url(sizePath(band))})`);
   }
-  if (indexingEnabled) lines.push('', '## その他', '', `- [サイトマップ](${url('/sitemap.xml')}): 掲載中の全型番ページ`);
+  if (indexingEnabled) lines.push('', '## その他', '', `- [全型番・全商品の仕様一覧（llms-full.txt）](${url('/llms-full.txt')}): 型番ごとの画面サイズ・本体重量・VESAと、商品ごとの耐荷重・対応VESA・対応テレビ数`, `- [サイトマップ](${url('/sitemap.xml')}): 掲載中の全型番ページ`);
+  return `${lines.join('\n')}\n`;
+}
+
+/**
+ * llms.txt の詳細版。インデックス対象の型番ページ・商品ページを、画面の仕様欄と同じ値で1行ずつ並べる。
+ * AI アシスタントが「〇〇のVESAは？」に答えるときの出典として、各行に型番ページのURLを付ける。
+ * 値が無い項目は書かない（推測で補わない）。インデックスを許可していない環境では案内だけを返す。
+ */
+export function llmsFullTxt(televisions: readonly Television[], summary: CompatibilitySummary, siteUrl: string, indexingEnabled: boolean,
+  stands: readonly Stand[] = [], standSummary: StandSummary = new Map()): string {
+  const url = (path: string) => canonicalUrl(path, siteUrl);
+  const lines = [
+    '# TV FIT（テレビスタンド対応検索）全型番・全商品の仕様一覧',
+    '',
+    `> ${url('/llms.txt')} の詳細版です。テレビ型番ごとの画面サイズ・本体重量（付属スタンドを除く）・VESA取付穴間隔（横×縦）と、テレビスタンド・壁掛け金具ごとの耐荷重・対応VESA・対応テレビ数を掲載しています。対応する商品の一覧と適合区分（確認済み／仕様上適合）・出典・確認日は各ページを参照してください。`,
+  ];
+  if (!indexingEnabled) return `${lines.join('\n')}\n`;
+  for (const { manufacturer, televisions: models } of indexableManufacturers(televisions, summary)) {
+    lines.push('', `## ${manufacturer.name}のテレビ（${models.length}機種）`, '');
+    for (const tv of [...models].sort((a, b) => a.model.localeCompare(b.model, 'ja', { numeric: true }))) {
+      const facts = [
+        tv.screen_inches !== null ? `${tv.screen_inches}型` : null,
+        tv.weight_kg !== null ? `本体重量${tv.weight_kg}kg` : null,
+        tv.vesa_width_mm !== null && tv.vesa_height_mm !== null ? `VESA ${tv.vesa_width_mm}×${tv.vesa_height_mm}mm` : null,
+        summary.get(tv.id)?.latestCheckedAt ? `適合情報の最終確認 ${summary.get(tv.id)!.latestCheckedAt}` : null,
+      ].filter((part): part is string => part !== null);
+      lines.push(`- [${tv.manufacturer} ${tv.model}](${url(televisionPath(tv))})${facts.length ? `: ${facts.join('、')}` : ''}`);
+    }
+  }
+  const { products } = standPages(televisions, stands, summary, standSummary);
+  if (products.length) {
+    lines.push('', `## テレビスタンド・壁掛け金具（${products.length}件）`, '');
+    for (const { stand, counts } of products) {
+      const vesa = stand.vesa_patterns.map(p => `${p.width}×${p.height}`).join('・');
+      lines.push(`- [${stand.manufacturer} ${stand.sku}](${url(standPath(stand))}): ${standTypeLabels[stand.stand_type]}、耐荷重${stand.max_weight_kg}kg、対応VESA ${vesa}mm、対応テレビ${counts.confirmed + counts.candidate}機種（確認済み${counts.confirmed}・仕様上適合${counts.candidate}）`);
+    }
+  }
   return `${lines.join('\n')}\n`;
 }

@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
 import { canonicalUrl, robotsMeta, safeJsonLd } from '../lib/seo';
-import { faqNode, pageGraph, type Crumb, type PageType } from '../lib/structured-data';
+import { DEFAULT_OG_IMAGE_PATH, faqNode, pageGraph, type Crumb, type PageType } from '../lib/structured-data';
 import type { FaqItem } from '../lib/faq';
 import { canonicalPagePath } from '../lib/trailing-slash';
 /**
@@ -19,8 +19,11 @@ interface Props {
   pageType?: PageType; crumbs?: Crumb[]; mainEntity?: Record<string, unknown> | undefined; dateModified?: string | undefined; graphNodes?: Record<string, unknown>[];
   /** 本文の <Faq items={...}/> と同じ配列。FAQPage を出す。 */
   faq?: readonly FaqItem[];
+  /** SNS・AI のプレビュー画像（絶対URL）。無ければサイト共通の画像。 */
+  ogImage?: string | null;
 }
-const { title, description, indexable = true, canonicalPath, pageType, crumbs, mainEntity, dateModified, graphNodes, faq } = Astro.props;
+const { title, description, indexable = true, canonicalPath, pageType, crumbs, mainEntity, dateModified, graphNodes, faq, ogImage } = Astro.props;
+const image = ogImage ?? canonicalUrl(DEFAULT_OG_IMAGE_PATH);
 const canonical = canonicalPath === null ? null : canonicalUrl(canonicalPagePath(canonicalPath ?? Astro.url.pathname));
 const measurementId = import.meta.env.PUBLIC_GA4_MEASUREMENT_ID ?? '';
 const path = Astro.url.pathname;
@@ -40,6 +43,10 @@ const path = Astro.url.pathname;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={image} />
+    {!ogImage && <meta property="og:image:width" content="1200" />}
+    {!ogImage && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content={ogImage ? 'summary' : 'summary_large_image'} />
     <meta name="theme-color" content="#1262ce" />
     <meta name="ga4-measurement-id" content={measurementId} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

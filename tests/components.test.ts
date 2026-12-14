@@ -116,6 +116,15 @@ describe('rendered television detail page', () => {
     // 確認済みと仕様上の候補は同じ一覧に、確認済みを先に並べる。非対応・判断材料不足は出さない。
     expect($('#stands .product-card').map((_, node) => $(node).attr('data-status')).get()).toEqual(['confirmed', 'candidate']);
     expect($('#stands .fit-count').text()).toContain('確認済み 1件・仕様上適合 1件');
+    // 要点・よくある質問（本文と FAQPage が同じ文面）・OGP。
+    expect($('.detail-summary').text()).toContain(`${television.manufacturer} ${television.model}は`);
+    const faqQuestions = $('#faq dt').map((_, node) => $(node).text()).get();
+    expect(faqQuestions.length).toBeGreaterThan(0);
+    const graph = JSON.parse($('script[type="application/ld+json"]').text()) as { '@graph': Record<string, unknown>[] };
+    const faqPage = graph['@graph'].find(node => node['@type'] === 'FAQPage') as { mainEntity: { name: string }[] };
+    expect(faqPage.mainEntity.map(item => item.name)).toEqual(faqQuestions);
+    expect(graph['@graph'].some(node => node['@type'] === 'Organization')).toBe(true);
+    expect($('meta[property="og:image"]').attr('content')).toMatch(/^https:\/\//);
     expect($('#wall .product-candidate').length).toBe(1);
     expect($('.product-incompatible, .product-unknown').length).toBe(0);
     expect($('.other-products').length).toBe(0);
