@@ -544,3 +544,17 @@ regza-65z670n,65Z670N,1452,839,75,880,300,400,,,416,,M6,VESA・本体の高さ�
 regza-55z670n,55Z670N,1233,715,77,757,265,400,,,328,,M6,VESA・本体の高さ・奥行・VESA中心は設計ページの寸法図（https://www.regza.com/tv/lineup/z670n/features/design）から。VESA中心は 17.8+15cm。スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/z670n/spec,2026-12-14
 regza-50z670n,50Z670N,1115,649,82,691,265,400,,,296,,M6,VESA・本体の高さ・奥行・VESA中心は設計ページの寸法図（https://www.regza.com/tv/lineup/z670n/features/design）から。VESA中心は 14.6+15cm。スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/z670n/spec,2026-12-14
 regza-43z670n,43Z670N,962,562,87,605,265,400,,,290,,M6,VESA・本体の高さ・奥行・VESA中心は設計ページの寸法図（https://www.regza.com/tv/lineup/z670n/features/design）から。VESA中心は 19.0+10cm。スタンドの高さは2段階（低い方）,https://www.regza.com/tv/lineup/z670n/spec,2026-12-14
+panasonic-tv-50w80a,TV-50W80A,1120,652,83,720,279,,,,,,,VESA・本体寸法は仕様書PDFの外形寸法図から,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/003/088/400/000000003088400/TV-50W80A_%E4%BB%95%E6%A7%98%E6%9B%B8.pdf,2026-12-14
+panasonic-tv-43w80a,TV-43W80A,965,566,83,617,219,,,,,,,VESA・本体寸法は仕様書PDFの外形寸法図から。本体の高さ566mmは凸部を含む,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/002/407/898/000000002407898/TV-43W80A_%E4%BB%95%E6%A7%98%E6%9B%B8.pdf,2026-12-14
+regza-85m550n,85M550N,1892,1093,,1124,390,,,,342,,,VESA・本体の高さ・VESA中心は設計ページの背面図（https://www.regza.com/tv/lineup/m550n/features/design）から。VESA中心は 14.2+20cm。本体の幅はスタンド付き外形寸法の幅,https://www.regza.com/tv/lineup/m550n/spec,2026-12-14
+regza-85e350n,85E350N,1892,1093,,1124,390,,,,342,,,VESA・本体の高さ・VESA中心は設計ページの背面図（https://www.regza.com/tv/lineup/e350n/features/design）から。VESA中心は 14.2+20cm。本体の幅はスタンド付き外形寸法の幅,https://www.regza.com/tv/lineup/e350n/spec,2026-12-14
+regza-75m550m,75M550M,1673,965,,,,,,,347,,,VESA・本体の高さ・VESA中心は設計ページの背面図（https://www.regza.com/tv/lineup/m550m/features/design）から。VESA中心は 14.7+20cm。本体の幅は仕様表のスタンド付き外形寸法の幅。スタンド付きの高さ・奥行は仕様表と製品ページ上部の値が食い違うため空欄,https://www.regza.com/tv/lineup/m550m/spec,2026-12-14
+regza-65m550m,65M550M,1451,839,,859,320,,,,295,,,VESA・本体の高さ・VESA中心は設計ページの背面図（https://www.regza.com/tv/lineup/m550m/features/design）から。VESA中心は 14.5+15cm。本体の幅はスタンド付き外形寸法の幅,https://www.regza.com/tv/lineup/m550m/spec,2026-12-14
+regza-55m550m,55M550M,1232,716,,737,259,,,,245,,,VESA・本体の高さ・VESA中心は設計ページの背面図（https://www.regza.com/tv/lineup/m550m/features/design）から。VESA中心は 14.5+10cm。本体の幅はスタンド付き外形寸法の幅,https://www.regza.com/tv/lineup/m550m/spec,2026-12-14
+regza-50m550m,50M550M,1116,649,,671,259,,,,243,,,VESA・本体の高さ・VESA中心は設計ページの背面図（https://www.regza.com/tv/lineup/m550m/features/design）から。VESA中心は 14.3+10cm。本体の幅はスタンド付き外形寸法の幅,https://www.regza.com/tv/lineup/m550m/spec,2026-12-14
+regza-43m550m,43M550M,962,563,,584,196,,,,290,,,VESA・本体の高さ・VESA中心は設計ページの背面図（https://www.regza.com/tv/lineup/m550m/features/design）から。VESA中心は 19.0+10cm。本体の幅はスタンド付き外形寸法の幅,https://www.regza.com/tv/lineup/m550m/spec,2026-12-14
+hisense-40a4n,40A4N,900,520,85,565,182,,,,,,,,https://www.hisense.co.jp/tv/a4n/d5.php,2026-12-14
+hisense-32a4n,32A4N,721,427,73,472,159,,,,,,,公式仕様表の VESA は「100×200」表記で、横縦の順が他サイズと揃わず判別できないため空欄,https://www.hisense.co.jp/tv/a4n/d5.php,2026-12-14
+hisense-24a4n,24A4N,553,331,73,375,164,,,,,,,,https://www.hisense.co.jp/tv/a4n/d5.php,2026-12-14
+lg-75qned90tja,75QNED90TJA,1673,963,44.9,1027,359,,,,,,,,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/75qned90tja/,2026-12-14
+lg-86qned90tja,86QNED90TJA,1925,1105,46.1,1165,359,,,,,,,,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/86qned90tja/,2026-12-14
