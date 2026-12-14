@@ -21,9 +21,9 @@ export interface CmsCollectionPage {
 export type CmsCollectionReader = (collection: CmsCollection, filter: CmsCollectionFilter) => Promise<CmsCollectionPage>;
 /**
  * Which compatibility rows to read. 'all' for pages that need every television's status
- * (sitemap, manufacturer lists), 'none' when only products are shown, or one television's rows.
+ * (sitemap, manufacturer lists), 'none' when only products are shown, or one television's / one stand's rows.
  */
-export type CompatibilityScope = 'all' | 'none' | { televisionId: string };
+export type CompatibilityScope = 'all' | 'none' | { televisionId: string } | { standId: string };
 export interface PublishedCatalogOptions {
   read?: CmsCollectionReader;
   compatibility?: CompatibilityScope;
@@ -86,7 +86,8 @@ const CACHE_TTL_MS = 5 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 200;
 const cache = new Map<string, { at: number; catalog: Catalog }>();
 function scopeKey(scope: CompatibilityScope): string {
-  return typeof scope === 'string' ? scope : `tv:${scope.televisionId}`;
+  if (typeof scope === 'string') return scope;
+  return 'televisionId' in scope ? `tv:${scope.televisionId}` : `stand:${scope.standId}`;
 }
 /** Test hook: forget cached catalogs. */
 export function clearPublishedCatalogCache(): void { cache.clear(); }
@@ -112,7 +113,8 @@ export async function getPublishedCatalog(options: PublishedCatalogOptions = {})
       publishedRows('televisions', reader),
       publishedRows('stands', reader),
       scope === 'none' ? Promise.resolve([])
-        : publishedRows('compatibility', reader, scope === 'all' ? undefined : { television_id: scope.televisionId }),
+        : publishedRows('compatibility', reader, scope === 'all' ? undefined
+          : 'televisionId' in scope ? { television_id: scope.televisionId } : { stand_id: scope.standId }),
     ]);
     const catalog = cmsCatalogFromRows({
       televisions: televisions ?? [], stands: stands ?? [], compatibility: compatibility ?? [],

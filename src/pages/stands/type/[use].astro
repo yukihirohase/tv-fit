@@ -1,0 +1,54 @@
+---
+/**
+ * 用途別のまとめ（/stands/type/{slug}/）：設置タイプ（data/stand-specs.csv の style）ごとの商品を、
+ * 対応するテレビの多い順に並べる。
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import StandListCard from '../../../components/StandListCard.astro';
+import StandBrowse from '../../../components/StandBrowse.astro';
+import type { Catalog } from '../../../lib/data';
+import { getPublishedCatalog } from '../../../lib/cms-catalog';
+import { getStandSummary, type StandSummary } from '../../../lib/stand-compatibility';
+import { getPublishedOffers } from '../../../lib/published-offers';
+import type { Offer } from '../../../lib/offers';
+import { canonicalUrl } from '../../../lib/seo';
+import { linkListNode } from '../../../lib/structured-data';
+import {
+  MIN_INDEXABLE_PRODUCTS, STANDS_PATH, fitTotal, standList, standName, standPath, useDescription, usePath, useTitle, useGroups,
+} from '../../../lib/stand-pages';
+
+interface Props { catalog?: Catalog; summary?: StandSummary; offers?: Map<string, Offer[]>; now?: Date }
+const catalog = Astro.props.catalog ?? await getPublishedCatalog({ compatibility: 'none' });
+const group = useGroups.find(item => item.slug === Astro.params.use);
+if (!group) return Astro.rewrite('/404/');
+const [summary, offers] = await Promise.all([Astro.props.summary ?? getStandSummary(), Astro.props.offers ?? getPublishedOffers()]);
+const now = Astro.props.now ?? new Date();
+const items = standList(catalog.stands, summary, { filter: (_, spec) => spec?.style === group.style });
+if (items.length === 0) return Astro.rewrite('/404/');
+const usesWithProducts = useGroups.filter(item => standList(catalog.stands, summary, { filter: (_, spec) => spec?.style === item.style }).length > 0);
+const path = usePath(group);
+const crumbs = [{ name: 'スタンド・壁掛け金具', path: STANDS_PATH }, { name: group.title }];
+const list = linkListNode(group.title, items.map(item => ({ name: standName(item.stand), path: standPath(item.stand) })), canonicalUrl(path));
+const totalFits = items.reduce((sum, item) => sum + fitTotal(item.counts), 0);
+const indexable = items.filter(item => item.counts.hasEvidence).length >= MIN_INDEXABLE_PRODUCTS;
+const latest = items.flatMap(item => item.counts.latestCheckedAt ?? []).sort().at(-1);
+const wall = group.style.startsWith('wall_');
+---
+<BaseLayout title={useTitle(group)} description={useDescription(group, items.length, totalFits)} indexable={indexable} canonicalPath={path} pageType="CollectionPage" crumbs={crumbs} mainEntity={list} dateModified={latest}>
+  <div class="container detail-page stand-collection">
+    <Breadcrumbs items={crumbs}/>
+    <header class="manufacturer-header"><p class="eyebrow">BY USE</p><h1>{group.title}</h1><p>{group.lead}</p><p>登録済みの{items.length}件を、対応するテレビの機種数が多い順に並べています。商品を選ぶと、対応するテレビの型番一覧を確認できます。</p></header>
+    <p class="advertising-notice">広告：商品ページの購入先へのリンクにはアフィリエイトリンクを含む場合があります。価格は表示の日時時点のものです。</p>
+    <section class="product-section"><h2>{group.title}の一覧（{items.length}件）</h2>
+      <ol class="stand-list">{items.map((item, index) => <StandListCard item={item} offers={offers.get(item.stand.id)} now={now} rank={index + 1}/>)}</ol>
+    </section>
+    <section class="installation-notes"><h2>{group.title}を選ぶときの確認事項</h2><ul>
+      <li>テレビ背面のVESA（取付穴の間隔）が、商品の対応VESAに含まれているか。</li>
+      <li>テレビ本体の重量が、商品の耐荷重以下か。</li>
+      <li>テレビの画面サイズが、メーカーの対応画面サイズの範囲に入っているか。</li>
+      {wall ? <li>壁の下地・強度と施工条件（専門業者への相談を含む）。</li> : <li>設置する床・台の強度と、転倒防止の方法。</li>}
+    </ul><p>お使いのテレビの型番がわかっていれば、<a class="text-link" href="/#manufacturers">メーカーと型番から探す</a>と、この3つをまとめて確認した結果を見られます。</p></section>
+    <StandBrowse televisions={catalog.televisions} current={path} uses={usesWithProducts}/>
+  </div>
+</BaseLayout>

@@ -2,6 +2,7 @@
 /**
  * 価格・在庫と購入ボタン（直販サイト・Amazon・楽天市場・Yahoo!ショッピング）と「PR」表示。
  * 商品カード（ProductCard.astro）と冒頭のおすすめ（ConclusionBlock.astro）が同じものを出す。
+ * 商品ページ（/stands/{id}/）では特定のテレビが無いので television・status を省く（計測の tv_id・status は付かない）。
  * placement="conclusion" のときは計測用ピクセル（インプレッション）を読み込まない。同じ商品の
  * ボタンがページ内に二重に並ぶため、ピクセルは商品カード側の1回だけにする。
  */
@@ -10,9 +11,9 @@ import {displayOffer, availabilityLabels, malls, RAKUTEN_SHOP, shopForUrl, YAHOO
 import {mallPagesFor} from '../lib/mall-links';
 import {directMyLink, mallMyLink, type VcIds} from '../lib/direct-affiliate';
 import Icon from './Icon.astro';
-interface Props { television:Television; stand:Stand; status:Compatibility["status"]; offer?:Offer|null|undefined; offers?:readonly Offer[]|undefined; directIds?:VcIds|null|undefined; now:Date; placement?:"card"|"conclusion"; }
+interface Props { television?:Television|undefined; stand:Stand; status?:Compatibility["status"]|undefined; offer?:Offer|null|undefined; offers?:readonly Offer[]|undefined; directIds?:VcIds|null|undefined; now:Date; placement?:"card"|"conclusion"|"stand"; }
 const {television,stand,status,offer,offers,directIds,now,placement='card'} = Astro.props;
-const pixels = placement === 'card';
+const pixels = placement !== 'conclusion';
 const sale = displayOffer(offer, now);
 // offer は在庫・価格の表示に使う代表の1件。購入ボタンは販売店ごとの記録（offers）から作る。
 const shopOffers = offers ?? (offer ? [offer] : []);
@@ -64,13 +65,13 @@ const mallPr = !showPurchase && showMalls && mallLinks.some(link => link.ad);
   {sale.availability === 'discontinued' && <span class="offer-meta">販売先で販売終了を確認しました。</span>}
 </div>}
 {showPurchase && <div class="purchase-row">
-  <a class="button affiliate-button" href={purchaseUrl} target="_blank" rel="sponsored nofollow noopener" data-affiliate-link data-placement={placement} data-tv-id={television.id} data-stand-id={stand.id} data-status={status}>直販サイト <Icon name="external" size={16}/></a>
+  <a class="button affiliate-button" href={purchaseUrl} target="_blank" rel="sponsored nofollow noopener" data-affiliate-link data-placement={placement} data-tv-id={television?.id} data-stand-id={stand.id} data-status={status}>直販サイト <Icon name="external" size={16}/></a>
   {hasAd && <span class="pr-label" title="アフィリエイト広告のリンクを含みます">PR</span>}
   {pixels && isAd && purchasePixel && <img class="ad-pixel" src={purchasePixel} width="1" height="1" alt=""/>}
 </div>}
 {showMalls && <div class="mall-links">
   <div class="mall-row">{mallLinks.map(link => <span class="mall-item">
-    <a class="mall-button" href={link.href} target="_blank" rel={link.ad ? 'sponsored nofollow noopener' : 'nofollow noopener'} data-mall-link={link.id} data-placement={placement} data-tv-id={television.id} data-stand-id={stand.id} data-status={status}>
+    <a class="mall-button" href={link.href} target="_blank" rel={link.ad ? 'sponsored nofollow noopener' : 'nofollow noopener'} data-mall-link={link.id} data-placement={placement} data-tv-id={television?.id} data-stand-id={stand.id} data-status={status}>
       <span>{link.name}</span>
       {link.price !== null ? <small class="mall-price"><span class:list={[link.onSale && 'price-sale']}>¥{link.price.toLocaleString('ja-JP')}</span>{link.availability && link.availability !== 'unknown' && <span>・{availabilityLabels[link.availability]}</span>}</small> : null}
     </a>

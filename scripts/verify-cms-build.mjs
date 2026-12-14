@@ -57,6 +57,14 @@ try {
   const missing = await request('/sony/not-a-real-model/');
   assert.equal(missing.status, 404);
 
+  // スタンド・壁掛け金具のページ：データが空なら入口は表示するがインデックスせず、存在しない商品・サイズは 404。
+  const standsHub = await request('/stands/');
+  assert.equal(standsHub.status, 200);
+  assert((await standsHub.text()).includes('<meta name="robots" content="noindex, follow">'), 'empty /stands/ must stay noindex');
+  assert.equal((await request('/stands/not-a-real-stand/')).status, 404);
+  assert.equal((await request('/stands/size/55/')).status, 404);
+  assert.equal((await request('/stands/type/not-a-use/')).status, 404);
+
   const setup = await request('/_emdash/api/setup/status');
   assert.equal(setup.status, 200);
   const setupText = await setup.text();

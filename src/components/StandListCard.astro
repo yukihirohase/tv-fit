@@ -1,0 +1,33 @@
+---
+/**
+ * まとめページ（/stands/・画面サイズ別・用途別）の商品1件。商品ページ（/stands/{id}/）へのリンクが主。
+ * 件数は登録済みの適合情報から数えた値（countsLabel を渡すと、その範囲で数えた件数として表示する）。
+ */
+import Icon from './Icon.astro';
+import { cardMedia } from '../lib/structured-data';
+import { displayOffer, primaryOffer, type Offer } from '../lib/offers';
+import { styleLabels } from '../lib/spec-fields';
+import { standName, standPath, standTypeLabels, fitTotal, type StandListItem } from '../lib/stand-pages';
+interface Props { item: StandListItem; offers?: readonly Offer[] | undefined; now: Date; countsLabel?: string; rank?: number }
+const { item, offers = [], now, countsLabel = '対応テレビ', rank } = Astro.props;
+const { stand, counts, spec } = item;
+const media = cardMedia(stand, null, offers, now);
+const sale = displayOffer(primaryOffer(offers, now), now);
+const sizeRange = spec?.minInches != null && spec.maxInches != null ? `${spec.minInches}〜${spec.maxInches}型` : null;
+const vesaMax = [...stand.vesa_patterns].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+---
+<li class="stand-list-card">
+  <a href={standPath(stand)} data-stand-page-link data-stand-id={stand.id}>
+    {media.image ? <img src={media.image} alt={standName(stand)} width="120" height="120" loading="lazy" decoding="async" referrerpolicy="no-referrer"/> : <span class="stand-list-noimage" aria-hidden="true"><Icon name="tv" size={34}/></span>}
+    <span class="stand-list-body">
+      <span class="stand-list-kind">{rank !== undefined && <b>{rank}</b>}{standTypeLabels[stand.stand_type]}{spec?.style && `・${styleLabels[spec.style]}`}</span>
+      <span class="stand-list-maker">{stand.manufacturer}</span>
+      <span class="stand-list-name">{stand.sku}</span>
+      {media.description && <span class="stand-list-desc">{media.description}</span>}
+      <span class="stand-list-specs"><span>耐荷重 {stand.max_weight_kg}kg</span>{sizeRange && <span>対応 {sizeRange}</span>}{vesaMax && <span>VESA 最大 {vesaMax.width}×{vesaMax.height}</span>}</span>
+      <span class="stand-list-count">{countsLabel} <strong>{fitTotal(counts)}機種</strong><small>（確認済み {counts.confirmed}・仕様上適合 {counts.candidate}）</small></span>
+      {sale?.price_jpy != null && <span class="stand-list-price">{sale.price_jpy.toLocaleString('ja-JP')}円<small>（{sale.shopName}）</small></span>}
+    </span>
+    <Icon name="arrow" size={18}/>
+  </a>
+</li>

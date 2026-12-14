@@ -1,0 +1,146 @@
+---
+/**
+ * 商品ページ：1つのテレビスタンド・壁掛け金具に対応するテレビの一覧（/stands/{id}/）。
+ * 適合情報（確認済み・仕様上適合）からページを作り、各テレビの型番ページ（その商品のカード）へリンクする。
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import StandPurchase from '../../components/StandPurchase.astro';
+import StandListCard from '../../components/StandListCard.astro';
+import StandBrowse from '../../components/StandBrowse.astro';
+import { televisionPath, type Catalog } from '../../lib/data';
+import { getPublishedCatalog } from '../../lib/cms-catalog';
+import { getStandFits, getStandSummary, type StandFit, type StandSummary } from '../../lib/stand-compatibility';
+import { getPublishedOffers } from '../../lib/published-offers';
+import { getDirectAffiliateIds, type VcIds } from '../../lib/direct-affiliate';
+import { primaryOffer, type Offer } from '../../lib/offers';
+import { standSpec } from '../../lib/stand-specs';
+import { heightAdjustLabels } from '../../lib/spec-fields';
+import { canonicalUrl } from '../../lib/seo';
+import { cardMedia, standProductNode } from '../../lib/structured-data';
+import {
+  STANDS_PATH, fitSizeRange, groupFitsByManufacturer, sizeBandLabel, sizeBandOf, sizeBands, sizePath, standDescription,
+  standList, standName, standPath, standTitle, standTypeLabels, styleLabels, useGroupOf, usePath, useGroups,
+} from '../../lib/stand-pages';
+
+interface Props { catalog?: Catalog; fits?: StandFit[]; summary?: StandSummary; offers?: Map<string, Offer[]>; directIds?: VcIds | null; now?: Date }
+const catalog = Astro.props.catalog ?? await getPublishedCatalog({ compatibility: 'none' });
+const stand = catalog.stands.find(item => item.id === Astro.params.stand);
+if (!stand) return Astro.rewrite('/404/');
+const [fits, summary, offerMap, directIds] = await Promise.all([
+  Astro.props.fits ?? getStandFits(stand.id),
+  Astro.props.summary ?? getStandSummary(),
+  Astro.props.offers ?? getPublishedOffers(),
+  Astro.props.directIds !== undefined ? Astro.props.directIds : getDirectAffiliateIds(),
+]);
+const now = Astro.props.now ?? new Date();
+const spec = standSpec(stand.id);
+const offers = offerMap.get(stand.id) ?? [];
+const offer = primaryOffer(offers, now);
+const media = cardMedia(stand, offer, offers, now);
+const groups = groupFitsByManufacturer(fits, catalog.televisions);
+const shown = groups.flatMap(group => group.items);
+const counts = { confirmed: shown.filter(item => item.fit.status === 'confirmed').length, candidate: shown.filter(item => item.fit.status === 'candidate').length };
+const total = counts.confirmed + counts.candidate;
+const sizeRange = fitSizeRange(shown);
+const checkedAt = shown.flatMap(item => item.fit.checked_at ?? []).sort().at(-1);
+// 画面サイズ別のまとめへのリンク（この商品の対応テレビがあるサイズだけ、件数つき）。
+const bandCounts = sizeBands.flatMap(band => {
+  const n = shown.filter(item => sizeBandOf(item.television.screen_inches) === band).length;
+  return n ? [{ band, n }] : [];
+});
+const use = useGroupOf(spec?.style);
+// 同じ用途の他の商品（対応テレビの多い順）。
+const related = use ? standList(catalog.stands, summary, { filter: (item, itemSpec) => item.id !== stand.id && itemSpec?.style === use.style }).slice(0, 6) : [];
+const usesWithProducts = useGroups.filter(group => standList(catalog.stands, summary, { filter: (_, itemSpec) => itemSpec?.style === group.style }).length > 0);
+const name = standName(stand);
+const crumbs = [{ name: 'スタンド・壁掛け金具', path: STANDS_PATH }, ...(use ? [{ name: use.title, path: usePath(use) }] : []), { name }];
+const pageUrl = canonicalUrl(standPath(stand));
+const indexable = shown.some(item => item.fit.hasEvidence);
+const vesa = stand.vesa_patterns.map(p => `${p.width}×${p.height}`).join(' / ');
+const range = (min: number | null | undefined, max: number | null | undefined, unit: string) =>
+  min != null && max != null ? (min === max ? `${min}${unit}` : `${min}〜${max}${unit}`) : min != null ? `${min}${unit}〜` : max != null ? `〜${max}${unit}` : null;
+const specRows = [
+  ['タイプ', `${standTypeLabels[stand.stand_type]}${spec?.style ? `（${styleLabels[spec.style]}）` : ''}`],
+  ['耐荷重', `${stand.max_weight_kg}kg`],
+  ['対応VESA（横×縦）', `${vesa} mm`],
+  ['メーカーの対応画面サイズ', range(spec?.minInches, spec?.maxInches, '型')],
+  ['高さ', range(spec?.heightMinMm, spec?.heightMaxMm, 'mm')],
+  ['高さ調整', spec?.heightAdjust ? heightAdjustLabels[spec.heightAdjust] : null],
+  ['奥行き', range(spec?.depthMinMm, spec?.depthMaxMm, 'mm')],
+  ['角度調整（上下）', spec?.tilt ?? null],
+  ['角度調整（左右）', spec?.swivel ?? null],
+  ['壁からの距離', spec?.wallDistanceMm != null ? `${spec.wallDistanceMm}mm` : null],
+  ['キャスター', spec?.casters == null ? null : spec.casters ? 'あり' : 'なし'],
+].filter((row): row is [string, string] => row[1] !== null);
+const makers = groups.map(group => group.manufacturer);
+---
+<BaseLayout title={standTitle(stand, total)} description={standDescription(stand, counts, sizeRange, makers)} indexable={indexable} canonicalPath={standPath(stand)} pageType="ItemPage" crumbs={crumbs} mainEntity={standProductNode({ stand, offer, offers }, pageUrl, now)} dateModified={checkedAt}>
+  <div class="container detail-page stand-page">
+    <Breadcrumbs items={crumbs}/>
+    <header class="detail-header stand-header">
+      <div class="detail-header-text">
+        <p class="eyebrow">{stand.stand_type === 'wall' ? 'WALL MOUNT' : 'TV STAND'} / COMPATIBLE TVS</p>
+        <p class="detail-manufacturer">{stand.manufacturer}</p>
+        <h1>{stand.sku}</h1>
+        <p>{standTypeLabels[stand.stand_type]}に対応するテレビの一覧</p>
+        {media.description && <p class="stand-one-liner">{media.description}</p>}
+        <div class="detail-meta"><span>適合情報の最終確認：{checkedAt ?? '未確認'}</span><a href={stand.source_url} target="_blank" rel="noopener noreferrer">メーカーの公式仕様 <Icon name="external" size={14}/></a></div>
+      </div>
+      {media.image && <div class="stand-header-image"><img src={media.image} alt={name} width="280" height="280" decoding="async" referrerpolicy="no-referrer"/></div>}
+    </header>
+    <dl class="tv-specifications stand-summary">
+      <div><dt>対応テレビ</dt><dd>{total}<small> 機種</small></dd></div>
+      <div><dt>個別適合確認済み</dt><dd>{counts.confirmed}<small> 機種</small></dd></div>
+      <div><dt>仕様上適合</dt><dd>{counts.candidate}<small> 機種</small></dd></div>
+      <div><dt>対応テレビの画面サイズ</dt><dd>{sizeRange ?? '—'}</dd></div>
+    </dl>
+    <p class="advertising-notice">広告：購入先へのリンクにはアフィリエイトリンクを含む場合があります。価格・在庫は表示の日時時点のものです。最新の情報は購入先でご確認ください。</p>
+    <section class="stand-buy" aria-labelledby="stand-buy-title">
+      <h2 id="stand-buy-title">{name}の価格・購入先</h2>
+      <StandPurchase stand={stand} offer={offer} offers={offers} directIds={directIds} now={now} placement="stand"/>
+    </section>
+    <section class="stand-spec" aria-labelledby="stand-spec-title">
+      <h2 id="stand-spec-title">{name}の仕様</h2>
+      <dl class="stand-spec-list">{specRows.map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    </section>
+
+    <section id="televisions" class="product-section stand-fits" aria-labelledby="stand-fits-title">
+      <p class="eyebrow">COMPATIBLE TVS</p>
+      <h2 id="stand-fits-title">{name}に対応するテレビ</h2>
+      <p class="fit-legend"><span><span class="status-badge status-confirmed">確認済み</span>メーカー等がこの商品との適合を個別に確認した型番</span><span><span class="status-badge status-candidate">仕様上適合</span>VESAと耐荷重、推奨のテレビサイズが合う型番</span></p>
+      {groups.length > 0 && <nav class="stand-fit-toc" aria-label="テレビのメーカー">{groups.map(group => <a href={`#tv-${group.slug}`}>{group.manufacturer}<small>{group.items.length}</small></a>)}</nav>}
+      {groups.map(group => <div class="stand-fit-group" id={`tv-${group.slug}`}>
+        <h3>{group.manufacturer}のテレビ（{group.items.length}機種）</h3>
+        <div class="table-scroll"><table class="stand-fit-table">
+          <thead><tr><th scope="col">型番</th><th scope="col">画面サイズ</th><th scope="col">VESA</th><th scope="col">本体重量</th><th scope="col">適合区分</th></tr></thead>
+          <tbody>{group.items.map(({ television: tv, fit }) => <tr>
+            <th scope="row"><a href={`${televisionPath(tv)}#stand-${stand.id}`} data-tv-id={tv.id}>{tv.model}</a></th>
+            <td>{tv.screen_inches !== null ? `${tv.screen_inches}型` : '—'}</td>
+            <td>{tv.vesa_width_mm !== null && tv.vesa_height_mm !== null ? `${tv.vesa_width_mm}×${tv.vesa_height_mm}` : '—'}</td>
+            <td>{tv.weight_kg !== null ? `${tv.weight_kg}kg` : '—'}</td>
+            <td><StatusBadge status={fit.status}/></td>
+          </tr>)}</tbody>
+        </table></div>
+      </div>)}
+      {groups.length === 0 && <div class="empty-state">この商品に対応するテレビは確認中です。</div>}
+      <p class="section-note">型番を押すと、そのテレビのページで適合の根拠（出典・確認日）と取付時の注意を確認できます。「仕様上適合」は個別の取付適合を確認したものではありません。背面の形状やネジ、配線との干渉を確認してください。</p>
+    </section>
+
+    {bandCounts.length > 0 && <section class="stand-sizes" aria-labelledby="stand-sizes-title">
+      <h2 id="stand-sizes-title">同じ画面サイズのテレビに対応する商品と比べる</h2>
+      <ul class="stand-chip-list">{bandCounts.map(({ band, n }) => <li><a href={sizePath(band)}>{sizeBandLabel(band, catalog.televisions)}のテレビ向け<small>この商品は{n}機種に対応</small></a></li>)}</ul>
+    </section>}
+
+    {use && related.length > 0 && <section class="stand-related" aria-labelledby="stand-related-title">
+      <h2 id="stand-related-title">ほかの{use.title}</h2>
+      <ul class="stand-list">{related.map(item => <StandListCard item={item} offers={offerMap.get(item.stand.id)} now={now}/>)}</ul>
+      <a class="text-link" href={usePath(use)}>{use.title}をすべて見る <Icon name="arrow" size={15}/></a>
+    </section>}
+
+    <StandBrowse televisions={catalog.televisions} uses={usesWithProducts}/>
+    <section class="installation-notes"><h2>購入・取り付け前の確認事項</h2><ul><li>テレビの正式型番を、末尾の記号まで確認してください。型番のページで、この商品との適合の根拠を確認できます。</li><li>取扱説明書でネジの径・長さ・本数、スペーサーの指定を確認してください。</li><li>テレビ背面の段差、突起、端子・配線と金具が干渉しないか確認してください。</li><li>{stand.stand_type === 'wall' ? '壁の下地・強度と施工条件を、専門業者に確認してください。' : '設置面の強度と、転倒防止の方法を確認してください。'}</li></ul><a class="text-link" href="/guides/vesa/">VESAと取付条件の確認方法 <Icon name="arrow" size={16}/></a></section>
+  </div>
+</BaseLayout>
