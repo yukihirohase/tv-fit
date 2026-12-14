@@ -46,6 +46,20 @@ describe('直販サイトの MyLink 形式のアフィリエイトリンク', ()
     expect(mallMyLink('amazon', amazon, null)).toBeNull();
   });
 
+  it('Yahoo!ショッピングの商品ページを YAHOO_VC_SID・YAHOO_VC_PID で包む（商品検索APIで取れなかったときの登録済みページ）', () => {
+    const ids = directAffiliateIds({ SANWA_VC_SID: '3', YAHOO_VC_SID: '1', SANWA_VC_PID: '2', YAHOO_VC_PID: '7' })!;
+    expect(ids).toMatchObject({ sid: '3', yahooSid: '1', yahooPid: '7' });
+    const yahoo = 'https://store.shopping.yahoo.co.jp/sanwadirect/cr-last1.html';
+    expect(mallMyLink('yahoo', yahoo, ids)).toEqual({
+      affiliate_url: `https://ck.jp.ap.valuecommerce.com/servlet/referral?sid=1&pid=7&vc_url=${encodeURIComponent(yahoo)}`,
+      pv_img_url: 'https://ad.jp.ap.valuecommerce.com/servlet/gifbanner?sid=1&pid=7',
+    });
+    // Yahoo!の pid だけでも使う
+    expect(directAffiliateIds({ YAHOO_VC_SID: '1', YAHOO_VC_PID: '7' })).toMatchObject({ sid: '1', pid: '', yahooPid: '7' });
+    expect(mallMyLink('yahoo', 'https://item.rakuten.co.jp/sanwadirect/cr-last1/', ids)).toBeNull();
+    expect(mallMyLink('yahoo', yahoo, { sid: '1', pid: '2' })).toBeNull();
+  });
+
   const television: Television = { id: 'tv', manufacturer: 'SONY', model: 'KJ-1', screen_inches: 50, weight_kg: 12, vesa_width_mm: 300, vesa_height_mm: 300, source_url: null, release_date: null };
   const stand: Stand = { id: 'sanwa-cr-last1', manufacturer: 'サンワサプライ', sku: 'CR-LAST1', stand_type: 'floor', max_weight_kg: 30, vesa_patterns: [{ width: 300, height: 300 }], source_url: 'https://www.sanwa.co.jp/product/syohin?code=CR-LAST1', product_url: productUrl };
 
