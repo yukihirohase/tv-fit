@@ -57,7 +57,7 @@ const ordered=sortByAvailability(sortBySalesRank(sortByStatus(entries.filter(fit
 const stands=ordered.filter(entry=>entry.stand.stand_type!=='wall');
 const wall=ordered.filter(entry=>entry.stand.stand_type==='wall');
 // 並び替え・絞り込み用の値（売れ筋順＝上の並び、価格はカードと同じ displayOffer）。
-const facetsOf=(list:typeof ordered)=>list.map((entry,index)=>listFacets(entry.stand,standSpec(entry.stand.id),displayOffer(entry.offer,now)?.price_jpy??null,index));
+const facetsOf=(list:typeof ordered)=>list.map((entry,index)=>listFacets(entry.stand,standSpec(entry.stand.id),displayOffer(entry.offer,now)?.price_jpy??null,index,entry.compatibility?.status==='confirmed'));
 const standFacets=facetsOf(stands);
 const wallFacets=facetsOf(wall);
 const countOf=(list:typeof ordered,status:'confirmed'|'candidate')=>list.filter(entry=>entry.compatibility?.status===status).length;

@@ -5,7 +5,7 @@
  */
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
-import StandListCard from '../../../components/StandListCard.astro';
+import StandFinder from '../../../components/StandFinder.astro';
 import StandBrowse from '../../../components/StandBrowse.astro';
 import type { Catalog } from '../../../lib/data';
 import { getPublishedCatalog } from '../../../lib/cms-catalog';
@@ -38,11 +38,9 @@ const wall = group.style.startsWith('wall_');
 <BaseLayout title={useTitle(group)} description={useDescription(group, items.length, totalFits)} indexable={indexable} canonicalPath={path} pageType="CollectionPage" crumbs={crumbs} mainEntity={list} dateModified={latest}>
   <div class="container detail-page stand-collection">
     <Breadcrumbs items={crumbs}/>
-    <header class="manufacturer-header"><p class="eyebrow">BY USE</p><h1>{group.title}</h1><p>{group.lead}</p><p>登録済みの{items.length}件を、対応するテレビの機種数が多い順に並べています。商品を選ぶと、対応するテレビの型番一覧を確認できます。</p></header>
+    <header class="manufacturer-header"><p class="eyebrow">BY USE</p><h1>{group.title}</h1><p>{group.lead}</p><p>登録済みの{items.length}件を売れ筋順に並べています。テレビの画面サイズ・重さ・ほしい機能・予算で絞り込めます。商品を選ぶと、対応するテレビの型番一覧を確認できます。</p></header>
     <p class="advertising-notice">広告：商品ページの購入先へのリンクにはアフィリエイトリンクを含む場合があります。価格は表示の日時時点のものです。</p>
-    <section class="product-section"><h2>{group.title}の一覧（{items.length}件）</h2>
-      <ol class="stand-list">{items.map((item, index) => <StandListCard item={item} offers={offers.get(item.stand.id)} now={now} rank={index + 1}/>)}</ol>
-    </section>
+    <StandFinder id="list" heading={`${group.title}の一覧`} items={items} offers={offers} now={now} sizes={catalog.televisions.flatMap(tv => tv.screen_inches ?? [])} fixedStyle/>
     <section class="installation-notes"><h2>{group.title}を選ぶときの確認事項</h2><ul>
       <li>テレビ背面のVESA（取付穴の間隔）が、商品の対応VESAに含まれているか。</li>
       <li>テレビ本体の重量が、商品の耐荷重以下か。</li>

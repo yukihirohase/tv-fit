@@ -6,17 +6,25 @@
 import Icon from './Icon.astro';
 import { cardMedia } from '../lib/structured-data';
 import { displayOffer, primaryOffer, type Offer } from '../lib/offers';
-import { styleLabels } from '../lib/spec-fields';
+import { heightAdjustLabels, styleLabels } from '../lib/spec-fields';
 import { standName, standPath, standTypeLabels, fitTotal, type StandListItem } from '../lib/stand-pages';
-interface Props { item: StandListItem; offers?: readonly Offer[] | undefined; now: Date; countsLabel?: string; rank?: number }
-const { item, offers = [], now, countsLabel = '対応テレビ', rank } = Astro.props;
+interface Props { item: StandListItem; offers?: readonly Offer[] | undefined; now: Date; countsLabel?: string; rank?: number; attributes?: Record<string, string> }
+const { item, offers = [], now, countsLabel = '対応テレビ', rank, attributes = {} } = Astro.props;
 const { stand, counts, spec } = item;
 const media = cardMedia(stand, null, offers, now);
 const sale = displayOffer(primaryOffer(offers, now), now);
-const sizeRange = spec?.minInches != null && spec.maxInches != null ? `${spec.minInches}〜${spec.maxInches}型` : null;
+const sizeRange = spec?.maxInches != null ? `${spec.minInches != null ? spec.minInches : ''}〜${spec.maxInches}型` : null;
+// 選ぶときに効く機能だけを短く出す（公式仕様に記載があるものだけ）。
+const tags = [
+  spec?.heightAdjust ? heightAdjustLabels[spec.heightAdjust] : null,
+  stand.stand_type !== 'wall' && (spec?.style === 'floor_caster' || spec?.casters) ? 'キャスター' : null,
+  stand.stand_type !== 'wall' && spec?.shelf ? '棚板' : null,
+  spec?.tilt ? `角度 ${spec.tilt}` : null,
+  spec?.swivel ? `首振り ${spec.swivel}` : null,
+].filter((tag): tag is string => !!tag);
 const vesaMax = [...stand.vesa_patterns].sort((a, b) => b.width * b.height - a.width * a.height)[0];
 ---
-<li class="stand-list-card">
+<li class="stand-list-card" {...attributes}>
   <a href={standPath(stand)} data-stand-page-link data-stand-id={stand.id}>
     {media.image ? <img src={media.image} alt={standName(stand)} width="120" height="120" loading="lazy" decoding="async" referrerpolicy="no-referrer"/> : <span class="stand-list-noimage" aria-hidden="true"><Icon name="tv" size={34}/></span>}
     <span class="stand-list-body">
@@ -25,6 +33,7 @@ const vesaMax = [...stand.vesa_patterns].sort((a, b) => b.width * b.height - a.w
       <span class="stand-list-name">{stand.sku}</span>
       {media.description && <span class="stand-list-desc">{media.description}</span>}
       <span class="stand-list-specs"><span>耐荷重 {stand.max_weight_kg}kg</span>{sizeRange && <span>対応 {sizeRange}</span>}{vesaMax && <span>VESA 最大 {vesaMax.width}×{vesaMax.height}</span>}</span>
+      {tags.length > 0 && <span class="stand-list-tags">{tags.map(tag => <span>{tag}</span>)}</span>}
       <span class="stand-list-count">{countsLabel} <strong>{fitTotal(counts)}機種</strong><small>（確認済み {counts.confirmed}・仕様上適合 {counts.candidate}）</small></span>
       {sale?.price_jpy != null && <span class="stand-list-price">{sale.price_jpy.toLocaleString('ja-JP')}円<small>（{sale.shopName}）</small></span>}
     </span>

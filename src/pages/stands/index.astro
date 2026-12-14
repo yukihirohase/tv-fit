@@ -1,9 +1,9 @@
 ---
-/** スタンド・壁掛け金具から探す（/stands/）：用途別・画面サイズ別のまとめと、全商品の商品ページへの入口。 */
+/** スタンド・壁掛け金具から探す（/stands/）：置き方→設置タイプの階層、画面サイズ別のまとめ、全商品を条件で選ぶ一覧。 */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Icon from '../../components/Icon.astro';
-import StandListCard from '../../components/StandListCard.astro';
+import StandFinder from '../../components/StandFinder.astro';
 import type { Catalog } from '../../lib/data';
 import { getPublishedCatalog } from '../../lib/cms-catalog';
 import { getStandSummary, type StandSummary } from '../../lib/stand-compatibility';
@@ -11,9 +11,10 @@ import { getPublishedOffers } from '../../lib/published-offers';
 import type { Offer } from '../../lib/offers';
 import { canonicalUrl } from '../../lib/seo';
 import { linkListNode } from '../../lib/structured-data';
+import { standCategories } from '../../lib/categories';
 import {
-  STANDS_PATH, fitTotal, sizeBandLabel, sizeBands, sizePath, standList, standName, standPath, standsIndexDescription, standsIndexTitle,
-  televisionsInBand, useGroups, usePath,
+  STANDS_PATH, sizeBandLabel, sizeBands, sizePath, standList, standName, standPath, standsIndexDescription, standsIndexTitle,
+  televisionsInBand, usePath,
 } from '../../lib/stand-pages';
 
 interface Props { catalog?: Catalog; summary?: StandSummary; offers?: Map<string, Offer[]>; now?: Date }
@@ -21,29 +22,31 @@ const catalog = Astro.props.catalog ?? await getPublishedCatalog({ compatibility
 const [summary, offers] = await Promise.all([Astro.props.summary ?? getStandSummary(), Astro.props.offers ?? getPublishedOffers()]);
 const now = Astro.props.now ?? new Date();
 const all = standList(catalog.stands, summary);
-const uses = useGroups.map(group => ({ group, items: all.filter(item => item.spec?.style === group.style) })).filter(use => use.items.length > 0);
+// 置き方（大分類）→ 設置タイプの階層。商品の無いタイプは出さない。
+const tree = standCategories.map(category => ({
+  category,
+  count: all.filter(item => item.stand.stand_type === category.id).length,
+  styles: category.styles.map(style => ({ style, count: all.filter(item => item.spec?.style === style.id).length })).filter(entry => entry.count > 0),
+})).filter(entry => entry.count > 0);
+const sizes = catalog.televisions.flatMap(tv => tv.screen_inches ?? []);
 const bands = sizeBands.map(band => ({ band, count: televisionsInBand(band, catalog.televisions).length })).filter(item => item.count > 0);
-const topStands = all.filter(item => item.stand.stand_type !== 'wall').slice(0, 6);
-const topWall = all.filter(item => item.stand.stand_type === 'wall').slice(0, 6);
-const byMaker = [...new Set(all.map(item => item.stand.manufacturer))].map(maker => ({ maker, items: all.filter(item => item.stand.manufacturer === maker) }));
 const crumbs = [{ name: 'スタンド・壁掛け金具' }];
 const list = linkListNode('テレビスタンド・壁掛け金具', all.map(item => ({ name: standName(item.stand), path: standPath(item.stand) })), canonicalUrl(STANDS_PATH));
 ---
 <BaseLayout title={standsIndexTitle} description={standsIndexDescription(all.length)} indexable={all.some(item => item.counts.hasEvidence)} canonicalPath={STANDS_PATH} pageType="CollectionPage" crumbs={crumbs} mainEntity={list}>
   <div class="container detail-page stand-collection">
     <Breadcrumbs items={crumbs}/>
-    <header class="manufacturer-header"><p class="eyebrow">FIND BY PRODUCT</p><h1>テレビスタンド・壁掛け金具から<br class="mobile-break"/>対応テレビを探す</h1><p>登録済みの{all.length}件の商品について、対応するテレビの型番を一覧にしています。テレビの型番から探すときは<a class="text-link" href="/#manufacturers">メーカーを選ぶ</a>から進んでください。</p></header>
-    <section class="product-section" aria-labelledby="uses-title"><h2 id="uses-title">用途から探す</h2>
-      <ul class="stand-chip-list stand-chip-large">{uses.map(({ group, items }) => <li><a href={usePath(group)}>{group.title}<small>{items.length}件</small></a></li>)}</ul>
-    </section>
-    <section class="product-section" aria-labelledby="sizes-title"><h2 id="sizes-title">テレビの画面サイズから探す</h2>
-      <ul class="stand-chip-list stand-chip-large">{bands.map(({ band, count }) => <li><a href={sizePath(band)}>{sizeBandLabel(band, catalog.televisions)}<small>テレビ{count}機種</small></a></li>)}</ul>
+    <header class="manufacturer-header"><p class="eyebrow">FIND BY PRODUCT</p><h1>テレビスタンド・壁掛け金具から<br class="mobile-break"/>対応テレビを探す</h1><p>登録済みの{all.length}件の商品から、置き方・テレビの画面サイズと重さ・ほしい機能・予算で絞り込めます。商品を選ぶと、対応するテレビの型番一覧を確認できます。テレビの型番がわかっているときは<a class="text-link" href="/#manufacturers">メーカーを選ぶ</a>から進むのが確実です。</p></header>
+    <section class="product-section" aria-labelledby="uses-title"><h2 id="uses-title">置き方とタイプから探す</h2>
+      <div class="stand-tree">{tree.map(({ category, count, styles }) => <div class="stand-tree-group">
+        <h3><a href={`?place=${category.id}#all`}>{category.label}<small>{category.placement}・{count}件</small></a></h3>
+        <ul class="stand-chip-list">{styles.map(({ style, count: styleCount }) => <li><a href={usePath({ slug: style.slug })}>{style.label}<small>{styleCount}件</small></a></li>)}</ul>
+      </div>)}</div>
     </section>
     <p class="advertising-notice">広告：商品ページの購入先へのリンクにはアフィリエイトリンクを含む場合があります。価格は表示の日時時点のものです。</p>
-    {topStands.length > 0 && <section class="product-section"><h2>対応テレビの多いテレビスタンド</h2><ol class="stand-list">{topStands.map((item, index) => <StandListCard item={item} offers={offers.get(item.stand.id)} now={now} rank={index + 1}/>)}</ol></section>}
-    {topWall.length > 0 && <section class="product-section"><h2>対応テレビの多い壁掛け金具</h2><ol class="stand-list">{topWall.map((item, index) => <StandListCard item={item} offers={offers.get(item.stand.id)} now={now} rank={index + 1}/>)}</ol></section>}
-    <section class="product-section stand-tv-index" id="all"><h2>すべての商品（メーカー別）</h2>
-      {byMaker.map(({ maker, items }) => <div class="stand-tv-maker"><h3>{maker}<small>{items.length}件</small></h3><ul>{items.map(item => <li><a href={standPath(item.stand)} data-stand-id={item.stand.id}>{item.stand.sku}<small>対応テレビ {fitTotal(item.counts)}機種</small></a></li>)}</ul></div>)}
+    <StandFinder id="all" heading="条件を選んで探す" items={all} offers={offers} now={now} sizes={sizes}/>
+    <section class="product-section" aria-labelledby="sizes-title"><h2 id="sizes-title">テレビの画面サイズから探す</h2>
+      <ul class="stand-chip-list stand-chip-large">{bands.map(({ band, count }) => <li><a href={sizePath(band)}>{sizeBandLabel(band, catalog.televisions)}<small>テレビ{count}機種</small></a></li>)}</ul>
     </section>
     <aside class="notice"><Icon name="info" size={20}/><p>対応テレビの件数は、メーカー等が個別に確認した「確認済み」と、VESA・耐荷重・推奨サイズが合う「仕様上適合」の合計です。購入前に、型番のページで適合の根拠を確認してください。</p></aside>
   </div>

@@ -271,3 +271,39 @@ body{background:var(--home-bg)}
 .stand-browse{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:45px;padding:26px 28px;background:#f5f8fc;border-radius:8px}.stand-browse h2{font-size:16px;margin-bottom:12px}.stand-browse ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}.stand-browse a{display:inline-block;font-size:12px;background:#fff;border:1px solid #d6e2f1;border-radius:5px;padding:5px 11px}.stand-browse [aria-current=page]{background:var(--blue);border-color:var(--blue);color:#fff}
 .stand-collection .manufacturer-header{padding-block:20px 10px}.stand-collection .manufacturer-header h1{font-size:32px;margin-top:8px}.stand-collection .manufacturer-header p:not(.eyebrow){color:#55667c;font-size:14px;margin-top:12px}
 @media(max-width:700px){.stand-header{flex-direction:column-reverse;gap:12px}.stand-header-image{width:160px}.stand-spec-list{grid-template-columns:1fr}.stand-spec-list dt{width:130px}.stand-list{grid-template-columns:1fr}.stand-list-card>a{padding:12px;gap:12px}.stand-list-card img,.stand-list-noimage{width:76px;height:76px}.stand-browse{grid-template-columns:1fr;padding:20px;gap:20px}.stand-collection .manufacturer-header h1{font-size:24px}.stand-chip-large a{min-width:0;flex:1 1 40%}}
+/* スタンド・壁掛け金具を条件で選ぶ（src/components/StandFinder.astro）と、置き方→タイプの階層（/stands/） */
+.stand-finder h2 small{font-size:14px;font-weight:600;color:#6a7c94;margin-left:6px}
+.finder-tools{margin:14px 0 4px;border:1px solid #dfe7f1;border-radius:10px;background:#f8fafd;padding:16px 18px;display:grid;gap:14px}
+.finder-place{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.finder-place legend{width:100%;padding:0;margin-bottom:8px;font-size:12px;font-weight:700;color:#3c5677}
+.finder-place label{position:relative;cursor:pointer}
+.finder-place input{position:absolute;opacity:0;pointer-events:none}
+.finder-place span{display:inline-flex;align-items:baseline;gap:6px;height:42px;line-height:40px;padding:0 16px;border:1px solid #cfdbeb;border-radius:21px;background:#fff;font-size:14px;font-weight:600;color:#2d496b}
+.finder-place small{font-size:11px;font-weight:400;color:#6a7c94}
+.finder-place input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
+.finder-place input:checked+span small{color:#dbe8fb}
+.finder-place input:focus-visible+span{outline:3px solid #3080e7;outline-offset:2px}
+.finder-main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.finder-select{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12px;font-weight:700;color:#3c5677}
+.finder-select select{height:42px;border:1px solid #cfdbeb;border-radius:7px;padding:0 10px;background:#fff;color:#1c2d43;font-size:14px;font-weight:400;width:100%}
+.finder-select small{font-size:10px;font-weight:400;color:#6a7c94}
+.finder-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.finder-bar .list-status{font-size:13px;font-weight:700;color:#2d496b}
+.finder-reset{height:40px;padding:0 14px;border:1px solid #cfdbeb;border-radius:7px;background:#fff;color:var(--blue);font-size:12px}
+.finder-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;padding-top:12px;border-top:1px solid #e4ebf4}
+.finder-more fieldset{border:0;margin:0;padding:0;min-width:0}
+.finder-more legend{display:flex;align-items:baseline;gap:8px;padding:0;font-size:12px;font-weight:700;color:#3c5677;margin-bottom:6px}
+.finder-more legend small{font-size:10px;font-weight:400;color:#6a7c94}
+.finder-type-group{display:flex;flex-wrap:wrap;align-items:center}
+.finder-type-group>span{font-size:11px;color:#6a7c94;margin-right:10px;min-width:6em}
+.finder-note{font-size:11px;color:#6a7c94;line-height:1.8}
+.stand-finder .empty-state .text-link{background:none;padding:0;font-size:inherit}
+.stand-finder .stand-list-card[hidden]{display:none}
+.stand-list-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.stand-list-tags span{font-size:10px;line-height:1.6;padding:1px 7px;border-radius:4px;background:#eef4fc;color:#36577f}
+.stand-tree{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.stand-tree-group{border:1px solid #dfe7f1;border-radius:8px;padding:14px 16px;background:#fff}
+.stand-tree-group h3{font-size:16px;margin-bottom:10px}.stand-tree-group h3 a{display:flex;flex-direction:column;color:#1c2d43}.stand-tree-group h3 a:hover{color:var(--blue)}.stand-tree-group h3 small{font-size:11px;font-weight:400;color:#6a7c94}
+.stand-tree .stand-chip-list{gap:8px}.stand-tree .stand-chip-list a{padding:7px 12px}
+@media(max-width:900px){.finder-main{grid-template-columns:repeat(2,minmax(0,1fr))}.stand-tree{grid-template-columns:1fr}}
+@media(max-width:700px){.finder-tools{padding:14px}.finder-more{grid-template-columns:1fr}.finder-place span{height:38px;line-height:36px;padding:0 13px;font-size:13px}.finder-bar .list-status{flex-basis:auto}}
+.stand-collection .advertising-notice{margin-top:18px}

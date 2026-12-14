@@ -85,6 +85,13 @@ export function standList(stands: readonly Stand[], summary: StandSummary, optio
       || a.stand.sku.localeCompare(b.stand.sku, 'ja', { numeric: true }));
 }
 
+/** 売れ筋順（「条件で選ぶ」一覧の既定の並び）：売れ筋順位 → 対応テレビの多い順 → 型番順。順位の無い商品は後ろ。 */
+export function popularOrder(items: readonly StandListItem[], salesRank: (standId: string) => number | null = defaultSalesRank): StandListItem[] {
+  return [...items].sort((a, b) => (salesRank(a.stand.id) ?? Infinity) - (salesRank(b.stand.id) ?? Infinity)
+    || fitTotal(b.counts) - fitTotal(a.counts)
+    || a.stand.sku.localeCompare(b.stand.sku, 'ja', { numeric: true }));
+}
+
 /** 商品ページの対応テレビ一覧：テレビのメーカーごと、画面サイズ順 → 型番順。 */
 export interface FitGroup { manufacturer: string; slug: string; items: { television: Television; fit: StandFit }[] }
 export function groupFitsByManufacturer(fits: readonly StandFit[], televisions: readonly Television[]): FitGroup[] {
