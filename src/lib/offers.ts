@@ -85,7 +85,7 @@ export function isAutoCheckedShop(shop: string, credentials: { vcToken?: string 
 }
 
 /**
- * Amazon・楽天市場・Yahoo!ショッピング。商品ページ（data/mall-links.csv、Yahoo!は商品検索APIで取れた出品）が
+ * Amazon・楽天市場・Yahoo!ショッピング。商品ページ（data/shop-links.csv、Yahoo!は商品検索APIで取れた出品）が
  * あるモールだけボタンを出す。推測でURLを作らず、検索結果へもリンクしない。
  */
 export const malls = [

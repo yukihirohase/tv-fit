@@ -15,7 +15,7 @@ export interface OfferCheckOptions {
   yahoo?: YahooCredentials | null;
   /** 楽天市場商品検索APIの設定（シークレット RAKUTEN_APP_ID / RAKUTEN_ACCESS_KEY）。 */
   rakuten?: RakutenShoppingCredentials | null;
-  /** スタンドの楽天市場の商品ページ。既定は data/mall-links.csv。 */
+  /** スタンドの楽天市場の商品ページ。既定は data/shop-links.csv。 */
   rakutenPageOf?: (standId: string) => string | null;
   fetcher?: typeof fetch;
   now?: () => Date;
@@ -24,9 +24,9 @@ export interface OfferCheckOptions {
   sleep?: (ms: number) => Promise<void>;
   /** 確認する販売店。既定は shops の source とトークンの有無で決める。 */
   isChecked?: (shop: string) => boolean;
-  /** スタンドの JAN コード。既定は data/mall-links.csv。 */
+  /** スタンドの JAN コード。既定は data/stand-codes.csv。 */
   janOf?: (standId: string) => string | null;
-  /** スタンドの Yahoo!ショッピングの商品ページ。既定は data/mall-links.csv。 */
+  /** スタンドの Yahoo!ショッピングの商品ページ。既定は data/shop-links.csv。 */
   yahooPageOf?: (standId: string) => string | null;
 }
 

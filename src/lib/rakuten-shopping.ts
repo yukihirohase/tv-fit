@@ -6,7 +6,7 @@ import type { Observation, ParsedOffer } from './offers';
  *
  * - 認証はシークレット RAKUTEN_APP_ID（アプリID）と RAKUTEN_ACCESS_KEY（アクセスキー）。売れ筋順と共用。
  *   楽天ウェブサービスの管理画面で、アプリの「許可されたWebサイト」に tv-fit.com を登録しておく。
- * - 商品ページが登録済み（data/mall-links.csv）なら、その商品（ショップ:商品管理番号）だけを使う。
+ * - 商品ページが登録済み（data/shop-links.csv）なら、その商品（ショップ:商品管理番号）だけを使う。
  * - 未登録なら JAN コードで検索し、商品名に型番を含む出品のうち在庫ありで最安のもの（無ければ最安）を選ぶ。
  * - アフィリエイトリンクは表示時にバリューコマースの MyLink 形式で作る（direct-affiliate.ts の mallMyLink）。
  * - 見つからない・API の不調は一時的なエラー（販売終了とは数えない）。

@@ -95,6 +95,24 @@ VESA と重量が合っているだけでは `confirmed` にしない（`candida
 - `incompatible`：対応表で「×」。`incompatible` に直す候補（要確認）。
 - `conditional`：「◯※（条件付き）」。条件の内容を確かめるまで `candidate` のままにする。
 
+## 店舗リンク・JAN・売れ筋順位（CMS には登録しない）
+
+ビルド時にサイトへ取り込むだけのデータ。CMS import の対象外で、形式はテスト（`npm test`）で検証する。
+
+| ファイル | 1行の単位 | 列 |
+| --- | --- | --- |
+| `data/shop-links.csv` | 商品 × 店舗 | `item_type`（`stand`／`tv`）・`item_id`（stands.csv／televisions.csv の `id`）・`label`（`sku`／`model` と同じ。人が読むため）・`shop`（`amazon`／`rakuten`／`yahoo`）・`url`（商品ページ） |
+| `data/stand-codes.csv` | スタンド | `stand_id`・`sku`・`jan`（メーカー公式の JAN コード。チェックディジットまで検証） |
+| `data/stand-sales-rank.csv` | スタンド | `stand_id`・`sku`・`rank`（売れ筋順位、1以上の整数） |
+
+- 店舗の一覧（表示名・URL の形・使える商品の種類）は `src/lib/shop-links.ts` の `shops`。新しい店舗を足すときは `shops` に1件足し、CSV に行を足す。
+- 商品ページが見つからない店舗は行を作らない（ボタンを出さない）。検索結果・転送URLは入れない。
+- 2026-12-14 に、旧 `mall-links.csv`（スタンド）・`tv-amazon-links.csv`・`tv-rakuten-links.csv`（テレビ）を `shop-links.csv` にまとめ、JAN を `stand-codes.csv` に分けた。売れ筋順位も品番キーから `stand_id` キーに揃えた。
+
+## カテゴリ階層
+
+大分類（stands.csv の `stand_type`：床置きのテレビスタンド／卓上テレビスタンド／壁掛け金具）→ 設置タイプ（stand-specs.csv の `style`）の2階層。呼び名・並び順・用途別ページの URL と説明は `src/lib/categories.ts` だけで決める。
+
 ## 仕様データ（比較表・結論ブロック・機種ごとの独自情報用）
 
 `data/stand-specs.csv` と `data/tv-details.csv` は、型番ページの比較表・おすすめ・取付メモに使う仕様の一覧です。**CMS には登録しません**（CMS import の対象外）。CI の `npm run validate:data` が検証し、エラーがあるとデプロイも止まります。

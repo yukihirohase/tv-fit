@@ -1,40 +1,12 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { load } from 'cheerio';
-import { parseTvMallLinks } from '../src/lib/tv-mall-links';
 import TvVisual from '../src/components/TvVisual.astro';
 import type { Television } from '../src/lib/data';
 import type { TvOffer } from '../src/lib/tv-offers';
 
 const page = 'https://www.amazon.co.jp/dp/B0D1234567/';
 const rakuten = 'https://item.rakuten.co.jp/jism/4548736154196/';
-
-describe('テレビのモールの商品ページ（data/tv-amazon-links.csv・data/tv-rakuten-links.csv）', () => {
-  const tvs = new Map(readFileSync('data/televisions.csv', 'utf8').trim().split(/\r?\n/u).slice(1).map(line => line.split(',')).map(cells => [cells[0], cells[2]]));
-
-  for (const [mall, file] of [['amazon', 'data/tv-amazon-links.csv'], ['rakuten', 'data/tv-rakuten-links.csv']] as const) {
-    it(`${file} は登録済みのテレビと型番が一致する`, () => {
-      for (const row of parseTvMallLinks(readFileSync(file, 'utf8'), mall)) {
-        expect(tvs.get(row.television_id), row.television_id).toBe(row.model);
-      }
-    });
-  }
-
-  it('形の違うURL・重複・見出し違いは読み込みで止める', () => {
-    const header = 'television_id,model,amazon_url';
-    expect(parseTvMallLinks(`${header}\nsony-a,A,${page}`, 'amazon')).toEqual([{ television_id: 'sony-a', model: 'A', url: page }]);
-    expect(() => parseTvMallLinks(`${header}\nsony-a,A,https://www.amazon.co.jp/s?k=A`, 'amazon')).toThrow('URLの形');
-    expect(() => parseTvMallLinks(`${header}\nsony-a,A,${page}\nsony-a,A,${page}`, 'amazon')).toThrow('重複');
-    expect(() => parseTvMallLinks(`id,model,url\nsony-a,A,${page}`, 'amazon')).toThrow('ヘッダー');
-    const rakutenHeader = 'television_id,model,rakuten_url';
-    expect(parseTvMallLinks(`${rakutenHeader}\nsony-a,A,${rakuten}`, 'rakuten')).toEqual([{ television_id: 'sony-a', model: 'A', url: rakuten }]);
-    // 検索結果・別ホスト・Amazon の URL は楽天の行に入れられない。
-    for (const url of ['https://search.rakuten.co.jp/search/mall/A/', 'https://item.rakuten.co.jp/jism/a?x=1', page]) {
-      expect(() => parseTvMallLinks(`${rakutenHeader}\nsony-a,A,${url}`, 'rakuten')).toThrow('URLの形');
-    }
-  });
-});
 
 describe('型番ページの Amazon・楽天市場のボタン', () => {
   const tv: Television = { id: 'sony-a', manufacturer: 'SONY', model: 'A', screen_inches: 55, weight_kg: 17, vesa_width_mm: 300, vesa_height_mm: 300, source_url: null, release_date: null };

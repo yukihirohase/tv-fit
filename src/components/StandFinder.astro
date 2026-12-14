@@ -1,0 +1,89 @@
+---
+/**
+ * スタンド・壁掛け金具を条件で選ぶ一覧（/stands/・用途別ページ）。
+ * 置き方・画面サイズ・テレビの重さ・予算を最初に見せ、タイプ・機能・メーカー・VESA は「さらに絞り込む」に入れる。
+ * 絞り込みは JS が動くときだけ表示する（src/scripts/stand-finder.ts）。JS が無いときは売れ筋順の一覧がそのまま見える。
+ * 条件は URL のクエリ（?place=wall&inch=55 など）に残すので、戻る・共有でも同じ一覧になる。
+ */
+import StandListCard from './StandListCard.astro';
+import type { Offer } from '../lib/offers';
+import { displayOffer, primaryOffer } from '../lib/offers';
+import { standCategories } from '../lib/categories';
+import { fitTotal, popularOrder, type StandListItem } from '../lib/stand-pages';
+import { finderAttributes, finderFacets, finderOptions, finderSortLabels, finderSortOrders } from '../lib/stand-finder';
+
+interface Props {
+  items: readonly StandListItem[];
+  offers: Map<string, Offer[]>;
+  now: Date;
+  /** 選べる画面サイズ（登録済みテレビの画面サイズ）。 */
+  sizes: readonly number[];
+  /** 用途別ページのように設置タイプが決まっている一覧では、置き方・タイプを出さない。 */
+  fixedStyle?: boolean;
+  heading: string;
+  id?: string;
+}
+const { items, offers, now, sizes, fixedStyle = false, heading, id = 'finder' } = Astro.props;
+const ordered = popularOrder(items);
+const facets = ordered.map((item, order) => finderFacets(item.stand, item.spec, {
+  price: displayOffer(primaryOffer(offers.get(item.stand.id) ?? [], now), now)?.price_jpy ?? null,
+  fits: fitTotal(item.counts),
+  order,
+}));
+const options = finderOptions(facets);
+const sizeChoices = [...new Set(sizes)].filter(size => size <= options.maxInches).sort((a, b) => a - b);
+const showPlace = !fixedStyle && options.categories.length > 1;
+const showStyles = !fixedStyle && options.styles.length > 1;
+const fid = (name: string) => `${id}-${name}`;
+const yen = (value: number) => (value >= 10000 && value % 10000 === 0 ? `${value / 10000}万円` : `${value.toLocaleString('ja-JP')}円`);
+---
+<section class="product-section stand-finder" id={id} data-stand-finder aria-labelledby={fid('title')}>
+  <h2 id={fid('title')}>{heading}<small data-finder-total>（{ordered.length}件）</small></h2>
+  {ordered.length > 1 && <div class="finder-tools" data-finder-tools hidden>
+    {showPlace && <fieldset class="finder-place" data-finder-place><legend>どこに置きますか</legend>
+      <label><input type="radio" name={fid('place')} value="" checked/><span>すべて<small>{ordered.length}</small></span></label>
+      {options.categories.map(option => <label><input type="radio" name={fid('place')} value={option.value}/><span>{option.label}<small>{option.count}</small></span></label>)}
+    </fieldset>}
+    <div class="finder-main">
+      {sizeChoices.length > 0 && <label class="finder-select"><span>テレビの画面サイズ</span>
+        <select data-finder-inch><option value="">指定なし</option>{sizeChoices.map(size => <option value={size}>{size}型</option>)}</select></label>}
+      {options.weights.length > 0 && <label class="finder-select"><span>テレビの重さ</span>
+        <select data-finder-kg><option value="">指定なし</option>{options.weights.map(kg => <option value={kg}>{kg}kgまで</option>)}</select></label>}
+      {options.prices.length > 0 && <label class="finder-select"><span>予算</span>
+        <select data-finder-price><option value="">指定なし</option>{options.prices.map(cap => <option value={cap}>{yen(cap)}以下</option>)}</select></label>}
+      <label class="finder-select"><span>並び替え</span>
+        <select data-finder-sort>{finderSortOrders.map(order => <option value={order}>{finderSortLabels[order]}</option>)}</select></label>
+    </div>
+    <div class="finder-bar">
+      <button type="button" class="list-filter-toggle" aria-expanded="false" aria-controls={fid('more')} data-finder-more-toggle>さらに絞り込む<span data-finder-more-count></span></button>
+      <p class="list-status" role="status" aria-live="polite" data-finder-status></p>
+      <button type="button" class="finder-reset" data-finder-reset hidden>条件をクリア</button>
+    </div>
+    <div class="finder-more" id={fid('more')} data-finder-more hidden>
+      {showStyles && <fieldset class="list-checks" data-finder-group="type"><legend>タイプ<small>どれかに当てはまる</small></legend>
+        {standCategories.map(category => {
+          const styles = options.styles.filter(option => option.category === category.id);
+          return styles.length > 0 && <div class="finder-type-group" data-finder-for={category.id}><span>{category.label}</span>
+            {styles.map(option => <label><input type="checkbox" value={option.value}/>{option.label}<small>（{option.count}）</small></label>)}</div>;
+        })}
+      </fieldset>}
+      {options.features.length > 0 && <fieldset class="list-checks" data-finder-group="feature"><legend>ほしい機能<small>すべてに当てはまる</small></legend>
+        {options.features.map(option => <label data-finder-for={option.categories}><input type="checkbox" value={option.value}/>{option.label}<small>（{option.count}）</small></label>)}
+      </fieldset>}
+      {options.makers.length > 1 && <fieldset class="list-checks" data-finder-group="maker"><legend>メーカー<small>どれかに当てはまる</small></legend>
+        {options.makers.map(option => <label><input type="checkbox" value={option.value}/>{option.label}<small>（{option.count}）</small></label>)}
+      </fieldset>}
+      {options.vesa.length > 1 && <label class="finder-select finder-vesa"><span>テレビのVESA（背面のネジ穴の間隔）</span>
+        <select data-finder-vesa><option value="">指定なし</option>{options.vesa.map(option => <option value={option.value}>{option.label}mm（{option.count}）</option>)}</select>
+        <small>テレビの型番のページか取扱説明書に載っています。</small></label>}
+    </div>
+    <p class="finder-note">画面サイズはメーカーの対応サイズ、重さは耐荷重で絞り込みます。公式に記載の無い商品は、その条件を選ぶと外れます。お使いのテレビの型番がわかっていれば、<a class="text-link" href="/#manufacturers">型番から探す</a>と VESA・重さ・サイズをまとめて確かめた結果を見られます。</p>
+  </div>}
+  <ol class="stand-list" data-finder-list>
+    {ordered.map((item, index) => <StandListCard item={item} offers={offers.get(item.stand.id)} now={now} attributes={finderAttributes(facets[index]!)}/>)}
+  </ol>
+  <div class="empty-state" data-finder-empty hidden>条件に合う商品がありません。条件を減らすか、<button type="button" class="text-link" data-finder-reset>条件をクリア</button>してください。</div>
+</section>
+<script>
+  import '../scripts/stand-finder';
+</script>

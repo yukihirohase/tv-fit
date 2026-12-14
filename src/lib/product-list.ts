@@ -5,7 +5,8 @@
  */
 import type { Stand } from './data';
 import type { StandSpec } from './stand-specs';
-import { styleLabels } from './spec-fields';
+import { allStandStyles } from './categories';
+import { finderFeatures } from './stand-finder';
 
 export type ListKind = 'stand' | 'wall';
 
@@ -28,35 +29,20 @@ export interface ListFacets {
 export interface ListOption { value: string; label: string; count: number }
 export interface ListRange { min: number; max: number; step: number }
 
-/** タイプ（どれかに当てはまる）。キャスターは設置タイプ「キャスター付き」と、キャスターのある壁寄せ・ロータイプの両方。 */
+/** タイプ（どれかに当てはまる）。設置タイプの呼び名と並びは src/lib/categories.ts。 */
 const typeOptions: Record<ListKind, readonly { value: string; label: string }[]> = {
-  stand: [
-    { value: 'wall_close', label: styleLabels.wall_close },
-    { value: 'caster', label: 'キャスター付き' },
-    { value: 'floor', label: styleLabels.floor },
-    { value: 'low', label: styleLabels.low },
-    { value: 'tabletop', label: styleLabels.tabletop },
-  ],
-  wall: [
-    { value: 'wall_fixed', label: styleLabels.wall_fixed },
-    { value: 'wall_tilt', label: styleLabels.wall_tilt },
-    { value: 'wall_arm', label: styleLabels.wall_arm },
-  ],
+  stand: allStandStyles.filter(style => style.category !== 'wall').map(style => ({ value: style.id, label: style.label })),
+  wall: allStandStyles.filter(style => style.category === 'wall').map(style => ({ value: style.id, label: style.label })),
 };
 
-/** 機能（すべてに当てはまる）。公式仕様に記載があるものだけを「あり」とする。 */
+/**
+ * 機能（すべてに当てはまる）。呼び名は「条件で選ぶ」一覧（src/lib/stand-finder.ts）と同じ。公式仕様に記載があるものだけを「あり」とする。
+ * 型番ページでは、このテレビとの適合をメーカー等が個別に確認した商品だけに絞る「メーカー確認済み」も選べる。
+ */
+const confirmedOption = { value: 'confirmed', label: 'メーカー確認済み' };
 const featureOptions: Record<ListKind, readonly { value: string; label: string }[]> = {
-  stand: [
-    { value: 'height', label: '高さ調整できる' },
-    { value: 'electric', label: '電動昇降' },
-    { value: 'shelf', label: '棚付き' },
-    { value: 'tilt', label: '上下の角度調整' },
-    { value: 'swivel', label: '左右の首振り' },
-  ],
-  wall: [
-    { value: 'tilt', label: '上下の角度調整' },
-    { value: 'swivel', label: '左右の首振り' },
-  ],
+  stand: [confirmedOption, ...finderFeatures.filter(feature => (feature.categories as readonly string[]).includes('floor')).map(({ value, label }) => ({ value, label }))],
+  wall: [confirmedOption, ...finderFeatures.filter(feature => (feature.categories as readonly string[]).includes('wall')).map(({ value, label }) => ({ value, label }))],
 };
 
 export const sizeLabels: Record<ListKind, string> = { stand: '高さ', wall: '壁からの奥行' };
@@ -65,17 +51,14 @@ export function listKind(stand: Pick<Stand, 'stand_type'>): ListKind {
   return stand.stand_type === 'wall' ? 'wall' : 'stand';
 }
 
-export function listFacets(stand: Pick<Stand, 'stand_type'>, spec: StandSpec | null, price: number | null, order: number): ListFacets {
+export function listFacets(stand: Pick<Stand, 'stand_type'>, spec: StandSpec | null, price: number | null, order: number, confirmed = false): ListFacets {
   const kind = listKind(stand);
-  const types: string[] = [];
-  const features: string[] = [];
-  if (spec?.style) {
-    if (spec.style === 'floor_caster' || (kind === 'stand' && spec.casters === true)) types.push('caster');
-    if (spec.style !== 'floor_caster') types.push(spec.style);
-  }
+  const types: string[] = spec?.style ? [spec.style] : [];
+  const features: string[] = confirmed ? ['confirmed'] : [];
   if (kind === 'stand') {
     if (spec?.heightAdjust) features.push('height');
     if (spec?.heightAdjust === 'electric') features.push('electric');
+    if (spec?.style === 'floor_caster' || spec?.casters === true) features.push('caster');
     if (spec?.shelf === true) features.push('shelf');
   }
   if (spec?.tilt) features.push('tilt');
