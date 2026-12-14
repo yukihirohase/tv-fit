@@ -23,8 +23,11 @@ const mallLinks = (['amazon', 'rakuten'] as const).flatMap(mall => {
   return [{ mall, href: ad?.affiliate_url ?? page, ad }];
 });
 const name = `${tv.manufacturer} ${tv.model}`;
-const href = offer ? offer.affiliate_url ?? offer.item_url : null;
-const isAd = !!offer?.affiliate_url;
+// 保存済みの記録にアフィリエイトリンクが無ければ（取得時に pid 未設定だった等）、表示時に MyLink で包む。
+const yahooAd = offer && !(offer.affiliate_url && offer.pv_img_url) && offer.item_url ? mallMyLink('yahoo', offer.item_url, directIds) : null;
+const href = offer ? (offer.affiliate_url && offer.pv_img_url ? offer.affiliate_url : yahooAd?.affiliate_url ?? offer.item_url) : null;
+const pvImgUrl = offer?.affiliate_url && offer.pv_img_url ? offer.pv_img_url : yahooAd?.pv_img_url ?? null;
+const isAd = !!pvImgUrl;
 const mallAd = mallLinks.some(link => link.ad);
 const lastMall = mallLinks.length - 1;
 
@@ -55,7 +58,7 @@ const vesa = tv.screen_inches !== null && tv.vesa_width_mm !== null && tv.vesa_h
       {mallLinks.map((link, index) => <TvMallLink mall={link.mall} href={link.href} televisionId={tv.id} sponsored={!!link.ad} pr={index === lastMall && (isAd || mallAd)}/>)}
       <span class="tv-visual-credit">画像：Yahoo!ショッピング</span>
     </figcaption>
-    {isAd && offer.pv_img_url && <img class="ad-pixel" src={offer.pv_img_url} width="1" height="1" alt=""/>}
+    {isAd && pvImgUrl && <img class="ad-pixel" src={pvImgUrl} width="1" height="1" alt=""/>}
     {mallLinks.map(link => link.ad && <img class="ad-pixel" src={link.ad.pv_img_url} width="1" height="1" alt=""/>)}
   </figure>
 ) : vesa ? (

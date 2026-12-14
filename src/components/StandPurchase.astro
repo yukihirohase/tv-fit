@@ -27,7 +27,7 @@ const purchasePixel = direct?.affiliateUrl ? direct.pvImgUrl : myLink?.pv_img_ur
 const isAd = !!(direct?.affiliateUrl ?? myLink);
 const showPurchase = !!purchaseUrl && status !== 'incompatible' && (direct?.purchasable ?? true);
 // Amazon・楽天市場は登録済みの商品ページへ（提携済みならアフィリエイトリンク）。Yahoo!ショッピングは商品が取れていればその商品ページ
-// （アフィリエイトリンク）へ、取れていなければ登録済みの商品ページへ。
+// （アフィリエイトリンク）へ、取れていなければ登録済みの商品ページへ（提携済みならアフィリエイトリンク）。
 // 商品ページが無いモールのボタンは出さない（検索結果へはリンクしない）。
 const yahooRecord = shopOffers.find(item => item.shop === YAHOO_SHOP && item.last_success_at) ?? null;
 const yahooSale = displayOffer(yahooRecord, now);
@@ -37,7 +37,9 @@ const mallPages = mallPagesFor(stand.id);
 interface MallButton { id:MallId; name:string; href:string; ad:boolean; pvImgUrl:string|null; price:number|null; onSale:boolean; availability:Availability|null }
 const mallLinks: MallButton[] = malls.flatMap((mall): MallButton[] => {
   if (mall.id === 'yahoo' && yahooRecord && yahooSale) {
-    return [{ id: mall.id, name: mall.name, href: yahooSale.affiliateUrl ?? yahooRecord.url, ad: !!yahooSale.affiliateUrl, pvImgUrl: yahooSale.pvImgUrl, price: yahooSale.price_jpy, onSale: yahooSale.onSale, availability: yahooSale.availability }];
+    // 商品検索APIの記録にアフィリエイトリンクが無いとき（取得時に pid 未設定だった等）も、表示時に MyLink で包む。
+    const affiliate = yahooSale.affiliateUrl ? null : mallMyLink(mall.id, yahooRecord.url, directIds);
+    return [{ id: mall.id, name: mall.name, href: yahooSale.affiliateUrl ?? affiliate?.affiliate_url ?? yahooRecord.url, ad: !!(yahooSale.affiliateUrl ?? affiliate), pvImgUrl: yahooSale.affiliateUrl ? yahooSale.pvImgUrl : affiliate?.pv_img_url ?? null, price: yahooSale.price_jpy, onSale: yahooSale.onSale, availability: yahooSale.availability }];
   }
   // 楽天市場：商品検索APIで取れていれば、その商品ページ（提携済みならアフィリエイトリンク）と価格・在庫。
   if (mall.id === 'rakuten' && rakutenRecord && rakutenSale) {
@@ -46,7 +48,7 @@ const mallLinks: MallButton[] = malls.flatMap((mall): MallButton[] => {
   }
   const page = mallPages?.[mall.id] ?? null;
   if (!page) return [];
-  // Amazon・楽天市場は、提携済み（シークレット設定済み）ならバリューコマース経由のアフィリエイトリンクにする。
+  // Amazon・楽天市場・Yahoo!ショッピングは、提携済み（シークレット設定済み）ならバリューコマース経由のアフィリエイトリンクにする。
   const affiliate = mallMyLink(mall.id, page, directIds);
   return [{ id: mall.id, name: mall.name, href: affiliate?.affiliate_url ?? page, ad: !!affiliate, pvImgUrl: affiliate?.pv_img_url ?? null, price: null, onSale: false, availability: null }];
 });
