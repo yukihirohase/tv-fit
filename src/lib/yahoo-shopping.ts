@@ -184,7 +184,7 @@ export function matchYahooPage(hits: readonly YahooHit[], pageUrl: string): Yaho
 }
 
 /**
- * 公式ストアの無いメーカー（EQUALS など）で、モールの商品ページを登録した商品（data/mall-links.csv の yahoo_url）の
+ * 公式ストアの無いメーカー（EQUALS など）で、モールの商品ページを登録した商品（data/shop-links.csv の yahoo_url）の
  * 価格・在庫・画像。そのストアに絞って JAN コード（無ければ型番）で検索し、登録した商品ページの出品だけを使う。
  * 見つからない・API の不調は一時的なエラー（販売終了とは数えない）。
  */

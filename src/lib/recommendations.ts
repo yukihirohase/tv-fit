@@ -82,7 +82,7 @@ export function recommend(
   tv: Television,
   entries: readonly CandidateEntry[],
   specOf: (standId: string) => StandSpec | null,
-  rankOf: (sku: string) => number | null,
+  rankOf: (standId: string) => number | null,
   now: Date,
 ): Recommendations {
   const listed = entries.filter(entry => {
@@ -99,7 +99,7 @@ export function recommend(
       entry.compatibility?.status === 'confirmed' ? 0 : 1,
       availabilityRank[availability],
       margin === null || tv.weight_kg === null || margin >= tv.weight_kg * MARGIN_RATIO ? 0 : 1,
-      rankOf(entry.stand.sku) ?? Number.POSITIVE_INFINITY,
+      rankOf(entry.stand.id) ?? Number.POSITIVE_INFINITY,
       lowestPrice(entry),
     ];
   };

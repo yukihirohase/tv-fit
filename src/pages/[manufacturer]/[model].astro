@@ -53,7 +53,7 @@ const entries=sortByAvailability(allEntries.filter(entry=>!ended.includes(entry)
 // 個別適合確認済みと仕様上の候補を同じ一覧に並べる（区分はカードのバッジで示す）。非対応・判断材料不足は出さない。
 const fits=(entry:(typeof entries)[number])=>entry.compatibility?.status==='confirmed'||entry.compatibility?.status==='candidate';
 // 並び順：在庫のあるものを先に、その中は売れ筋順（data/stand-sales-rank.csv）、同じ順位・順位なしは確認済みを先に。
-const ordered=sortByAvailability(sortBySalesRank(sortByStatus(entries.filter(fits)),entry=>entry.stand.sku),availabilityOf);
+const ordered=sortByAvailability(sortBySalesRank(sortByStatus(entries.filter(fits)),entry=>entry.stand.id),availabilityOf);
 const stands=ordered.filter(entry=>entry.stand.stand_type!=='wall');
 const wall=ordered.filter(entry=>entry.stand.stand_type==='wall');
 // 並び替え・絞り込み用の値（売れ筋順＝上の並び、価格はカードと同じ displayOffer）。

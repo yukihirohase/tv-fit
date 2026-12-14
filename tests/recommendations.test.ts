@@ -24,8 +24,8 @@ describe('conclusion block', () => {
   it('applies the agreed order: confirmed, in stock, 20% load margin, sales rank, price', () => {
     const specs = new Map<string, StandSpec>();
     const make = (id: string, status: Compatibility['status'], offers: Offer[] = [], weight = 40) => { specs.set(id, spec('wall_close')); return entry(stand(id, { max_weight_kg: weight }), status, offers); };
-    const ranks = new Map<string, number>([['A', 1], ['B', 2], ['C', 3], ['D', 4], ['E', 5]]);
-    const run = (entries: CandidateEntry[]) => recommend(tv, entries, id => specs.get(id) ?? null, sku => ranks.get(sku) ?? null, now).picks[0]!.entry.stand.id;
+    const ranks = new Map<string, number>([['a', 1], ['b', 2], ['c', 3], ['d', 4], ['e', 5]]);
+    const run = (entries: CandidateEntry[]) => recommend(tv, entries, id => specs.get(id) ?? null, id => ranks.get(id) ?? null, now).picks[0]!.entry.stand.id;
     // 1. 確認済みが、売れ筋1位の仕様上適合より優先
     expect(run([make('a', 'candidate'), make('b', 'confirmed')])).toBe('b');
     // 2. 在庫ありが在庫なしより優先
@@ -35,7 +35,7 @@ describe('conclusion block', () => {
     // 4. 売れ筋順
     expect(run([make('c', 'confirmed'), make('b', 'confirmed')])).toBe('b');
     // 5. 同じ順位なら安い順
-    ranks.delete('D'); ranks.delete('E');
+    ranks.delete('d'); ranks.delete('e');
     expect(run([make('d', 'confirmed', [offer('d', 9000)]), make('e', 'confirmed', [offer('e', 8000)])])).toBe('e');
   });
 

@@ -4,7 +4,7 @@
  * 表示する件数・型番はすべて登録済みの適合情報から数える。架空の値や推測の件数は作らない。
  */
 import { isIndexableTelevisionWith, manufacturerSlug, type Stand, type Television } from './data';
-import { styleLabels, type StandStyle } from './spec-fields';
+import { allStandStyles, standTypeLabels, styleLabels, type StandStyle } from './categories';
 import { standSpec as defaultStandSpec, type StandSpec } from './stand-specs';
 import { standSalesRank as defaultSalesRank } from './stand-sales-rank';
 import type { CompatibilitySummary } from './compatibility-summary';
@@ -13,7 +13,7 @@ import type { StandCounts, StandFit, StandSummary } from './stand-compatibility'
 export const STANDS_PATH = '/stands/';
 export const standPath = (stand: Pick<Stand, 'id'>): string => `/stands/${encodeURIComponent(stand.id)}/`;
 export const standName = (stand: Pick<Stand, 'manufacturer' | 'sku'>): string => `${stand.manufacturer} ${stand.sku}`;
-export const standTypeLabels: Record<Stand['stand_type'], string> = { floor: 'テレビスタンド', tabletop: '卓上テレビスタンド', wall: '壁掛け金具' };
+export { standTypeLabels };
 
 /* ---------- 画面サイズ別 ---------- */
 
@@ -51,17 +51,8 @@ export function isIndexableSizeBand(band: SizeBand, televisions: readonly Televi
 /* ---------- 用途別（設置タイプ） ---------- */
 
 export interface UseGroup { slug: string; style: StandStyle; title: string; lead: string }
-/** 用途別のまとめ。説明は設置タイプの一般的な特徴だけを書く（個別商品の性能は各商品の仕様で示す）。 */
-export const useGroups: readonly UseGroup[] = [
-  { slug: 'wall-close', style: 'wall_close', title: '壁寄せテレビスタンド', lead: '壁の近くにテレビを寄せて置ける床置きのスタンドです。壁に穴をあけずに、壁掛けに近い見た目にできます。' },
-  { slug: 'caster', style: 'floor_caster', title: 'キャスター付きテレビスタンド', lead: '移動できるキャスター付きのスタンドです。部屋の模様替えや、会議室・店舗などでの移動に向きます。' },
-  { slug: 'low', style: 'low', title: 'ロータイプのテレビスタンド', lead: '画面の位置が低めになる床置きのスタンドです。ソファや床に座って見る部屋に向きます。' },
-  { slug: 'floor', style: 'floor', title: '据え置きテレビスタンド', lead: 'キャスターを持たない、据え置き型の床置きスタンドです。' },
-  { slug: 'tabletop', style: 'tabletop', title: '卓上テレビスタンド', lead: 'テレビ台や机の上に置き、純正スタンドの代わりに使うスタンドです。' },
-  { slug: 'wall-fixed', style: 'wall_fixed', title: '角度固定の壁掛け金具', lead: '画面の角度を変えない薄型の壁掛け金具です。壁との隙間を小さくできます。' },
-  { slug: 'wall-tilt', style: 'wall_tilt', title: '角度調整できる壁掛け金具', lead: '画面の上下の角度を調整できる壁掛け金具です。高い位置に掛けるときの見やすさや、映り込みの調整に向きます。' },
-  { slug: 'wall-arm', style: 'wall_arm', title: 'アーム式の壁掛け金具', lead: 'アームで画面を壁から引き出し、左右に向きを変えられる壁掛け金具です。' },
-];
+/** 用途別のまとめ（設置タイプごと）。定義は src/lib/categories.ts。 */
+export const useGroups: readonly UseGroup[] = allStandStyles.map(style => ({ slug: style.slug, style: style.id, title: style.title, lead: style.lead }));
 export const usePath = (group: Pick<UseGroup, 'slug'>): string => `/stands/type/${group.slug}/`;
 export const useGroupOf = (style: StandStyle | null | undefined): UseGroup | null => useGroups.find(group => group.style === style) ?? null;
 export { styleLabels };
@@ -82,15 +73,15 @@ export interface StandListItem { stand: Stand; counts: StandCounts; spec: StandS
 export function standList(stands: readonly Stand[], summary: StandSummary, options: {
   filter?: (stand: Stand, spec: StandSpec | null) => boolean;
   spec?: (id: string) => StandSpec | null;
-  salesRank?: (sku: string) => number | null;
+  salesRank?: (standId: string) => number | null;
 } = {}): StandListItem[] {
   const spec = options.spec ?? ((id: string) => defaultStandSpec(id));
-  const rank = options.salesRank ?? ((sku: string) => defaultSalesRank(sku));
+  const rank = options.salesRank ?? ((id: string) => defaultSalesRank(id));
   return stands
     .map(stand => ({ stand, counts: summary.get(stand.id), spec: spec(stand.id) }))
     .filter((item): item is StandListItem => hasFits(item.counts) && (options.filter?.(item.stand, item.spec) ?? true))
     .sort((a, b) => fitTotal(b.counts) - fitTotal(a.counts)
-      || (rank(a.stand.sku) ?? Infinity) - (rank(b.stand.sku) ?? Infinity)
+      || (rank(a.stand.id) ?? Infinity) - (rank(b.stand.id) ?? Infinity)
       || a.stand.sku.localeCompare(b.stand.sku, 'ja', { numeric: true }));
 }
 
