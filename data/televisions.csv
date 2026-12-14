@@ -274,8 +274,8 @@ lg-43nu850bpja,LG,43NU850BPJA,43,6.4,300,200,https://www.lg.com/jp/tvs-soundbars
 lg-65nu851bpja,LG,65NU851BPJA,65,13.9,300,200,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/65nu851bpja/,2026-08
 lg-55nu851bpja,LG,55NU851BPJA,55,9.5,300,200,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/55nu851bpja/,2026-08
 lg-50nu851bpja,LG,50NU851BPJA,50,8.2,300,200,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/50nu851bpja/,2026-08
-lg-75mrgb86bja,LG,75MRGB86BJA,75,,,,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/75mrgb86bja/,2026-11-上旬
-lg-65mrgb86bja,LG,65MRGB86BJA,65,,,,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/65mrgb86bja/,2026-10-下旬
+lg-75mrgb86bja,LG,75MRGB86BJA,75,,300,200,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/75mrgb86bja/,2026-11-上旬
+lg-65mrgb86bja,LG,65MRGB86BJA,65,22.8,300,200,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/65mrgb86bja/,2026-10-下旬
 lg-55mrgb86bja,LG,55MRGB86BJA,55,15.1,300,300,https://www.lg.com/jp/tvs-soundbars/lcd-tvs/55mrgb86bja/,2026-10-下旬
 lg-43nano80aja,LG,43NANO80AJA,43,8.8,200,200,https://www.lg.com/jp/tvs-soundbars/nanocell/43nano80aja/,
 lg-50nano80aja,LG,50NANO80AJA,50,11.7,200,200,https://www.lg.com/jp/tvs-soundbars/nanocell/50nano80aja/,
@@ -546,6 +546,10 @@ regza-50z670n,TVS REGZA,50Z670N,50,15.2,300,300,https://www.regza.com/tv/lineup/
 regza-43z670n,TVS REGZA,43Z670N,43,10.9,200,200,https://www.regza.com/tv/lineup/z670n/spec,2024-05-17
 panasonic-tv-50w80a,Panasonic,TV-50W80A,50,11.0,200,200,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/003/088/400/000000003088400/TV-50W80A_%E4%BB%95%E6%A7%98%E6%9B%B8.pdf,2024-07-26
 panasonic-tv-43w80a,Panasonic,TV-43W80A,43,8.5,200,200,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/002/407/898/000000002407898/TV-43W80A_%E4%BB%95%E6%A7%98%E6%9B%B8.pdf,2024-07-26
+panasonic-tv-50g90b,Panasonic,TV-50G90B,50,11.0,,,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/004/704/996/000000004704996/%E4%BB%95%E6%A7%98%E6%9B%B8_TV-50G90B.pdf,
+panasonic-tv-43g90b,Panasonic,TV-43G90B,43,8.5,,,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/004/704/999/000000004704999/%E4%BB%95%E6%A7%98%E6%9B%B8_TV-43G90B.pdf,
+panasonic-tv-50g80b,Panasonic,TV-50G80B,50,9.0,,,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/004/704/944/000000004704944/%E4%BB%95%E6%A7%98%E6%9B%B8_TV-50G80B.pdf,
+panasonic-tv-43g80b,Panasonic,TV-43G80B,43,7.5,,,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/004/704/947/000000004704947/%E4%BB%95%E6%A7%98%E6%9B%B8_TV-43G80B.pdf,
 regza-85m550n,TVS REGZA,85M550N,85,36.0,600,400,https://www.regza.com/tv/lineup/m550n/spec,2024-11-29
 regza-85e350n,TVS REGZA,85E350N,85,36.0,600,400,https://www.regza.com/tv/lineup/e350n/spec,2025-02-01
 regza-75m550m,TVS REGZA,75M550M,75,25.9,400,400,https://www.regza.com/tv/lineup/m550m/spec,2023-10-20
