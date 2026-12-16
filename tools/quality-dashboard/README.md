@@ -9,7 +9,7 @@ Claude のデスクトップアプリで開くと、右上に「アプリとし�
 | データ点検 | CMS の空欄・要確認の値・CSV との食い違い（下記） | 公開した `data/`（GitHub の `cms-snapshot` と `main` から毎朝集計） |
 | データ点検（空欄の見える化） | 項目ごとの空欄の数、メーカー × 主要項目の空欄のマス（テレビ・外形寸法・スタンド・スタンドの仕様）。項目やマスを押すとデータシートが開き、空欄のマスにだけ直接入力できる（入力の形式・範囲・VESA の横縦・出典と確認日をその場で点検）。表示中の行を CSV でダウンロードし、埋めた CSV をアップロードするとまとめて入力できる（空欄だったマスだけ）。入力は「保存待ち」としてブラウザに残り、「保存」で PR を作る | 保存はインストールしたデスクトップアプリで full-access を許可したときだけ。この PC の `gh` で main の `data/televisions.csv`・`tv-details.csv`・`stands.csv`・`stand-specs.csv` を読み（GitHub の blob の SHA と照合して文字化けを防ぐ）、空欄のマスだけを書き換えたブランチ `dashboard/fill-blanks-*` と PR を作る。マージ後、テレビ・スタンドは CMS import（push 時は `--fill-blanks --include-published`）が CMS の空欄を埋め、外形寸法・仕様はビルドでサイトに出る |
 | 自動化 | 直近1か月に main に入った変更：PR ごとの内訳、追加したテレビ・ディスプレイ（日時・型番・インチ・発売日・質量・VESA）、変更された適合情報（日時・テレビとスタンドの組み合わせ・変更内容）。両方の表の右端に CMS の状態（公開・下書き・CMS に無い）をアイコンと文字で出す（CMS の書き出しから） | 公開した `data/changes.json`（`changes.mjs` が main の履歴から毎朝集計。各コミットの `data/televisions.csv`・`data/compatibility.csv` を1つ前と比べる。日時はマージした日時） |
-| 検索流入 | Search Console のクリック・表示回数・CTR・掲載順位、日別推移、ページの種類別、デバイス別、キーワード・ページ別（伸びしろ・クリック減） | ファイル `analytics/sc_*.json`（`tools/analytics/README.md`）。下の「最新の数値の取得」も |
+| 検索流入 | Search Console のクリック・表示回数・CTR・掲載順位、日別推移、ページの種類別、デバイス別、キーワード・ページ別（伸びしろ・クリック減）、Google のインデックス状況（sitemap の各ページの登録の有無・未登録の理由と対策） | ファイル `analytics/sc_*.json`・`analytics/ix_*.json`（`tools/analytics/README.md`）。下の「最新の数値の取得」も |
 | アクセス | GA4 のセッション・チャネル・ページ・ストアへのクリック | ファイル `analytics/ga_*.json` |
 | 報酬 | バリューコマースの発生・確定・保留の報酬、月別、商品・広告主別、注文の一覧 | ファイル `analytics/vc_*.json` |
 
