@@ -597,6 +597,14 @@ button.link { border: 0; background: none; color: var(--accent); padding: 0; fon
         <div class="toolbar"><button id="sc-more" type="button">さらに表示</button></div>
         <div id="sc-detail" hidden></div>
       </section>
+
+      <section class="panel" aria-labelledby="ix-h" id="ix-panel">
+        <div class="panel-head">
+          <h2 id="ix-h">Google のインデックス状況</h2>
+          <span class="muted small" id="ix-source"></span>
+        </div>
+        <div id="ix-body"></div>
+      </section>
     </div>
   </div>
 
@@ -1877,7 +1885,87 @@ function renderSc() {
   renderScKpis(w);
   drawLine($('sc-ch-clicks'), w, 'clicks');
   drawLine($('sc-ch-impr'), w, 'impressions');
-  renderScTypes(); renderScDevices(); renderScList();
+  renderScTypes(); renderScDevices(); renderScList(); renderIx();
+}
+
+/* ---------- インデックス状況（URL 検査 API） ----------
+   tools/analytics/fetch-index-status.mjs が sitemap.xml の各ページを調べた結果：ix_meta（件数）と ix_pages（ページ別、TSV）。
+   状態名（coverageState）は英語で受け取り、ここで日本語と対策にする。 */
+const IX = { group: 'not_indexed', type: 'all', shown: 100 };
+const IX_STATES = {
+  'Submitted and indexed': ['indexed', '登録済み'],
+  'Indexed, not submitted in sitemap': ['indexed', '登録済み（sitemap 外）'],
+  'Crawled - currently not indexed': ['crawled', 'クロール済み・未登録'],
+  'Discovered - currently not indexed': ['discovered', '検出・未登録'],
+  'URL is unknown to Google': ['unknown', 'Google が未発見'],
+  "Excluded by 'noindex' tag": ['other', 'noindex で除外'],
+  'Duplicate, Google chose different canonical than user': ['duplicate', '重複（Google が別の正規URLを選択）'],
+  'Duplicate without user-selected canonical': ['duplicate', '重複（正規URLの指定なし）'],
+  'Alternate page with proper canonical tag': ['duplicate', '代替ページ（正規URLあり）'],
+  'Page with redirect': ['other', 'リダイレクト'],
+  'Not found (404)': ['other', '見つからない（404）'],
+  'Soft 404': ['other', 'ソフト404'],
+  'Blocked by robots.txt': ['other', 'robots.txt でブロック'],
+  'Server error (5xx)': ['other', 'サーバーエラー（5xx）'],
+};
+const IX_GROUPS = [
+  ['crawled', 'クロール済み・未登録', 'warn', 'Google は読んだが登録を見送ったページ。内容が薄い・他のページと似ていると判断されたことが多い。ページ固有の情報（仕様・対応商品・Q&A）を増やす、似たページとの違いを出す。'],
+  ['discovered', '検出・未登録', 'info', 'URL は知っているがまだ読みに来ていないページ。新しいページは時間で解消することが多い。長く残るものは、よく見られるページからの内部リンクを増やす。'],
+  ['unknown', 'Google が未発見', 'info', 'Google がまだ URL を知らないページ。sitemap に入っていれば、次のクロールを待つ。'],
+  ['duplicate', '重複', 'warn', 'Google が別のページを正規URLに選んだページ。「Google の正規URL」と比べ、内容が同じなら問題なし。違うなら違いが分かる内容にする。'],
+  ['other', 'その他（エラー・除外）', 'error', 'ページの取得エラーや除外。サイト側の不具合の可能性があるので、URL を開いて確認する。'],
+];
+const ixState = r => r.verdict === 'PASS' ? ['indexed', IX_STATES[r.coverage]?.[1] || '登録済み'] : (IX_STATES[r.coverage] || ['other', r.coverage || r.verdict || '不明']);
+const ixType = p => p === '/' ? 'トップ' : p.startsWith('/stands/') ? 'スタンド・金具' : p.startsWith('/guides/') || p === '/about/' ? 'ガイド・案内' : p.split('/').filter(Boolean).length === 1 ? 'メーカー一覧' : '型番ページ';
+function ixRows() {
+  const doc = SC.docs && SC.docs.ix_pages;
+  if (!doc || typeof doc.rows !== 'string') return [];
+  const cols = doc.cols.split('\t');
+  return doc.rows.split('\n').filter(Boolean).map(line => {
+    const v = line.split('\t'), r = Object.fromEntries(cols.map((c, i) => [c, v[i] ?? '']));
+    const [group, label] = r.inspected ? ixState(r) : ['not_inspected', '未調査'];
+    return { ...r, group, label, type: ixType(r.page) };
+  });
+}
+function renderIx() {
+  const meta = SC.docs && SC.docs.ix_meta, box = $('ix-body');
+  if (!meta) {
+    $('ix-source').textContent = '';
+    box.innerHTML = '<p class="muted" style="margin:0">まだ調べていません。PC で <code>node tools/analytics/fetch-index-status.mjs</code> を実行すると、sitemap の各ページが Google に登録されているかと、その理由がここに出ます（毎朝の更新で1日400ページずつ調べ直します）。</p>';
+    return;
+  }
+  const rows = ixRows(), count = g => rows.filter(r => r.group === g).length;
+  const indexed = count('indexed'), inspected = rows.length - count('not_inspected'), notIndexed = inspected - indexed;
+  $('ix-source').textContent = `取得 ${fmtTime(meta.fetched_at)}・sitemap ${rows.length.toLocaleString()} ページ中 ${inspected.toLocaleString()} ページを調査済み${meta.stopped ? '（前回は途中で停止）' : ''}`;
+  const tiles = `<section class="tiles" style="margin:4px 0 12px">
+    <div class="tile" style="--tone:var(--ok)"><span class="label">登録済み</span><span class="big">${fmtN(indexed)}</span><span class="sub">調査済みの ${fmtPct(inspected ? indexed / inspected : null)}</span></div>
+    <div class="tile" style="--tone:var(--warn)"><span class="label">未登録</span><span class="big">${fmtN(notIndexed)}</span><span class="sub">${IX_GROUPS.filter(g => count(g[0])).map(g => `<span>${g[1]} ${count(g[0])}</span>`).join('')}</span></div>
+    <div class="tile" style="--tone:var(--line)"><span class="label">未調査</span><span class="big">${fmtN(count('not_inspected'))}</span><span class="sub">毎朝400ページずつ調べます</span></div>
+  </section>`;
+  const groups = [['not_indexed', `未登録すべて（${notIndexed}）`], ...IX_GROUPS.filter(g => count(g[0])).map(g => [g[0], `${g[1]}（${count(g[0])}）`]), ['indexed', `登録済み（${indexed}）`]];
+  if (!groups.some(g => g[0] === IX.group)) IX.group = 'not_indexed';
+  const types = ['all', ...new Set(rows.map(r => r.type))];
+  const list = rows.filter(r => (IX.group === 'not_indexed' ? r.group !== 'indexed' && r.group !== 'not_inspected' : r.group === IX.group) && (IX.type === 'all' || r.type === IX.type))
+    .sort((a, b) => (a.crawled || '').localeCompare(b.crawled || '') || a.page.localeCompare(b.page));
+  const g = IX_GROUPS.find(x => x[0] === IX.group);
+  const body = list.slice(0, IX.shown).map(r => {
+    const info = pageInfo(r.page), url = 'https://tv-fit.com' + r.page;
+    const tone = (IX_GROUPS.find(x => x[0] === r.group) || [, , r.group === 'indexed' ? 'ok' : 'plain'])[2];
+    return `<tr><td class="key"><a class="mono small" href="${esc(url)}" target="_blank" rel="noopener">${esc(r.page)}</a><div class="key-sub"><span class="pill plain">${esc(r.type)}</span>${info.label && r.type === '型番ページ' ? `<span>${esc(info.label)}</span>` : ''}</div></td>`
+      + `<td><span class="pill ${tone}">${esc(r.label)}</span></td><td class="mono small">${r.crawled ? esc(r.crawled.slice(0, 10)) : '—'}</td>`
+      + `<td class="mono small">${r.canonical ? esc(r.canonical) : ''}</td><td class="mono small">${esc((r.inspected || '').slice(0, 10))}</td></tr>`;
+  }).join('');
+  box.innerHTML = tiles + `<div class="toolbar">
+      <div class="seg" id="ix-group" role="group" aria-label="状態">${groups.map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${IX.group === k}">${esc(l)}</button>`).join('')}</div>
+      <select id="ix-type" aria-label="ページの種類">${types.map(t => `<option value="${esc(t)}"${IX.type === t ? ' selected' : ''}>${t === 'all' ? 'すべての種類' : esc(t)}</option>`).join('')}</select>
+    </div>
+    ${g ? `<div class="note">${esc(g[3])}</div>` : IX.group === 'not_indexed' ? '<div class="note">状態を選ぶと、その理由と対策を表示します。Search Console の判断は数日〜数週間で変わります。</div>' : ''}
+    <div class="table-scroll" style="max-height:560px"><table><thead><tr><th>ページ</th><th>状態</th><th>最終クロール</th><th>Google の正規URL（違うとき）</th><th>調査日</th></tr></thead>
+    <tbody>${body || '<tr><td colspan="5" class="muted">該当するページはありません。</td></tr>'}</tbody></table></div>
+    ${list.length > IX.shown ? `<div class="toolbar"><button id="ix-more" type="button">さらに表示（残り ${list.length - IX.shown}）</button></div>` : ''}`;
+  $('ix-group').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; IX.group = b.dataset.v; IX.shown = 100; renderIx(); });
+  $('ix-type').addEventListener('change', e => { IX.type = e.target.value; IX.shown = 100; renderIx(); });
+  const more = $('ix-more'); if (more) more.addEventListener('click', () => { IX.shown += 200; renderIx(); });
 }
 
 // 集計結果は毎朝の定期タスクがアーティファクトのファイル analytics/<文書>.json として公開する。
@@ -1886,6 +1974,7 @@ const ANALYTICS_DOCS = [
   'sc_meta', 'sc_daily', 'sc_q7', 'sc_q28', 'sc_q90', 'sc_p7', 'sc_p28', 'sc_p90', 'sc_pq28',
   'ga_meta', 'ga_daily', 'ga_ch7', 'ga_ch28', 'ga_ch90', 'ga_src7', 'ga_src28', 'ga_src90', 'ga_lp7', 'ga_lp28', 'ga_lp90', 'ga_pg7', 'ga_pg28', 'ga_pg90',
   'vc_meta', 'vc_orders',
+  'ix_meta', 'ix_pages',
 ];
 async function loadAnalyticsFiles() {
   const t = Date.now(), docs = {};
@@ -2881,7 +2970,8 @@ boot();
    それ以外（ブラウザ・許可前）は、毎朝の集計（公開ファイル）と DB を読み直すだけ。 */
 const LIVE = { busy: false };
 const LIVE_SCRIPTS = [['fetch-search-console.mjs', '検索流入'], ['fetch-ga4.mjs', 'アクセス'], ['fetch-valuecommerce.mjs', '報酬']];
-const LIVE_SRC = ['sc', 'ga', 'vc'];
+// ix（インデックス状況）は毎朝の集計だけで取る（URL 検査 API は1日2000件までのため「更新」では動かさない）
+const LIVE_SRC = ['sc', 'ga', 'vc', 'ix'];
 const fetchedAt = (docs, p) => (docs && docs[p + '_meta'] && Date.parse(docs[p + '_meta'].fetched_at)) || 0;
 // base に、取得日時が同じか新しい種類（sc・ga・vc ごと）だけ add の文書をかぶせる
 function newerDocs(base, add) {

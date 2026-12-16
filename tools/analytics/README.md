@@ -47,6 +47,23 @@ node tools/analytics/fetch-search-console.mjs
 
 Search Console のデータは2〜3日遅れで確定する。スクリプトは確定済み（`dataState: final`）だけを使い、期間は `data_through` を終わりとして数える。
 
+## インデックス状況（検索流入タブの「Google のインデックス状況」）
+
+Search Console の URL 検査 API で、本番の sitemap.xml にある各ページが Google に登録されているかと、登録されていない理由（クロール済み・未登録、検出・未登録、重複など）を調べる。ログインは上と同じ（Search Console の読み取り権限）。
+
+```sh
+node tools/analytics/fetch-index-status.mjs            # 既定で400ページ
+node tools/analytics/fetch-index-status.mjs --limit 1500
+```
+
+- URL 検査 API は1プロパティ1日2000件まで。1回に調べるのは `--limit` 件で、前回の結果（`out/ix_pages.json`）を引き継ぐ。まだ調べていないページ → 未登録のページ（古い順）→ 登録済みで7日以上前に調べたページ（古い順）の順に調べ直す。毎朝動かせば数日で全ページがそろう。
+- 400ページで数分かかるため、ダッシュボードの「更新」では動かさない。毎朝の自動更新で動かす。
+
+| 文書 | 中身 |
+| --- | --- |
+| `ix_meta` | 取得日時、sitemap のページ数、今回調べた数、登録済みの数、状態別の件数 |
+| `ix_pages` | ページ別（TSV）：パス・判定（verdict）・状態（coverageState、英語）・インデックス可否・robots.txt・取得結果・最終クロール日時・Google が選んだ正規URL（違うときだけ）・調査日時 |
+
 ## GA4（アクセスタブ）
 
 ログインは Search Console と同じ（ログイン画面で「Google アナリティクスのデータの参照」にもチェックを入れる）。Google Cloud で **Google Analytics Data API** と **Google Analytics Admin API** を有効にしておく。
@@ -98,4 +115,4 @@ node tools/analytics/fetch-valuecommerce.mjs
 
 ## 毎朝の自動更新
 
-Claude デスクトップアプリの定期タスク「【毎朝】TV FIT 検索流入データ更新」（`tv-fit-search-console-daily`、毎日 8:00）で、上の3つのスクリプトを実行（バリューコマースは認証キーを置いてから） → `analytics` に書き込む。続けて「データ点検」タブの CMS データも集計して載せ直す（`tools/quality-dashboard/README.md`）。アプリが閉じていた日は、次に開いたときに実行される。ログインが切れたと報告されたら `node tools/analytics/google-login.mjs` で再ログインする。
+Claude デスクトップアプリの定期タスク「【毎朝】TV FIT 検索流入データ更新」（`tv-fit-search-console-daily`、毎日 8:00）で、上の3つのスクリプトと `fetch-index-status.mjs` を実行（バリューコマースは認証キーを置いてから） → `analytics` に書き込む。続けて「データ点検」タブの CMS データも集計して載せ直す（`tools/quality-dashboard/README.md`）。アプリが閉じていた日は、次に開いたときに実行される。ログインが切れたと報告されたら `node tools/analytics/google-login.mjs` で再ログインする。
