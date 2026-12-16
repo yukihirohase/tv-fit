@@ -35,5 +35,7 @@ npm run verify         # 型・テスト・ビルド・生成物検証（CI と�
 
 ## 注意
 
+- IndexNow：`.github/workflows/indexnow.yml` が毎日 7:30 JST に本番 sitemap.xml の増えた・更新したURLを Bing など（ChatGPT 検索・Copilot の索引元）に送る。キーは `scripts/indexnow.mjs` と `public/{キー}.txt`（公開前提の値）。
+
 - D1 のマイグレーションは前進のみ。EmDash の更新前にバックアップを取る。
 - SEO：`.env.production` の `PUBLIC_INDEXING_ENABLED=true` で本番をインデックス許可している。

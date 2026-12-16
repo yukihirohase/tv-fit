@@ -5,13 +5,14 @@ import Icon from '../../components/Icon.astro';
 import ModelList from '../../components/ModelList.astro';
 import { isIndexableTelevision, type Catalog } from '../../lib/data';
 import { getPublishedCatalog } from '../../lib/cms-catalog';
-import { getManufacturers, isIndexableManufacturer, type Manufacturer } from '../../lib/manufacturers';
+import { getManufacturers, isIndexableManufacturer, manufacturerLabel, type Manufacturer } from '../../lib/manufacturers';
 import { canonicalUrl } from '../../lib/seo';
 import { modelListNode } from '../../lib/structured-data';
 import { sortModelsForDisplay } from '../../lib/model-filter';
 import { getPublishedRanking } from '../../lib/tv-ranking';
 import { manufacturerDescription } from '../../lib/page-descriptions';
-import { manufacturerSummary } from '../../lib/page-answers';
+import { manufacturerFaq, manufacturerSummary } from '../../lib/page-answers';
+import Faq from '../../components/Faq.astro';
 
 interface Props { manufacturer?: Manufacturer; catalog?: Catalog; }
 // 一覧の表示に適合情報は使わない。インデックス可否は、型番ごとの適合情報を
@@ -29,19 +30,23 @@ else for (const television of manufacturer.televisions) {
 const televisions = manufacturer.televisions;
 const ranking = await getPublishedRanking();
 // 画面のパンくず・型番一覧と同じデータから構造化データを作る（一覧は画面の初期表示と同じ並び）。
+const label = manufacturerLabel(manufacturer.name);
 const crumbs = [{ name: `${manufacturer.name}のテレビ型番一覧` }];
+// 本文の「よくある質問」と FAQPage は同じ配列（BaseLayout の faq）。
+const faq = manufacturerFaq(manufacturer.name, televisions);
 const modelList = televisions.length > 0
   ? modelListNode(manufacturer.name, sortModelsForDisplay(televisions, ranking?.ranks), canonicalUrl(manufacturer.url))
   : undefined;
 ---
-<BaseLayout title={`${manufacturer.name}のテレビ型番一覧・スタンド対応検索｜TV FIT`} description={manufacturerDescription(manufacturer.name, televisions.length)} indexable={indexable} canonicalPath={manufacturer.url} pageType="CollectionPage" crumbs={crumbs} mainEntity={modelList}>
+<BaseLayout title={televisions.length > 0 ? `${label}テレビの型番一覧（${televisions.length}機種）と調べ方・対応スタンド｜TV FIT` : `${label}のテレビ型番一覧・スタンド対応検索｜TV FIT`} description={manufacturerDescription(label, televisions.length)} indexable={indexable} canonicalPath={manufacturer.url} pageType="CollectionPage" crumbs={crumbs} mainEntity={modelList} faq={faq}>
   <div class="container manufacturer-page">
     <Breadcrumbs items={crumbs}/>
     <nav class="manufacturer-navigation" aria-label="選択の進み具合"><a href="/#manufacturers">01 メーカーを選ぶ</a><span aria-hidden="true">→</span><span aria-current="step">02 型番を選ぶ</span><span aria-hidden="true">→</span><span>03 対応情報を見る</span></nav>
     <header class="manufacturer-header"><p class="eyebrow">STEP 02 / SELECT YOUR TV</p><h1>{manufacturer.name}の<br class="mobile-break"/>テレビ型番を選ぶ</h1><p>お使いのテレビと同じ、正式な型番を選んでください。</p>{manufacturerSummary(manufacturer.name, televisions) && <p class="detail-summary">{manufacturerSummary(manufacturer.name, televisions)}</p>}<a class="text-link" href="/#manufacturers">← メーカーを選び直す</a></header>
-    <section class="manufacturer-models" aria-labelledby="manufacturer-models-title"><div class="section-heading"><div><h2 id="manufacturer-models-title">{manufacturer.name}のテレビ型番一覧</h2></div><p>登録済み {televisions.length} 型番</p></div>
+    <section class="manufacturer-models" aria-labelledby="manufacturer-models-title"><div class="section-heading"><div><h2 id="manufacturer-models-title">{label}のテレビ型番一覧</h2></div><p>登録済み {televisions.length} 型番</p></div>
       {televisions.length > 0 ? <ModelList televisions={televisions} manufacturerName={manufacturer.name} ranking={ranking} rankingTotal={catalog.televisions.length}/> : <div class="model-list-empty"><span class="model-list-empty-icon"><Icon name="tv" size={31}/></span><h3>{manufacturer.name}の型番データを準備中です</h3><p>現在、このメーカーのテレビ型番は登録されていません。<br/>出典を確認できた型番から順次掲載します。</p><a class="button-secondary" href="/#manufacturers">メーカー選択に戻る <Icon name="arrow" size={16}/></a></div>}
     </section>
+    <Faq items={faq} title={`${manufacturer.name}のテレビ型番についてよくある質問`}/>
     <aside class="manufacturer-help"><Icon name="info" size={20}/><div><h2>型番がわからないときは</h2><p>テレビ背面のラベルや取扱説明書に記載された型番を、末尾の記号まで確認してください。適合情報は公式の出典を確認して登録し、確認済みと未確認を区別して表示します。</p><a class="text-link" href="/guides/vesa/">VESAの確認方法を見る <Icon name="arrow" size={15}/></a></div></aside>
   </div>
 </BaseLayout>

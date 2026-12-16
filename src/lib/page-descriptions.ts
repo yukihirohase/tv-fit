@@ -26,7 +26,7 @@ export function televisionDescription(tv: Television, counts: { stands: number; 
 
 export function manufacturerDescription(name: string, count: number): string {
   if (count === 0) return `${name}のテレビの型番データを準備中です。登録済みのメーカーからテレビスタンド・壁掛け金具の対応情報を探せます。`;
-  return `${name}のテレビ${count}機種の型番一覧。型番を選ぶと、対応するテレビスタンド・壁掛け金具と、VESA・本体重量・出典を確認できます。`;
+  return `${name}のテレビ${count}機種の型番一覧と型番の調べ方。型番を選ぶと、対応するテレビスタンド・壁掛け金具と、VESA・本体重量・出典を確認できます。`;
 }
 
 export const homeDescription = 'テレビの型番から、対応するテレビスタンド・壁掛け金具を探せます。'

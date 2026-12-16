@@ -49,3 +49,21 @@ export function getManufacturers(televisions: readonly Television[]): Manufactur
 export function isIndexableManufacturer(manufacturer: Manufacturer, catalog: Catalog): boolean {
   return manufacturer.televisions.some(television => isIndexableTelevision(television, catalog));
 }
+
+/**
+ * 検索で使われるカタカナ・日本語の呼び名（「ソニー テレビ 型番 一覧」など）。
+ * 表示名（データのメーカー名）はそのまま使い、括弧書きで添えるだけ。
+ */
+const manufacturerReadings: Record<string, string> = {
+  sony: 'ソニー',
+  panasonic: 'パナソニック',
+  sharp: 'シャープ',
+  'tvs-regza': 'レグザ・旧東芝',
+  hisense: 'ハイセンス',
+};
+
+/** 例：SONY（ソニー）。呼び名が無いメーカーは表示名のまま。 */
+export function manufacturerLabel(name: string): string {
+  const reading = manufacturerReadings[manufacturerSlug(name)];
+  return reading ? `${name}（${reading}）` : name;
+}
