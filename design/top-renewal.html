@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="ja" data-direction="living">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV FIT トップページ デザイン案</title>
+<!--
+  TV FIT トップページ リニューアル デザイン案（モックアップ）
+  - 上部の「デザイン案の切替」で 3 つの方向性を比べられる（本番には出さない）。
+      案A living  : 温かみのあるリビング（メイン案）
+      案B natural : ナチュラル木目
+      案C office  : モダンオフィス
+  - 写真はすべてプレースホルダー（イラスト）。差し替える写真の構図は各所の「PHOTO」コメントを参照。
+  - リンク先は本番と同じパス（/sony/ など）。
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   デザイントークン
+   ============================================================ */
+:root{
+  /* 案A：温かみのあるリビング（メイン） */
+  --bg:#F7F3EC;          /* オフホワイト（生成り） */
+  --surface:#FFFDF9;     /* カード */
+  --greige:#E8E0D4;      /* グレージュ（壁・区切り） */
+  --greige-deep:#D6CBBB;
+  --wood:#B48A62;        /* 木目（オーク） */
+  --wood-deep:#7C5B3E;   /* 濃い木目（文字にも使える濃さ） */
+  --ink:#2B2722;         /* 本文（bg 上で約 14:1） */
+  --ink-soft:#5B544B;    /* 補足文（bg 上で約 6.9:1） */
+  --line:#DDD3C5;
+  --accent:#1262CE;      /* ブランドの青：操作要素だけに使う */
+  --accent-ink:#0B4FA8;  /* ホバー */
+  --accent-tint:#E6EEFA;
+  --hero-bg:linear-gradient(180deg,#EFE7DB 0%,#F7F3EC 100%);
+  --heading-font:"Shippori Mincho B1","Yu Mincho","Hiragino Mincho ProN",serif;
+  --body-font:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+  --radius:14px;
+  --radius-lg:22px;
+  --shadow:0 1px 2px rgba(60,45,30,.06),0 8px 24px rgba(60,45,30,.07);
+  /* イラスト（写真プレースホルダー）の色 */
+  --ill-wall:#E9E1D5; --ill-wall2:#E2D8CA; --ill-floor:#C9A27C; --ill-floor2:#B8906A;
+  --ill-tv:#24211E; --ill-screen:#3A4A5C; --ill-sofa:#CFC3B2; --ill-sofa2:#BFB19E;
+  --ill-plant:#7E8F6A; --ill-light:#FFF6E6;
+}
+
+/* 案B：ナチュラル木目（木の面積を増やし、角を丸く、より素朴に） */
+html[data-direction="natural"]{
+  --bg:#F3ECE1; --surface:#FFFBF4; --greige:#E6D9C6; --greige-deep:#D3C1A6;
+  --wood:#A9774A; --wood-deep:#6E4B2C; --ink:#2E261E; --ink-soft:#5C4F40; --line:#DCCBB3;
+  --hero-bg:linear-gradient(180deg,#E9DCC8 0%,#F3ECE1 100%);
+  --radius:20px; --radius-lg:30px;
+  --ill-wall:#EADCC6; --ill-wall2:#E0D0B6; --ill-floor:#B98557; --ill-floor2:#A6744A;
+  --ill-sofa:#D9CBB2; --ill-sofa2:#C7B696; --ill-plant:#6F8A55;
+}
+
+/* 案C：モダンオフィス（グレージュ×チャコール、見出しもゴシックで端正に） */
+html[data-direction="office"]{
+  --bg:#F4F3F0; --surface:#FFFFFF; --greige:#E4E1DB; --greige-deep:#CFCBC3;
+  --wood:#9C8B78; --wood-deep:#5E5348; --ink:#22252A; --ink-soft:#54585F; --line:#DAD7D1;
+  --hero-bg:linear-gradient(180deg,#2A2E34 0%,#353A41 100%);
+  --heading-font:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",sans-serif;
+  --radius:10px; --radius-lg:14px;
+  --ill-wall:#D9D6D0; --ill-wall2:#CFCBC4; --ill-floor:#8E857B; --ill-floor2:#7F776E;
+  --ill-sofa:#3E434A; --ill-sofa2:#30343A; --ill-plant:#6B7F66; --ill-light:#F4F7FB;
+}
+
+/* ============================================================
+   ベース
+   ============================================================ */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body-font);font-size:16px;line-height:1.8;letter-spacing:.02em;overflow-x:hidden}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+.container{width:min(1120px,100% - 32px);margin-inline:auto}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.18em;color:var(--wood-deep);text-transform:uppercase}
+.eyebrow::before{content:"";width:22px;height:1px;background:currentColor}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* モックアップ用の切替バー（本番には出さない） */
+.mock-switch{background:#1F1D1A;color:#F2EEE8;font-size:13px}
+.mock-switch .container{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 0}
+.mock-switch span{opacity:.85}
+.mock-switch button{font:inherit;font-size:13px;color:#F2EEE8;background:transparent;border:1px solid #6A645C;border-radius:999px;padding:4px 12px;cursor:pointer;min-height:32px}
+.mock-switch button[aria-pressed="true"]{background:#F2EEE8;color:#1F1D1A;border-color:#F2EEE8;font-weight:700}
+
+/* ============================================================
+   ヘッダー
+   ============================================================ */
+.site-header{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand-mark{width:36px;height:36px;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:#fff}
+.brand-name{display:block;font-weight:700;font-size:20px;letter-spacing:.06em;line-height:1.1}
+.brand-name b{color:var(--accent)}
+.brand-sub{display:block;font-size:11px;color:var(--ink-soft);letter-spacing:.08em}
+.global-nav{display:flex;gap:4px}
+.global-nav a{text-decoration:none;font-size:14px;font-weight:500;padding:10px 14px;border-radius:999px;color:var(--ink)}
+.global-nav a:hover{background:var(--greige)}
+.global-nav a[aria-current="page"]{color:var(--accent)}
+@media (max-width:760px){
+  .header-inner{flex-wrap:wrap;gap:0;padding-top:8px}
+  .global-nav{width:100%;overflow-x:auto;padding:4px 0 8px;margin-inline:-4px;scrollbar-width:none}
+  .global-nav a{white-space:nowrap;font-size:13px;padding:8px 12px;background:var(--surface);border:1px solid var(--line);margin-right:6px}
+}
+
+/* ============================================================
+   ファーストビュー
+   ============================================================ */
+.hero{background:var(--hero-bg);padding:40px 0 56px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:48px;align-items:center}
+.hero-copy .eyebrow{margin-bottom:14px}
+.hero h1{font-family:var(--heading-font);font-weight:700;font-size:clamp(28px,3.2vw,40px);line-height:1.5;letter-spacing:.04em;margin:0 0 14px}
+.hero-lead{color:var(--ink-soft);margin:0 0 26px;font-size:15px}
+.first-step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:22px 22px 20px;box-shadow:var(--shadow)}
+.first-step .first-step-title{font-size:22px;font-weight:700;margin:0 0 4px;line-height:1.5}
+.first-step-title em{font-style:normal;color:var(--accent)}
+.first-step p{margin:0 0 16px;color:var(--ink-soft);font-size:14px}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:0 24px;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;font-size:17px;text-decoration:none;transition:background .2s}
+.cta:hover{background:var(--accent-ink)}
+.help-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:14px;font-weight:500;color:var(--accent);text-underline-offset:4px}
+
+/* 3ステップ */
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 0;padding:0;counter-reset:step}
+.steps li{position:relative;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink-soft);background:var(--bg);border-radius:999px;padding:6px 10px 6px 6px}
+.steps li span{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--greige);color:var(--ink);font-size:13px}
+.steps li.is-current{background:var(--accent-tint);color:var(--accent-ink)}
+.steps li.is-current span{background:var(--accent);color:#fff}
+
+/* メインビジュアル */
+.hero-visual{position:relative}
+.photo{position:relative;border-radius:var(--radius-lg);overflow:hidden;background:var(--ill-wall);aspect-ratio:4/3;box-shadow:var(--shadow)}
+.photo svg{width:100%;height:100%}
+.photo-note{position:absolute;left:12px;top:12px;font-size:11px;letter-spacing:.06em;background:rgba(255,255,255,.88);color:#3B352E;border-radius:999px;padding:3px 10px}
+.vesa-card{position:absolute;left:-28px;bottom:-28px;width:220px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 12px;box-shadow:var(--shadow)}
+.vesa-card p{margin:8px 0 0;font-size:12px;line-height:1.6;color:var(--ink-soft)}
+.vesa-card strong{color:var(--ink)}
+
+html[data-direction="office"] .hero{color:#F3F1EC}
+html[data-direction="office"] .hero .eyebrow{color:#C9BBA8}
+html[data-direction="office"] .hero-lead{color:#D5D2CC}
+html[data-direction="office"] .first-step{color:var(--ink)}
+html[data-direction="office"] .hero .help-link{color:#9CC2F5}
+
+@media (max-width:860px){
+  .hero{padding:16px 0 36px}
+  .hero-grid{grid-template-columns:1fr;gap:20px}
+  .hero-visual{order:-1}
+  .hero-visual .photo{aspect-ratio:2/1}
+  .vesa-card{display:none}
+  .hero .eyebrow{display:none}
+  .hero h1{margin-bottom:6px;font-size:26px}
+  .hero-lead{margin-bottom:14px;font-size:14px}
+  .hero-lead .pc-only{display:none}
+  .first-step .first-step-title{font-size:21px}
+  .first-step{padding:18px 16px 16px}
+}
+@media (max-width:380px){ .steps li{font-size:12px;padding-right:6px} }
+
+/* ============================================================
+   セクション共通
+   ============================================================ */
+.section{padding:64px 0;scroll-margin-top:72px}
+.section-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:24px}
+.step-badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-tint);border-radius:999px;padding:4px 12px 4px 4px;margin-bottom:10px}
+.step-badge span{background:var(--accent);color:#fff;border-radius:999px;padding:1px 10px}
+.section h2{font-family:var(--heading-font);font-size:clamp(22px,3vw,30px);line-height:1.5;margin:0;letter-spacing:.04em}
+.section-lead{margin:6px 0 0;color:var(--ink-soft);font-size:15px}
+@media (max-width:760px){ .section{padding:44px 0} }
+
+/* ============================================================
+   STEP 1：メーカー選択
+   ============================================================ */
+.makers{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.maker-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.maker-grid a{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:96px;padding:16px 20px;border:1.5px solid var(--line);border-radius:var(--radius);background:var(--bg);text-decoration:none;position:relative;transition:border-color .15s,background .15s,transform .15s}
+.maker-grid a::after{content:"";position:absolute;right:18px;top:50%;width:10px;height:10px;border-top:2px solid var(--accent);border-right:2px solid var(--accent);transform:translateY(-50%) rotate(45deg)}
+.maker-grid a:hover{border-color:var(--accent);background:var(--surface);transform:translateY(-1px)}
+.maker-name{font-size:22px;font-weight:700;letter-spacing:.04em;line-height:1.3;color:var(--ink)}
+.maker-sub{font-size:13px;color:var(--ink-soft)}
+.maker-grid .unknown a{background:transparent;border-style:dashed}
+.maker-grid .unknown .maker-name{font-size:16px;color:var(--accent-ink)}
+.maker-hint{display:flex;gap:8px;align-items:flex-start;margin:18px 0 0;font-size:14px;color:var(--ink-soft)}
+@media (max-width:860px){ .maker-grid{grid-template-columns:repeat(2,1fr);gap:10px} .maker-grid a{min-height:76px;padding:12px 16px} .maker-name{font-size:19px} .maker-grid a::after{right:14px} }
+
+/* ============================================================
+   型番・VESA の確認方法
+   ============================================================ */
+.guide-box{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center;background:var(--greige);border-radius:var(--radius-lg);padding:36px}
+.guide-box h2{margin-bottom:8px}
+.guide-points{list-style:none;padding:0;margin:20px 0 24px;display:grid;gap:12px}
+.guide-points li{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border-radius:var(--radius);padding:14px 16px}
+.guide-points b{display:block;font-size:15px}
+.guide-points small{display:block;font-size:13px;color:var(--ink-soft);line-height:1.7}
+.guide-points .num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--wood-deep);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:2px}
+.button-outline{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 28px;border-radius:999px;border:2px solid var(--accent);color:var(--accent);background:var(--surface);font-weight:700;text-decoration:none}
+.button-outline:hover{background:var(--accent);color:#fff}
+.vesa-figure{background:var(--surface);border-radius:var(--radius);padding:24px}
+.vesa-figure figcaption{margin-top:12px;font-size:13px;color:var(--ink-soft);line-height:1.7}
+@media (max-width:860px){ .guide-box{grid-template-columns:1fr;padding:22px 16px;gap:20px} .button-outline{width:100%} }
+
+/* ============================================================
+   暮らしのシーン（雰囲気づくり）
+   ============================================================ */
+.scenes-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.scene{margin:0}
+.scene .photo{aspect-ratio:3/2}
+.scene figcaption{padding:14px 4px 0}
+.scene h3{font-family:var(--heading-font);font-size:19px;margin:0 0 4px;letter-spacing:.04em}
+.scene p{margin:0;font-size:14px;color:var(--ink-soft)}
+@media (max-width:760px){ .scenes-grid{grid-template-columns:1fr} }
+
+/* ============================================================
+   根拠・方針
+   ============================================================ */
+.trust{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.trust li{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.trust b{display:block;font-size:16px;margin-bottom:4px}
+.trust p{margin:0;font-size:14px;color:var(--ink-soft)}
+.trust .icon{width:40px;height:40px;border-radius:12px;background:var(--greige);display:grid;place-items:center;color:var(--wood-deep);margin-bottom:12px}
+@media (max-width:760px){ .trust{grid-template-columns:1fr} }
+
+/* ============================================================
+   フッター
+   ============================================================ */
+.site-footer{background:#2A2622;color:#EDE7DE;padding:48px 0 28px;margin-top:24px}
+html[data-direction="office"] .site-footer{background:#23262B}
+.footer-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;padding-bottom:28px;border-bottom:1px solid rgba(255,255,255,.14)}
+.site-footer .brand-sub,.footer-desc{color:#C9C1B5}
+.footer-desc{font-size:14px;margin:12px 0 0}
+.footer-links{display:flex;flex-direction:column;gap:6px}
+.footer-links a{color:#EDE7DE;text-decoration:none;font-size:14px;padding:4px 0}
+.footer-links a:hover{text-decoration:underline}
+.footer-bottom{padding-top:20px;font-size:13px;color:#C9C1B5}
+.footer-bottom p{margin:0 0 6px}
+.footer-bottom a{color:#EDE7DE}
+.ad-note{display:inline-block;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:6px 10px;color:#EDE7DE}
+
+/* 案B：木の面を増やす（区切り線を木目の帯に、メーカー欄を明るい木の色に） */
+html[data-direction="natural"] .site-header{border-bottom:4px solid var(--wood)}
+html[data-direction="natural"] .makers{background:#EDE0CC;border-color:var(--greige-deep)}
+html[data-direction="natural"] .maker-grid a{background:var(--surface)}
+html[data-direction="natural"] .guide-box{background:repeating-linear-gradient(90deg,#E3D2B8 0 2px,#E8D9C2 2px 9px)}
+html[data-direction="natural"] .site-footer{background:#3B2E22}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<!-- モックアップ用：方向性の切替（本番には出さない） -->
+<div class="mock-switch" role="region" aria-label="デザイン案の切替（モックアップ用）">
+  <div class="container">
+    <span>デザイン案の切替（モックアップ用）</span>
+    <button type="button" data-set="living" aria-pressed="true">案A 温かみのあるリビング</button>
+    <button type="button" data-set="natural" aria-pressed="false">案B ナチュラル木目</button>
+    <button type="button" data-set="office" aria-pressed="false">案C モダンオフィス</button>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="TV FIT トップへ">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg>
+      </span>
+      <span><span class="brand-name">TV FIT<b>.</b></span><span class="brand-sub">テレビスタンド・壁掛け金具の適合検索</span></span>
+    </a>
+    <nav class="global-nav" aria-label="メインメニュー">
+      <a href="#makers">メーカーから探す</a>
+      <a href="/guides/vesa/">VESAの確認方法</a>
+      <a href="/about/">このサイトについて</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ========== ファーストビュー ========== -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Find your TV’s perfect fit</p>
+        <h1 id="hero-title">テレビスタンド選びを、<br>もっと確かに。</h1>
+        <p class="hero-lead">型番から、ぴったり合うスタンド・壁掛け金具がわかります。<span class="pc-only"><br>すっきり整ったテレビまわりを、迷わずに。</span></p>
+
+        <div class="first-step">
+          <p class="first-step-title">まずは、テレビの<em>メーカー</em>を選ぶ。</p>
+          <p>次のページで型番を選ぶと、対応するスタンド・壁掛け金具を確認できます。</p>
+          <a class="cta" href="#makers">メーカーを選ぶ
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+          </a>
+          <ol class="steps" aria-label="探し方の3ステップ">
+            <li class="is-current"><span>1</span>メーカー</li>
+            <li><span>2</span>型番</li>
+            <li><span>3</span>対応情報</li>
+          </ol>
+        </div>
+        <a class="help-link" href="#guide">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>
+          型番やVESAの確認方法がわからないときは
+        </a>
+      </div>
+
+      <div class="hero-visual">
+        <!--
+          PHOTO：メインビジュアル（リビング）
+          ・シーン：休日の午後、自然光の入るリビング。ソファの後ろ（斜め後方 30〜45°）から、
+            床置きのテレビスタンドに設置した 55〜65 型のテレビを見る構図。
+          ・写すもの：オーク系の床、グレージュ／白の壁、布張りのソファの背もたれ（手前・ぼかし）、
+            観葉植物かラグを1点。スタンドの支柱と足元が見えること（＝配線がすっきり隠れている状態）。
+          ・避けるもの：画面に映った番組やロゴ、人物の顔、生活感の強い小物、テレビ台の上の散らかり。
+          ・トーン：やや暖色、明るめ・低コントラスト。左上〜右上に余白（スマホでは上下を切っても成立する横長）。
+          ・案C（オフィス）のときは「会議室の壁掛けテレビ」の写真に差し替える（下のシーン2と同じ考え方）。
+          ・サイズ目安：1600×1200px 以上（4:3）、スマホ用に 16:8 でトリミング確認。alt は「スタンドに設置したテレビのあるリビング」。
+        -->
+        <figure class="photo" style="margin:0">
+          <span class="photo-note">写真差し替え：リビングのスタンド設置</span>
+          <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="スタンドに設置したテレビのあるリビング（イメージ）">
+            <rect width="400" height="300" fill="var(--ill-wall)"/>
+            <rect x="0" y="0" width="120" height="210" fill="var(--ill-wall2)"/>
+            <rect x="300" y="20" width="70" height="120" rx="4" fill="var(--ill-light)" opacity=".7"/>
+            <rect y="210" width="400" height="90" fill="var(--ill-floor)"/>
+            <g stroke="var(--ill-floor2)" stroke-width="1" opacity=".6"><path d="M0 230H400M0 252H400M0 276H400"/></g>
+            <!-- テレビ＋スタンド -->
+            <rect x="196" y="196" width="8" height="40" fill="#5B544B"/>
+            <rect x="170" y="232" width="60" height="6" rx="3" fill="#4A443D"/>
+            <rect x="128" y="104" width="144" height="86" rx="3" fill="var(--ill-tv)"/>
+            <rect x="132" y="108" width="136" height="78" rx="1" fill="var(--ill-screen)"/>
+            <path d="M132 108l60 0-40 78h-20z" fill="#fff" opacity=".06"/>
+            <!-- 植物 -->
+            <rect x="322" y="200" width="22" height="26" rx="3" fill="var(--wood)"/>
+            <ellipse cx="333" cy="178" rx="20" ry="30" fill="var(--ill-plant)"/>
+            <!-- ソファ（手前） -->
+            <rect x="-10" y="236" width="230" height="80" rx="22" fill="var(--ill-sofa)"/>
+            <rect x="-10" y="262" width="230" height="60" rx="10" fill="var(--ill-sofa2)"/>
+          </svg>
+        </figure>
+        <div class="vesa-card" aria-hidden="true">
+          <svg viewBox="0 0 200 120" width="100%">
+            <rect x="30" y="10" width="140" height="92" rx="6" fill="var(--greige)" stroke="var(--greige-deep)"/>
+            <g fill="var(--surface)" stroke="var(--wood-deep)" stroke-width="2">
+              <circle cx="70" cy="36" r="5"/><circle cx="130" cy="36" r="5"/><circle cx="70" cy="76" r="5"/><circle cx="130" cy="76" r="5"/>
+            </g>
+            <g stroke="var(--accent)" stroke-width="1.5" fill="none"><path d="M70 22H130M70 18v8M130 18v8"/><path d="M182 36V76M178 36h8M178 76h8"/></g>
+            <text x="100" y="17" text-anchor="middle" font-size="10" fill="var(--accent)">横の間隔</text>
+          </svg>
+          <p><strong>VESA</strong>：テレビ背面の取付穴の間隔。これが合うかで付けられるかが決まります。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== STEP 1：メーカー選択 ========== -->
+  <section class="section makers" id="makers" aria-labelledby="makers-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="step-badge"><span>STEP 1/3</span>メーカーを選ぶ</p>
+          <h2 id="makers-title">テレビのメーカーを<br>選んでください</h2>
+          <p class="section-lead">メーカーを押すと、型番の一覧に進みます。</p>
+        </div>
+      </div>
+      <ul class="maker-grid">
+        <li><a href="/sony/"><span class="maker-name">SONY</span><span class="maker-sub">型番一覧へ</span></a></li>
+        <li><a href="/panasonic/"><span class="maker-name">Panasonic</span><span class="maker-sub">型番一覧へ</span></a></li>
+        <li><a href="/sharp/"><span class="maker-name">SHARP</span><span class="maker-sub">型番一覧へ</span></a></li>
+        <li><a href="/tvs-regza/"><span class="maker-name">TVS REGZA</span><span class="maker-sub">型番一覧へ</span></a></li>
+        <li><a href="/lg/"><span class="maker-name">LG</span><span class="maker-sub">型番一覧へ</span></a></li>
+        <li><a href="/hisense/"><span class="maker-name">Hisense</span><span class="maker-sub">型番一覧へ</span></a></li>
+        <li><a href="/tcl/"><span class="maker-name">TCL</span><span class="maker-sub">型番一覧へ</span></a></li>
+        <li class="unknown"><a href="#guide"><span class="maker-name">メーカー・型番が<br>わからない</span><span class="maker-sub">確認方法へ</span></a></li>
+      </ul>
+      <p class="maker-hint">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex:none;margin-top:3px"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v5h1"/></svg>
+        メーカー名は、テレビ本体の前面のロゴや、背面のラベルで確認できます。
+      </p>
+    </div>
+  </section>
+
+  <!-- ========== 型番・VESA の確認方法 ========== -->
+  <section class="section" id="guide" aria-labelledby="guide-title">
+    <div class="container">
+      <div class="guide-box">
+        <div>
+          <p class="eyebrow">Before you choose</p>
+          <h2 id="guide-title">型番やVESAの確認方法が<br>わからないときは</h2>
+          <p class="section-lead">2か所を見るだけで、必要な情報がそろいます。</p>
+          <ol class="guide-points">
+            <li><span class="num">1</span><span><b>型番：テレビ背面のラベル</b><small>「K-65XR80M2」のような英数字です。リモコンの設定画面や取扱説明書でも確認できます。</small></span></li>
+            <li><span class="num">2</span><span><b>VESA：背面の取付穴の間隔</b><small>4つのネジ穴の「横×縦」の間隔（例：300×300mm）。型番がわかれば、当サイトで自動で照合します。</small></span></li>
+          </ol>
+          <a class="button-outline" href="/guides/vesa/">確認方法を見る
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+        <figure class="vesa-figure" style="margin:0">
+          <svg viewBox="0 0 320 220" role="img" aria-label="テレビ背面の取付穴（VESA）の横と縦の間隔の図">
+            <rect x="40" y="20" width="240" height="160" rx="10" fill="var(--greige)" stroke="var(--greige-deep)" stroke-width="2"/>
+            <rect x="120" y="150" width="80" height="14" rx="3" fill="var(--greige-deep)"/>
+            <g fill="var(--surface)" stroke="var(--wood-deep)" stroke-width="3">
+              <circle cx="110" cy="62" r="8"/><circle cx="210" cy="62" r="8"/><circle cx="110" cy="132" r="8"/><circle cx="210" cy="132" r="8"/>
+            </g>
+            <g stroke="var(--accent)" stroke-width="2" fill="none">
+              <path d="M110 40H210M110 33v14M210 33v14"/>
+              <path d="M300 62V132M293 62h14M293 132h14"/>
+            </g>
+            <text x="160" y="32" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent)">横の間隔</text>
+            <text x="306" y="204" text-anchor="end" font-size="14" font-weight="700" fill="var(--accent)">縦の間隔</text>
+            <text x="160" y="104" text-anchor="middle" font-size="13" fill="var(--ink-soft)">テレビ背面のイメージ</text>
+          </svg>
+          <figcaption>テレビの背面にある4つのネジ穴の間隔が、スタンドや金具の対応VESAと同じなら取り付けられます（重さ・サイズの条件もあります）。</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 暮らしのシーン ========== -->
+  <section class="section" aria-labelledby="scenes-title" style="padding-top:8px">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Scenes</p>
+          <h2 id="scenes-title">テレビまわりが整うと、部屋がひろくなる。</h2>
+        </div>
+      </div>
+      <div class="scenes-grid">
+        <!--
+          PHOTO：シーン1（リビング × スタンド）
+          ・正面〜やや斜めから、壁際に寄せたテレビスタンドの全体。テレビ下の床が見え、配線が支柱に収まっている。
+          ・ローテーブルやテレビ台が無く、床の余白で「すっきり」が伝わる構図。窓の光が横から入ると温かみが出る。
+          ・3:2、1200×800px 以上。alt「壁際のテレビスタンドで床まわりがすっきりしたリビング」。
+        -->
+        <figure class="scene">
+          <div class="photo">
+            <span class="photo-note">写真差し替え：リビング × スタンド</span>
+            <svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <rect width="300" height="200" fill="var(--ill-wall)"/>
+              <rect x="210" y="16" width="70" height="100" rx="3" fill="var(--ill-light)" opacity=".75"/>
+              <rect y="150" width="300" height="50" fill="var(--ill-floor)"/>
+              <rect x="100" y="120" width="6" height="34" fill="#5B544B"/><rect x="82" y="152" width="42" height="5" rx="2" fill="#4A443D"/>
+              <rect x="52" y="64" width="102" height="60" rx="2" fill="var(--ill-tv)"/><rect x="55" y="67" width="96" height="54" fill="var(--ill-screen)"/>
+              <ellipse cx="240" cy="160" rx="50" ry="8" fill="var(--ill-sofa2)" opacity=".7"/>
+              <rect x="190" y="132" width="16" height="22" rx="2" fill="var(--wood)"/><ellipse cx="198" cy="116" rx="14" ry="22" fill="var(--ill-plant)"/>
+            </svg>
+          </div>
+          <figcaption><h3>リビングに、スタンドで。</h3><p>テレビ台いらずで、掃除もしやすい足元に。高さを合わせれば、ソファからの見やすさも変わります。</p></figcaption>
+        </figure>
+        <!--
+          PHOTO：シーン2（オフィス・会議室 × 壁掛け）
+          ・会議室の短辺の壁に 65〜75 型を壁掛け。手前に木天板のテーブルと椅子 2〜3 脚（人物なし、または後ろ姿のみ）。
+          ・壁はグレージュかライトグレー、照明はやや白め。金具が見えない真横ではなく、斜め 20° 程度で薄さが伝わる角度。
+          ・画面は消灯か無地のグラフィック（実在のアプリ画面・ロゴは避ける）。
+          ・3:2、1200×800px 以上。alt「会議室の壁に掛けた大型テレビ」。
+        -->
+        <figure class="scene">
+          <div class="photo">
+            <span class="photo-note">写真差し替え：会議室 × 壁掛け</span>
+            <svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <rect width="300" height="200" fill="#DCDAD5"/>
+              <rect y="160" width="300" height="40" fill="#9A9187"/>
+              <rect x="88" y="34" width="124" height="72" rx="2" fill="var(--ill-tv)"/><rect x="91" y="37" width="118" height="66" fill="#3E5063"/>
+              <rect x="40" y="128" width="220" height="10" rx="3" fill="var(--wood)"/>
+              <rect x="56" y="138" width="6" height="30" fill="#6E655B"/><rect x="238" y="138" width="6" height="30" fill="#6E655B"/>
+              <rect x="70" y="112" width="34" height="40" rx="6" fill="#4A4F57"/><rect x="196" y="112" width="34" height="40" rx="6" fill="#4A4F57"/>
+            </svg>
+          </div>
+          <figcaption><h3>会議室に、壁掛けで。</h3><p>画面の位置を決めて固定すれば、机の上も配線もすっきり。大画面でも圧迫感を抑えられます。</p></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 根拠・方針（正確さを伝える） ========== -->
+  <section class="section" aria-labelledby="trust-title" style="padding-top:0">
+    <div class="container">
+      <h2 id="trust-title" class="visually-hidden">TV FIT の適合情報について</h2>
+      <ul class="trust">
+        <li><span class="icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg></span><b>メーカー公式の情報が根拠</b><p>テレビの仕様と、スタンドメーカーの適合表をもとに掲載しています。</p></li>
+        <li><span class="icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4 10-10"/></svg></span><b>確認の度合いを表示</b><p>「確認済み」と「仕様上の候補」を分けて、根拠と確認日も示します。</p></li>
+        <li><span class="icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></span><b>型番から3ステップ</b><p>メーカー、型番の順に選ぶだけ。専門用語を知らなくても探せます。</p></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-top">
+    <div>
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg></span>
+        <span><span class="brand-name">TV FIT<b style="color:#8DB6F2">.</b></span><span class="brand-sub">テレビスタンド・壁掛け金具の適合検索</span></span>
+      </a>
+      <p class="footer-desc">テレビとスタンドの、確かな接点を。<br>型番・仕様・根拠を確認して、納得できる一台選びへ。</p>
+    </div>
+    <nav class="footer-links" aria-label="フッターメニュー">
+      <a href="/guides/vesa/">VESAの確認方法</a>
+      <a href="/about/">運営方針・適合情報について</a>
+      <a href="/privacy/">プライバシーポリシー</a>
+    </nav>
+  </div>
+  <div class="container footer-bottom">
+    <p class="ad-note">広告：購入先リンクにはアフィリエイトリンクを使用する場合があります。</p>
+    <p style="margin-top:12px"><a href="https://developer.yahoo.co.jp/sitemap/" target="_blank" rel="noopener">Web Services by Yahoo! JAPAN</a> ／ <a href="https://developers.rakuten.com/" target="_blank" rel="noopener">Supported by Rakuten Developers</a></p>
+    <p>© 2026 TV FIT</p>
+  </div>
+</footer>
+
+<script>
+  // モックアップ用：方向性の切替
+  document.querySelectorAll('.mock-switch button').forEach(function (button) {
+    button.addEventListener('click', function () {
+      document.documentElement.dataset.direction = button.dataset.set;
+      document.querySelectorAll('.mock-switch button').forEach(function (b) { b.setAttribute('aria-pressed', String(b === button)); });
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "tv-fit-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 4321
+    },
+    {
+      "name": "dashboard-harness",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "C:/Users/yukih/AppData/Local/Temp/claude/72c4ceda451f7828/62299baa-1ebd-4f75-972d-cf211a918562/scratchpad/harness/server.mjs"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "dashboard-preview",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "C:/Users/yukih/AppData/Local/Temp/claude/s/769435650494/scratchpad/preview/server.mjs"
+      ],
+      "port": 8766
+    }
+  ]
+}
