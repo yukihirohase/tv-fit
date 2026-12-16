@@ -165,3 +165,34 @@ export function manufacturerSummary(name: string, televisions: readonly Televisi
   const facts = [sizes, vesa].filter((part): part is string => part !== null);
   return `TV FITでは${name}のテレビ${televisions.length}機種を掲載しています${facts.length ? `。${facts.join('、')}です` : ''}。型番を選ぶと、対応するテレビスタンド・壁掛け金具と適合の根拠を確認できます。`;
 }
+
+/** 型番の数字の部分に画面サイズ（インチ）が含まれるか。 */
+const modelHasInches = (tv: Television) => tv.screen_inches !== null
+  && new RegExp(`(?<!\\d)${Math.round(tv.screen_inches)}(?!\\d)`).test(tv.model);
+
+/**
+ * メーカーページのよくある質問（「〇〇 テレビ 型番 一覧」「型番 調べ方」で探す人向け）。
+ * 型番の確認場所はサイト共通の説明（vesaFaq）と同じ内容。型番と画面サイズの関係は、
+ * 掲載している全機種で確かめられたときだけ書く（推測で一般化しない）。
+ */
+export function manufacturerFaq(name: string, televisions: readonly Television[]): FaqItem[] {
+  const items: FaqItem[] = [{
+    question: `${name}のテレビの型番はどこで確認できますか？`,
+    answer: 'テレビ背面のラベルに記載されています。リモコンで開ける設定画面や取扱説明書でも確認できます。同じシリーズでも末尾の記号で別の機種になるため、末尾の記号まで一致しているか確認してください。',
+  }];
+  const sized = televisions.filter(tv => tv.screen_inches !== null);
+  if (sized.length >= 3 && sized.every(modelHasInches)) {
+    const sample = [...sized].sort((a, b) => a.model.localeCompare(b.model, 'ja', { numeric: true }))[0]!;
+    items.push({
+      question: `${name}のテレビの型番の数字は何を表していますか？`,
+      answer: `TV FITに掲載している${name}のテレビ${sized.length}機種では、型番に含まれる数字が画面サイズ（型）と一致しています（例：${sample.model}は${sample.screen_inches}型）。数字以外の部分が違うと別の機種になるため、スタンドの適合は型番全体で確認してください。`,
+    });
+  }
+  if (televisions.length > 0) {
+    items.push({
+      question: `${name}のテレビに合うテレビスタンド・壁掛け金具の探し方は？`,
+      answer: 'この一覧から正式な型番を選ぶと、その型番のVESA（背面の取付穴の間隔）・本体重量と、対応するテレビスタンド・壁掛け金具を確認できます。メーカー等が個別に確認した「確認済み」と、VESAと耐荷重などの仕様が合う「仕様上適合」を区別して表示しています。',
+    });
+  }
+  return items;
+}

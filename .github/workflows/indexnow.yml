@@ -1,0 +1,47 @@
+name: IndexNow
+
+# 本番の sitemap.xml を読み、新しく公開・更新したページを IndexNow（Bing など）に知らせる。
+# Bing の索引は ChatGPT 検索・Microsoft Copilot の回答元にもなる。
+# - 毎日 7:30（日本時間）：前夜〜朝のマージ・データ更新が本番に反映された後
+# - Actions 画面の「Run workflow」から手動実行（all にチェックで全URLを送り直す）
+# 前回送った内容は Actions のキャッシュに置き、増えた・更新したURLだけを送る。
+
+on:
+  schedule:
+    - cron: '30 22 * * *'
+  workflow_dispatch:
+    inputs:
+      all:
+        description: '全URLを送り直す'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: 前回送った内容を読む
+        uses: actions/cache/restore@v4
+        with:
+          path: indexnow-state.tsv
+          key: indexnow-state-${{ github.run_id }}
+          restore-keys: indexnow-state-
+      - name: IndexNow に送る
+        run: node scripts/indexnow.mjs --state indexnow-state.tsv ${{ inputs.all && '--all' || '' }}
+      - name: 送った内容を保存する
+        uses: actions/cache/save@v4
+        with:
+          path: indexnow-state.tsv
+          key: indexnow-state-${{ github.run_id }}

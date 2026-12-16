@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { resolve } from 'node:path';
 import { loadCatalog } from '../src/lib/csv';
-import { manufacturerSummary, modelFaq, modelSummary, standFaq, standSummaryText } from '../src/lib/page-answers';
+import { manufacturerFaq, manufacturerSummary, modelFaq, modelSummary, standFaq, standSummaryText } from '../src/lib/page-answers';
 import { llmsFullTxt, llmsTxt } from '../src/lib/sitemap';
 import { organizationNode, pageGraph } from '../src/lib/structured-data';
 
@@ -49,6 +49,15 @@ describe('stand and manufacturer answers', () => {
     expect(text).toContain('画面サイズは43〜65型');
     expect(text).toContain('300×300mm（2機種）');
     expect(manufacturerSummary('SONY', [])).toBeNull();
+  });
+
+  it('explains model numbers only when every listed model contains its screen size', () => {
+    const models = [{ ...tv, id: 'a', model: 'KJ-55X81L', screen_inches: 55 }, { ...tv, id: 'b', model: 'KJ-65X81L', screen_inches: 65 }, { ...tv, id: 'c', model: 'KJ-43X81L', screen_inches: 43 }];
+    const faq = manufacturerFaq('SONY', models);
+    expect(faq[0]!.question).toBe('SONYのテレビの型番はどこで確認できますか？');
+    expect(faq.find(item => item.question.includes('数字'))?.answer).toContain('3機種では、型番に含まれる数字が画面サイズ（型）と一致しています（例：KJ-43X81Lは43型）');
+    expect(manufacturerFaq('SONY', [...models, { ...tv, id: 'd', model: 'XRJ-A80L', screen_inches: 77 }]).some(item => item.question.includes('数字'))).toBe(false);
+    expect(manufacturerFaq('SONY', [])).toHaveLength(1);
   });
 });
 

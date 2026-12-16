@@ -2,7 +2,7 @@ import { loadCatalog } from '../src/lib/csv';
 import { describe, expect, it } from 'vitest';
 import { resolve } from 'node:path';
 import { type Catalog, type Television } from '../src/lib/data';
-import { commonManufacturers, getManufacturers, isIndexableManufacturer, manufacturerPath } from '../src/lib/manufacturers';
+import { commonManufacturers, getManufacturers, isIndexableManufacturer, manufacturerLabel, manufacturerPath } from '../src/lib/manufacturers';
 
 const fixtures = loadCatalog(resolve('fixtures/catalog'), { allowFixtures: true });
 const firstFixture = fixtures.televisions[0]!;
@@ -68,5 +68,13 @@ describe('manufacturer navigation', () => {
     const manufacturer = getManufacturers(catalog.televisions).find(item => item.name === television.manufacturer)!;
     expect(isIndexableManufacturer(manufacturer, catalog)).toBe(true);
     expect(isIndexableManufacturer(manufacturer, { ...catalog, compatibility: [] })).toBe(false);
+  });
+});
+
+describe('manufacturerLabel', () => {
+  it('adds the Japanese name people search with', () => {
+    expect(manufacturerLabel('SONY')).toBe('SONY（ソニー）');
+    expect(manufacturerLabel('TVS REGZA')).toBe('TVS REGZA（レグザ・旧東芝）');
+    expect(manufacturerLabel('TCL')).toBe('TCL');
   });
 });
