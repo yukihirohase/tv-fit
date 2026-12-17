@@ -50,10 +50,14 @@ describe('related models', () => {
 
   it('groups every published model of the real data into a series', () => {
     const real = loadCatalog(resolve('data')).televisions;
-    expect(real.every(item => seriesKey(item) !== null)).toBe(true);
+    // テレビの型番は画面サイズの数字を含む。ディスプレイ（EIZO EV2740X など）は型番にサイズが無いのでシリーズを作らない
+    const tvMakers = new Set(['SONY', 'Panasonic', 'SHARP', 'TVS REGZA', 'LG', 'Hisense', 'TCL']);
+    const tvs = real.filter(item => tvMakers.has(item.manufacturer));
+    expect(tvs.every(item => seriesKey(item) !== null)).toBe(true);
     // 同じシリーズに同じサイズが2つ入らない（シリーズの判定が粗すぎないこと）
     const seen = new Set<string>();
     for (const item of real) {
+      if (seriesKey(item) === null) continue;
       const key = `${seriesKey(item)}|${item.screen_inches}`;
       expect(seen.has(key), `${item.manufacturer} ${item.model}`).toBe(false);
       seen.add(key);
