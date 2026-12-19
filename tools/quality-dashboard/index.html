@@ -350,11 +350,11 @@ button.link { border: 0; background: none; color: var(--accent); padding: 0; fon
       </div>
     </div>
     <nav class="views" role="tablist" aria-label="画面">
-      <a href="#data" id="tab-data" role="tab" aria-controls="view-data"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h7M3 8h7M3 12h4.5"/><path d="M10.5 11.8l1.6 1.6 2.6-3.2"/></svg>データ点検</a>
-      <a href="#automation" id="tab-automation" role="tab" aria-controls="view-automation"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.6 2.4v2.8h-2.8"/></svg>自動化</a>
-      <a href="#search" id="tab-search" role="tab" aria-controls="view-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4 14 14"/></svg>検索流入</a>
-      <a href="#traffic" id="tab-traffic" role="tab" aria-controls="view-traffic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13.5h12"/><path d="M3 10.5l3-3.8 3 2.4 4.5-5.6"/></svg>アクセス</a>
       <a href="#revenue" id="tab-revenue" role="tab" aria-controls="view-revenue"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M5.8 4.9 8 7.9l2.2-3M5.6 8.6h4.8M5.6 10.6h4.8M8 7.9V12.3"/></svg>報酬</a>
+      <a href="#traffic" id="tab-traffic" role="tab" aria-controls="view-traffic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13.5h12"/><path d="M3 10.5l3-3.8 3 2.4 4.5-5.6"/></svg>アクセス</a>
+      <a href="#search" id="tab-search" role="tab" aria-controls="view-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4 14 14"/></svg>検索流入</a>
+      <a href="#automation" id="tab-automation" role="tab" aria-controls="view-automation"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.6 2.4v2.8h-2.8"/></svg>自動化</a>
+      <a href="#data" id="tab-data" role="tab" aria-controls="view-data"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h7M3 8h7M3 12h4.5"/><path d="M10.5 11.8l1.6 1.6 2.6-3.2"/></svg>データ点検</a>
     </nav>
     <section class="pulse" id="pulse" aria-label="いまの状況（押すとそのタブを開く）"></section>
   </header>
@@ -1423,9 +1423,9 @@ async function boot() {
   }
 }
 /* ---------- 画面の切り替え ---------- */
-const VIEWS = ['data', 'automation', 'search', 'traffic', 'revenue'];
+const VIEWS = ['revenue', 'traffic', 'search', 'automation', 'data'];
 function showView(name) {
-  if (!VIEWS.includes(name)) name = 'data';
+  if (!VIEWS.includes(name)) name = VIEWS[0];
   for (const v of VIEWS) {
     $('view-' + v).hidden = v !== name;
     const tab = $('tab-' + v);
@@ -3120,7 +3120,7 @@ function renderPulse() {
       out.push(card('revenue', '', '今月の報酬', `${fmtYen(a.reward)}${b.orders || b.rejected ? deltaPct(a.reward, b.reward) : ''}`, `確定 <b>${fmtYen(a.ok)}</b>・保留 <b>${fmtYen(a.pending)}</b>・注文 <b>${fmtN(a.orders)}</b>件`));
     } else out.push(card('revenue', '', '今月の報酬', '—', d ? 'データがまだありません' : '読み込み中…'));
   } catch { out.push(card('revenue', '', '今月の報酬', '—', '')); }
-  el.innerHTML = out.join('');
+  el.innerHTML = out.reverse().join(''); // タブと同じ並び（報酬が先頭）
   markPulse();
 }
 function markPulse() {
