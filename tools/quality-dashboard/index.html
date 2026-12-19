@@ -722,6 +722,7 @@ button.link { border: 0; background: none; color: var(--accent); padding: 0; fon
       <section class="panel" aria-labelledby="vc-trend-h">
         <div class="panel-head">
           <h2 id="vc-trend-h">月別の報酬</h2>
+          <div class="seg" id="vc-grain" role="group" aria-label="グラフの単位"><button type="button" data-v="month">月別</button><button type="button" data-v="day">直近28日</button></div>
           <span class="legend"><span><i class="ok"></i>確定（承認・請求済み）</span><span><i class="pend"></i>未確定（保留）</span></span>
         </div>
         <div class="chart" id="vc-chart" style="min-height:120px"></div>
@@ -2263,7 +2264,7 @@ function wireGa() {
    DB の analytics コレクションに Claude が書き込む文書（tools/analytics/fetch-valuecommerce.mjs）：
    vc_meta（取得日時・期間・件数）、vc_orders（注文別。TSV、cols に列名。注文日の新しい順）。
    status は pending（保留）・approved（承認）・billed（請求済み）・rejected（否認）。 */
-const VC = { period: 'm0', status: '', q: '', shown: 100, rows: null, sel: null };
+const VC = { period: 'm0', grain: 'month', status: '', q: '', shown: 100, rows: null, sel: null };
 const VC_NUM = new Set(['quantity', 'sales', 'reward', 'reward_net', 'deadline_days']);
 const VC_STATUS = {
   pending: ['保留', 'warn', '未確定。広告主の承認を待っています'],
@@ -2331,11 +2332,15 @@ function renderVcKpis(w, a, b) {
 }
 
 function drawVcMonths(el, w) {
-  const rows = vcRows(), cm = ym(SC.docs.vc_meta.through);
-  const months = []; for (let i = 11; i >= 0; i--) months.push(addMonth(cm, -i));
+  // 単位：月別（直近12か月）か日別（直近28日）。VC.grain で切り替える。変数名は months のままで、日別のときは日付が入る
+  const rows = vcRows(), through = String(SC.docs.vc_meta.through).slice(0, 10), cm = ym(through), day = VC.grain === 'day';
+  const dayAdd = (s, k) => new Date(Date.parse(s + 'T00:00:00Z') + k * 86400000).toISOString().slice(0, 10);
+  const months = [];
+  if (day) for (let i = 27; i >= 0; i--) months.push(dayAdd(through, -i));
+  else for (let i = 11; i >= 0; i--) months.push(addMonth(cm, -i));
   const by = new Map(months.map(m => [m, { ok: 0, pending: 0, orders: 0, rejected: 0 }]));
   for (const r of rows) {
-    const g = by.get(ym(r.order_date)); if (!g) continue;
+    const g = by.get(day ? String(r.order_date).slice(0, 10) : ym(r.order_date)); if (!g) continue;
     if (r.status === 'rejected') { g.rejected++; continue; }
     g.orders++; if (vcOk(r)) g.ok += r.reward; else g.pending += r.reward;
   }
@@ -2344,24 +2349,24 @@ function drawVcMonths(el, w) {
   const max = niceMax(Math.max(100, ...vals.map(v => v.ok + v.pending)));
   const y = v => T + (H - T - B) * (1 - v / max);
   const ticks = [0, max / 2, max].map(t => `<line class="ch-grid" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"></line><text class="ch-axis" x="${L - 6}" y="${y(t) + 4}" text-anchor="end">¥${t.toLocaleString('ja-JP')}</text>`).join('');
-  const sel = new Set(w.months);
+  const sel = new Set(day ? months.filter(m => m >= w.from && m <= w.to) : w.months);
   const bars = vals.map((v, i) => {
     const x = L + i * bw, pad = Math.min(8, bw * 0.2), bx = x + pad, bW = bw - pad * 2;
     const hOk = y(0) - y(v.ok), hP = y(0) - y(v.pending);
-    const m = months[i], lab = Number(m.slice(5, 7)) === 1 || i === 0 ? `${m.slice(2, 4)}/${Number(m.slice(5, 7))}` : `${Number(m.slice(5, 7))}`;
+    const m = months[i], lab = day ? ((n - 1 - i) % 7 === 0 ? md(m) : '') : Number(m.slice(5, 7)) === 1 || i === 0 ? `${m.slice(2, 4)}/${Number(m.slice(5, 7))}` : `${Number(m.slice(5, 7))}`;
     return `${sel.has(m) ? `<rect class="vc-bar-hl" x="${x}" y="${T - 12}" width="${bw}" height="${H - B - T + 12}"></rect>` : ''}
       <rect class="vc-bar-ok" x="${bx}" y="${y(v.ok)}" width="${bW}" height="${Math.max(0, hOk)}"></rect>
       <rect class="vc-bar-pend" x="${bx}" y="${y(v.ok) - hP}" width="${bW}" height="${Math.max(0, hP)}"></rect>
       ${v.ok + v.pending > 0 && bw > 34 ? `<text class="vc-total" x="${x + bw / 2}" y="${y(v.ok + v.pending) - 4}" text-anchor="middle">${(v.ok + v.pending).toLocaleString('ja-JP')}</text>` : ''}
       <text class="ch-axis" x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${lab}</text>`;
   }).join('');
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="月別の報酬（${ymLabel(months[0])}〜${ymLabel(cm)}、確定と未確定の積み上げ）">${ticks}${bars}<rect class="ch-hit" x="${L}" y="0" width="${W - L - R}" height="${H}"></rect></svg><div class="tip" hidden></div>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${day ? `日別の報酬（${md(months[0])}〜${md(through)}` : `月別の報酬（${ymLabel(months[0])}〜${ymLabel(cm)}`}、確定と未確定の積み上げ）">${ticks}${bars}<rect class="ch-hit" x="${L}" y="0" width="${W - L - R}" height="${H}"></rect></svg><div class="tip" hidden></div>`;
   const svg = el.querySelector('svg'), tip = el.querySelector('.tip'), hit = svg.querySelector('.ch-hit');
   const move = e => {
     const r = svg.getBoundingClientRect(), sx = (e.clientX - r.left) * W / r.width;
     const i = Math.max(0, Math.min(n - 1, Math.floor((sx - L) / bw))), v = vals[i];
     tip.textContent = '';
-    const t = document.createElement('div'); t.innerHTML = `${ymLabel(months[i])} <b>${fmtYen(v.ok + v.pending)}</b>`;
+    const t = document.createElement('div'); t.innerHTML = `${day ? md(months[i]) : ymLabel(months[i])} <b>${fmtYen(v.ok + v.pending)}</b>`;
     const d = document.createElement('div'); d.className = 'muted'; d.innerHTML = `確定 <b>${fmtYen(v.ok)}</b>・保留 <b>${fmtYen(v.pending)}</b>`;
     const c = document.createElement('div'); c.className = 'muted'; c.textContent = `注文 ${v.orders} 件${v.rejected ? `・否認 ${v.rejected} 件` : ''}`;
     tip.append(t, d, c); tip.hidden = false;
@@ -2441,6 +2446,8 @@ function renderVc() {
   $('vc-source').innerHTML = `<span>期間 <b class="mono">${esc(md(w.from))}〜${esc(md(w.to))}</b></span><span>比較 <b class="mono">${esc(md(w.pfrom))}〜${esc(md(w.pto))}</b></span><span>取得 <b class="mono">${esc(fmtTime(meta.fetched_at))}</b></span>`;
   $('vc-source').title = `バリューコマース 注文別レポートAPI・注文日で集計（${meta.from}〜${meta.through}、${meta.orders} 件）`;
   renderVcKpis(w, vcSum(cur), vcSum(prev));
+  for (const b of $('vc-grain').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === VC.grain));
+  $('vc-trend-h').textContent = VC.grain === 'day' ? '日別の報酬（直近28日）' : '月別の報酬';
   drawVcMonths($('vc-chart'), w);
   renderVcTables(cur);
   renderVcList(cur);
@@ -2448,6 +2455,7 @@ function renderVc() {
 
 function wireVc() {
   $('vc-period').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; VC.period = b.dataset.v; VC.shown = 100; renderVc(); });
+  $('vc-grain').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; VC.grain = b.dataset.v; renderVc(); });
   $('vc-status').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; VC.status = b.dataset.v; VC.shown = 100; renderVc(); });
   let t; $('vc-q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { VC.q = e.target.value; VC.shown = 100; renderVc(); }, 200); });
   $('vc-more').addEventListener('click', () => { VC.shown += 200; renderVc(); });
