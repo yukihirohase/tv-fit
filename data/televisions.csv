@@ -149,14 +149,14 @@ regza-65z670s,TVS REGZA,65Z670S,65,19.9,400,400,https://www.regza.com/tv/lineup/
 regza-55z670s,TVS REGZA,55Z670S,55,14.4,400,200,https://www.regza.com/tv/lineup/z670s/spec,2026-12-04
 regza-50z670s,TVS REGZA,50Z670S,50,12.0,300,200,https://www.regza.com/tv/lineup/z670s/spec,2026-12-04
 regza-43z670s,TVS REGZA,43Z670S,43,9.4,300,300,https://www.regza.com/tv/lineup/z670s/spec,2026-12-04
-regza-100e770s,TVS REGZA,100E770S,100,54.1,800,400,https://www.regza.com/tv/lineup/e770s/spec,
-regza-85e770s,TVS REGZA,85E770S,85,39.5,600,400,https://www.regza.com/tv/lineup/e770s/spec,
+regza-100e770s,TVS REGZA,100E770S,100,54.1,800,400,https://www.regza.com/tv/lineup/e770s/spec,2026-11
+regza-85e770s,TVS REGZA,85E770S,85,39.5,600,400,https://www.regza.com/tv/lineup/e770s/spec,2026-11
 regza-75e770s,TVS REGZA,75E770S,75,27.8,600,400,https://www.regza.com/tv/lineup/e770s/spec,2026-06-26
 regza-65e770s,TVS REGZA,65E770S,65,20.4,400,400,https://www.regza.com/tv/lineup/e770s/spec,2026-06-26
 regza-55e770s,TVS REGZA,55E770S,55,15.4,400,200,https://www.regza.com/tv/lineup/e770s/spec,2026-06-26
-regza-50e770s,TVS REGZA,50E770S,50,12.0,300,200,https://www.regza.com/tv/lineup/e770s/spec,
-regza-43e770s,TVS REGZA,43E770S,43,8.9,300,300,https://www.regza.com/tv/lineup/e770s/spec,
-regza-98e670s,TVS REGZA,98E670S,98,49.1,600,400,https://www.regza.com/tv/lineup/e670s/spec,
+regza-50e770s,TVS REGZA,50E770S,50,12.0,300,200,https://www.regza.com/tv/lineup/e770s/spec,2026-11
+regza-43e770s,TVS REGZA,43E770S,43,8.9,300,300,https://www.regza.com/tv/lineup/e770s/spec,2026-11
+regza-98e670s,TVS REGZA,98E670S,98,49.1,600,400,https://www.regza.com/tv/lineup/e670s/spec,2026-11
 regza-85e350s,TVS REGZA,85E350S,85,27.6,500,400,https://www.regza.com/tv/lineup/e350s/spec,2026-07-31
 regza-75e350s,TVS REGZA,75E350S,75,20.2,200,300,https://www.regza.com/tv/lineup/e350s/spec,2026-07-31
 regza-65e350s,TVS REGZA,65E350S,65,13.8,400,200,https://www.regza.com/tv/lineup/e350s/spec,2026-07-31
@@ -546,10 +546,10 @@ regza-50z670n,TVS REGZA,50Z670N,50,15.2,300,300,https://www.regza.com/tv/lineup/
 regza-43z670n,TVS REGZA,43Z670N,43,10.9,200,200,https://www.regza.com/tv/lineup/z670n/spec,2024-05-17
 panasonic-tv-50w80a,Panasonic,TV-50W80A,50,11.0,200,200,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/003/088/400/000000003088400/TV-50W80A_%E4%BB%95%E6%A7%98%E6%9B%B8.pdf,2024-07-26
 panasonic-tv-43w80a,Panasonic,TV-43W80A,43,8.5,200,200,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/002/407/898/000000002407898/TV-43W80A_%E4%BB%95%E6%A7%98%E6%9B%B8.pdf,2024-07-26
-panasonic-tv-50g90b,Panasonic,TV-50G90B,50,11.0,200,200,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/004/704/996/000000004704996/%E4%BB%95%E6%A7%98%E6%9B%B8_TV-50G90B.pdf,
-panasonic-tv-43g90b,Panasonic,TV-43G90B,43,8.5,200,200,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/004/704/999/000000004704999/%E4%BB%95%E6%A7%98%E6%9B%B8_TV-43G90B.pdf,
-panasonic-tv-50g80b,Panasonic,TV-50G80B,50,9.0,300,300,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/004/704/944/000000004704944/%E4%BB%95%E6%A7%98%E6%9B%B8_TV-50G80B.pdf,
-panasonic-tv-43g80b,Panasonic,TV-43G80B,43,7.5,300,300,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/004/704/947/000000004704947/%E4%BB%95%E6%A7%98%E6%9B%B8_TV-43G80B.pdf,
+panasonic-tv-50g90b,Panasonic,TV-50G90B,50,11.0,200,200,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/004/704/996/000000004704996/%E4%BB%95%E6%A7%98%E6%9B%B8_TV-50G90B.pdf,2026-10
+panasonic-tv-43g90b,Panasonic,TV-43G90B,43,8.5,200,200,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/004/704/999/000000004704999/%E4%BB%95%E6%A7%98%E6%9B%B8_TV-43G90B.pdf,2026-10
+panasonic-tv-50g80b,Panasonic,TV-50G80B,50,9.0,300,300,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/004/704/944/000000004704944/%E4%BB%95%E6%A7%98%E6%9B%B8_TV-50G80B.pdf,2026-10
+panasonic-tv-43g80b,Panasonic,TV-43G80B,43,7.5,300,300,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/004/704/947/000000004704947/%E4%BB%95%E6%A7%98%E6%9B%B8_TV-43G80B.pdf,2026-10
 regza-85m550n,TVS REGZA,85M550N,85,36.0,600,400,https://www.regza.com/tv/lineup/m550n/spec,2024-11-29
 regza-85e350n,TVS REGZA,85E350N,85,36.0,600,400,https://www.regza.com/tv/lineup/e350n/spec,2025-02-01
 regza-75m550m,TVS REGZA,75M550M,75,25.9,400,400,https://www.regza.com/tv/lineup/m550m/spec,2023-10-20
@@ -605,3 +605,8 @@ regza-65e350m,TVS REGZA,65E350M,65,16.3,300,400,https://www.regza.com/tv/lineup/
 regza-55e350m,TVS REGZA,55E350M,55,12.3,200,300,https://www.regza.com/tv/lineup/e350m/spec,2023-11-10
 regza-50e350m,TVS REGZA,50E350M,50,10.8,200,300,https://www.regza.com/tv/lineup/e350m/spec,2023-11-10
 regza-43e350m,TVS REGZA,43E350M,43,7.4,200,300,https://www.regza.com/tv/lineup/e350m/spec,2023-11-10
+sony-fw-75bt31k,SONY,FW-75BT31K,75,30.6,300,300,https://www.sony.jp/bravia-biz/products/FW-BT31K/spec/,
+sony-fw-65bt31k,SONY,FW-65BT31K,65,21.0,300,300,https://www.sony.jp/bravia-biz/products/FW-BT31K/spec/,
+sony-fw-55bt31k,SONY,FW-55BT31K,55,15.5,300,300,https://www.sony.jp/bravia-biz/products/FW-BT31K/spec/,
+sony-fw-50bt31k,SONY,FW-50BT31K,50,12.2,200,200,https://www.sony.jp/bravia-biz/products/FW-BT31K/spec/,
+sony-fw-43bt31k,SONY,FW-43BT31K,43,9.8,200,200,https://www.sony.jp/bravia-biz/products/FW-BT31K/spec/,
