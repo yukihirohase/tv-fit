@@ -610,3 +610,11 @@ sony-fw-65bt31k,FW-65BT31K,1452,836,72,909,334,,,,,,,,https://www.sony.jp/bravia
 sony-fw-55bt31k,FW-55BT31K,1233,713,72,784,334,,,,,,,,https://www.sony.jp/bravia-biz/products/FW-BT31K/spec/,2026-12-23
 sony-fw-50bt31k,FW-50BT31K,1119,649,70,714,267,,,,,,,,https://www.sony.jp/bravia-biz/products/FW-BT31K/spec/,2026-12-23
 sony-fw-43bt31k,FW-43BT31K,964,563,69,629,266,,,,,,,,https://www.sony.jp/bravia-biz/products/FW-BT31K/spec/,2026-12-23
+hisense-75e60s,75E60S,1668,962,67,1005,298,,,,447,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 315+400+247mm から（https://www.hisense.co.jp/tv/e60s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e60s/d6.php,2026-12-24
+hisense-65e60s,65E60S,1445,837,67,878,298,,,,435,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 252+300+285mm から（https://www.hisense.co.jp/tv/e60s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e60s/d6.php,2026-12-24
+hisense-55e60s,55E60S,1226,715,67,756,298,,,,378,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 187+300+228mm から（https://www.hisense.co.jp/tv/e60s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e60s/d6.php,2026-12-24
+hisense-50e60s,50E60S,1110,649,67,688,247,,1040,347,331,,,VESA中心は寸法図の 168+300+181mm から（https://www.hisense.co.jp/tv/e60s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e60s/d6.php,2026-12-24
+hisense-43e60s,43E60S,957,560,74,612,238,,760,338,,,,VESA中心の高さは寸法図で上下の余白を判別できないため空欄（https://www.hisense.co.jp/tv/e60s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e60s/d6.php,2026-12-24
+hisense-75e55s,75E55S,1670,963,80,1000,298,,,,242,,,最小テレビ台天板サイズは複数の記載があるため空欄。VESA中心は寸法図の 571+300+92mm から（https://www.hisense.co.jp/tv/e55s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e55s/d5.php,2026-12-24
+hisense-65e55s,65E55S,1445,837,72,875,298,,1112,398,511,,,VESA中心は寸法図の 226+200+411mm から（https://www.hisense.co.jp/tv/e55s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e55s/d5.php,2026-12-24
+hisense-55e55s,55E55S,1228,715,73,752,298,,966,398,254,,,VESA中心は寸法図の 261+400+54mm から（https://www.hisense.co.jp/tv/e55s/assets/pdf/size.pdf）,https://www.hisense.co.jp/tv/e55s/d5.php,2026-12-24
