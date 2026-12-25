@@ -1,0 +1,20 @@
+---
+/**
+ * 型番検索のダイアログ。全ページに1つ置き、[data-model-search-open] のリンクから開く（src/scripts/model-search.ts）。
+ * JS が無いときは、開くリンクがそのままメーカー選択（/#manufacturers）へ移動する。
+ */
+import Icon from './Icon.astro';
+---
+<dialog class="model-search" data-model-search aria-labelledby="model-search-title">
+  <div class="model-search-head"><h2 id="model-search-title">テレビの型番で検索</h2><button type="button" class="model-search-close" data-model-search-close aria-label="検索を閉じる">閉じる</button></div>
+  <form role="search" data-model-search-form>
+    <label class="sr-only" for="model-search-input">テレビの型番</label>
+    <div class="model-search-field"><Icon name="search" size={20}/><input id="model-search-input" type="search" name="model" placeholder="例：55XR50、ソニー 65" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-describedby="model-search-status" data-model-search-input/></div>
+  </form>
+  <p id="model-search-status" class="model-search-status" role="status" data-model-search-status>型番の一部だけでも探せます。ハイフンや大文字・小文字の違いは問いません。</p>
+  <ul class="model-search-results" data-model-search-results hidden></ul>
+  <p class="model-search-links"><a href="/#manufacturers" data-model-search-close>メーカーの一覧から選ぶ</a><a href="/#guide" data-model-search-close>型番の調べ方</a></p>
+</dialog>
+<script>
+  import '../scripts/model-search';
+</script>

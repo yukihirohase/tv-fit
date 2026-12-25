@@ -8,13 +8,13 @@
 
 メーカー別一覧には、そのメーカーに属する登録済みのテレビだけを静的リンクとして表示します。JavaScript が無効でもメーカー選択・型番選択を利用できます。初期の 7 メーカーにはデータ未登録の案内を表示し、架空の型番は追加しません。空の一覧、またはインデックス可能な型番がない一覧は `noindex` としてサイトマップから除外します。
 
-型番一覧からの選択は既存の `tv_result_click` イベントとして計測します。型番検索ライブラリと検索コンポーネントは残していますが、現在の画面には検索欄を配置していないため `tv_search` は通常の導線では発火しません。
+型番一覧からの選択は既存の `tv_result_click` イベントとして計測します。全ページのヘッダーとトップから型番検索（`src/components/ModelSearch.astro`、索引は `/search-index.json`）を開けます。入力が落ち着いたときに `tv_search`（文字数・件数だけ。入力した文字は送らない）を、候補を選ぶと `tv_result_click` を計測します。
 
 | 工程 | 実装内容 | 主な変更ファイル | 検証対象・方法 |
 | --- | --- | --- | --- |
 | 1. プロジェクト構造 | Astro SSG、厳格な TypeScript、Tailwind Vite 統合、固定依存関係 | `package.json`, `package-lock.json`, `astro.config.mjs`, `tsconfig.json`, `src/styles/` | `npm run check` による Astro / TypeScript の検証 |
 | 2. CSV スキーマと検証 | Zod、数値・URL・日付、ID・適合ペア・参照整合性、正規化とルートの衝突、confirmed 根拠検証、本番への架空データ混入防止 | `src/lib/data.ts`, `src/lib/normalize.ts`, `scripts/validate-data.ts`, `data/`, `fixtures/`, `tests/data.test.ts` | データ検証テストと `npm run validate:data`。本番 CSV はテレビ・スタンド・適合とも 0 件 |
-| 3. メーカー選択と型番一覧 | トップのメーカー選択、メーカー別の静的型番一覧、正式型番へのリンク、データ未登録案内。既存 Fuse.js 検索処理は保持 | `src/pages/index.astro`, `src/lib/manufacturers.ts`, `src/pages/[manufacturer]/index.astro`, `src/components/ModelList.astro`, `tests/manufacturers.test.ts`, `tests/navigation.test.ts` | トップに型番入力欄がないこと、メーカーリンク先の生成、メーカー別の掲載範囲、空一覧・noindex、型番詳細への導線を検証 |
+| 3. メーカー選択と型番一覧 | トップのメーカー選択、メーカー別の静的型番一覧、正式型番へのリンク、データ未登録案内。型番検索は Fuse.js（`src/lib/search.ts`・`src/lib/model-search.ts`） | `src/pages/index.astro`, `src/lib/manufacturers.ts`, `src/pages/[manufacturer]/index.astro`, `src/components/ModelList.astro`, `tests/manufacturers.test.ts`, `tests/navigation.test.ts` | トップの型番検索ボタン、メーカーリンク先の生成、メーカー別の掲載範囲、空一覧・noindex、型番詳細への導線を検証 |
 | 4. 型番別ページ | `getStaticPaths()` による静的 HTML、仕様・根拠・確認日・注意事項、適合区分を別表示 | `src/pages/[manufacturer]/[model].astro`, `src/components/`, `tests/components.test.ts` | テスト専用の架空データを使用したページ描画・XSS・noindex テスト。本番に架空の型番ルートがないことを生成物検証 |
 | 5. 商品比較 | 商品・メーカー・タイプ・耐荷重・VESA・適合区分・公式情報・購入先を比較、最大 4 商品の選択、モバイルの横スクロール対応 | `src/components/`, `src/lib/comparison.ts`, `src/styles/`, `tests/comparison.test.ts`, `tests/components.test.ts` | 比較の選択上限・描画・リンク属性をテスト |
 | 6. SEO | 固有メタ、canonical、パンくず、実表示に合う JSON-LD、XML、robots、空一覧・情報不足・未設定環境の noindex、重複ページの手動除外 | `src/lib/seo.ts`, `src/lib/manufacturers.ts`, `src/config/indexing.ts`, `src/layouts/`, `src/pages/sitemap.xml.ts`, `src/pages/robots.txt.ts`, `tests/seo.test.ts` | SEO 単体テストと生成 HTML/XML/robots 検証。空のメーカー一覧がインデックス・サイトマップ対象外であることを確認 |
