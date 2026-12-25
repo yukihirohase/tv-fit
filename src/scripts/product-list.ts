@@ -22,6 +22,8 @@ function setupList(section: HTMLElement) {
   const toggle = section.querySelector<HTMLButtonElement>('[data-list-filter-toggle]');
   const toggleCount = section.querySelector<HTMLElement>('[data-list-filter-count]');
   const checks = (group: string) => [...section.querySelectorAll<HTMLInputElement>(`[data-list-group="${group}"] input[type="checkbox"]`)];
+  const checked = (group: string) => checks(group).filter(box => box.checked).map(box => box.value);
+  const allChecks = [...checks('makers'), ...checks('types'), ...checks('features')];
   const ranges: Range[] = [...section.querySelectorAll<HTMLElement>('[data-list-range]')].flatMap(field => {
     const low = field.querySelector<HTMLInputElement>('[data-list-range-low]');
     const high = field.querySelector<HTMLInputElement>('[data-list-range-high]');
@@ -31,7 +33,7 @@ function setupList(section: HTMLElement) {
   });
 
   const currentFilter = (): ListFilter => {
-    const filter: ListFilter = { price: null, size: null, types: checks('types').filter(box => box.checked).map(box => box.value), features: checks('features').filter(box => box.checked).map(box => box.value) };
+    const filter: ListFilter = { price: null, size: null, makers: checked('makers'), types: checked('types'), features: checked('features') };
     for (const range of ranges) {
       const low = Number(range.low.value);
       const high = Number(range.high.value);
@@ -52,7 +54,7 @@ function setupList(section: HTMLElement) {
       grid.append(card);
     }
     if (empty) empty.hidden = shown > 0;
-    const active = filter.types.length + filter.features.length + (filter.price ? 1 : 0) + (filter.size ? 1 : 0);
+    const active = filter.makers.length + filter.types.length + filter.features.length + (filter.price ? 1 : 0) + (filter.size ? 1 : 0);
     if (status) status.textContent = active ? `${cards.length}件中 ${shown}件を表示` : `${cards.length}件`;
     if (toggleCount) toggleCount.textContent = active ? `（${active}）` : '';
   };
@@ -70,10 +72,10 @@ function setupList(section: HTMLElement) {
     range.low.addEventListener('input', () => update(range.low));
     range.high.addEventListener('input', () => update(range.high));
   }
-  for (const box of [...checks('types'), ...checks('features')]) box.addEventListener('change', render);
+  for (const box of allChecks) box.addEventListener('change', render);
   sort?.addEventListener('change', render);
   section.querySelector('[data-list-reset]')?.addEventListener('click', () => {
-    for (const box of [...checks('types'), ...checks('features')]) box.checked = false;
+    for (const box of allChecks) box.checked = false;
     for (const range of ranges) {
       range.low.value = String(range.min);
       range.high.value = String(range.max);

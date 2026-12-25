@@ -14,7 +14,7 @@ const sliders: { key: 'price' | 'size'; label: string; range: ListRange | null; 
   { key: 'price', label: '価格', range: options.price, format: yen, unit: 'yen' },
   { key: 'size', label: sizeLabels[kind], range: options.size, format: mm, unit: 'mm' },
 ];
-const hasFilters = options.types.length > 0 || options.features.length > 0 || sliders.some(slider => slider.range);
+const hasFilters = options.makers.length > 0 || options.types.length > 0 || options.features.length > 0 || sliders.some(slider => slider.range);
 ---
 {items.length > 1 && <div class="list-tools" data-list-tools hidden>
   <div class="list-tools-top">
@@ -33,6 +33,9 @@ const hasFilters = options.types.length > 0 || options.features.length > 0 || sl
       </div>
       <p class="list-range-note">{slider.key === 'price' ? '動かすと価格の分からない商品は外れます' : `動かすと${slider.label}が公式に記載されていない商品は外れます`}</p>
     </fieldset>)}
+    {options.makers.length > 0 && <fieldset class="list-checks" data-list-group="makers"><legend>メーカー・ブランド<small>どれかに当てはまる</small></legend>
+      {options.makers.map(option => <label><input type="checkbox" value={option.value}/>{option.label}<small>（{option.count}）</small></label>)}
+    </fieldset>}
     {options.types.length > 0 && <fieldset class="list-checks" data-list-group="types"><legend>タイプ<small>どれかに当てはまる</small></legend>
       {options.types.map(option => <label><input type="checkbox" value={option.value}/>{option.label}<small>（{option.count}）</small></label>)}
     </fieldset>}
