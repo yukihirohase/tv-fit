@@ -242,12 +242,12 @@ export async function readRankingRun(db: RankingDatabase, source?: RankingSource
 export interface TvRanking { asOf: string; ranks: Map<string, number>; source?: RankingSource | null }
 
 export async function readRanking(db: RankingDatabase): Promise<TvRanking | null> {
-  const { results } = await db.prepare('SELECT television_id, rank, as_of FROM tvfit_tv_ranking ORDER BY rank').bind().all<{ television_id: string; rank: number; as_of: string }>();
+  // source：今の順位がどの元データか（その時刻に成功した更新）。往復を増やさないよう1回で読む。
+  const { results } = await db.prepare(`SELECT television_id, rank, as_of,
+    (SELECT source FROM tvfit_ranking_runs WHERE succeeded_at = tvfit_tv_ranking.as_of LIMIT 1) AS source
+    FROM tvfit_tv_ranking ORDER BY rank`).bind().all<{ television_id: string; rank: number; as_of: string; source: unknown }>();
   if (results.length === 0) return null;
-  const asOf = results[0]!.as_of;
-  // 今の順位がどの元データか（その時刻に成功した更新）。
-  const runs = await db.prepare('SELECT source FROM tvfit_ranking_runs WHERE succeeded_at = ?').bind(asOf).all<{ source: unknown }>();
-  return { asOf, ranks: new Map(results.map(row => [row.television_id, Number(row.rank)])), source: sourceOfRunKey(runs.results[0]?.source) };
+  return { asOf: results[0]!.as_of, ranks: new Map(results.map(row => [row.television_id, Number(row.rank)])), source: sourceOfRunKey(results[0]!.source) };
 }
 
 async function recordRun(db: RankingDatabase, source: RankingSource, run: RankingRun): Promise<void> {

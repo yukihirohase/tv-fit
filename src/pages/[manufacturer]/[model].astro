@@ -15,7 +15,7 @@ import {standSalesRank} from '../../lib/stand-sales-rank';
 import {relatedModels} from '../../lib/related-models';
 import Icon from '../../components/Icon.astro';
 import TvVisual from '../../components/TvVisual.astro';
-import {manufacturerSlug, modelSlug, isIndexableTelevision, televisionPath, formatReleaseDate, type Television, type Catalog} from '../../lib/data';
+import {manufacturerSlug, modelSlug, isIndexableTelevision, guessTelevisionId, televisionPath, formatReleaseDate, type Television, type Catalog} from '../../lib/data';
 import {canonicalUrl} from '../../lib/seo';
 import {televisionNode, productListNode} from '../../lib/structured-data';
 import {manufacturerPath} from '../../lib/manufacturers';
@@ -33,20 +33,26 @@ import {ALL_PARAM,compactEntries,isCompactManufacturer} from '../../lib/compact-
 import {conclusionItems,recommend} from '../../lib/recommendations';
 import Faq from '../../components/Faq.astro';
 interface Props { television?:Television;catalog?:Catalog;ranking?:TvRanking|null;tvOffer?:TvOffer|null; }
-const products=Astro.props.catalog??await getPublishedCatalog({compatibility:'none'});
-const tv=Astro.props.television??products.televisions.find(item=>manufacturerSlug(item.manufacturer)===Astro.params.manufacturer&&modelSlug(item.model)===Astro.params.model);
+// D1 への往復（1回 0.2〜0.3 秒）を重ねないよう、必要な情報（tvOffer はテレビ本体の商品画像）は URL から推定したテレビIDで同時に読む。適合情報はこの型番の分だけ。
+const guessedId=guessTelevisionId(Astro.params.manufacturer,Astro.params.model);
+const [guessedCatalog,ranking,offers,directIds,guessedTvOffer]=await Promise.all([
+  Astro.props.catalog??getPublishedCatalog({compatibility:{televisionId:guessedId}}),
+  Astro.props.ranking!==undefined?Astro.props.ranking:getPublishedRanking(),
+  getPublishedOffers(),
+  getDirectAffiliateIds(),
+  Astro.props.tvOffer!==undefined?Astro.props.tvOffer:getPublishedTvOffer(guessedId),
+]);
+const tv=Astro.props.television??guessedCatalog.televisions.find(item=>manufacturerSlug(item.manufacturer)===Astro.params.manufacturer&&modelSlug(item.model)===Astro.params.model);
 if(!tv)return Astro.rewrite('/404/');
-// この型番の適合情報だけを読む（全件を読むと適合情報の件数に比例して遅くなるため）。
-const catalog=Astro.props.catalog??await getPublishedCatalog({compatibility:{televisionId:tv.id}});
-const ranking=Astro.props.ranking!==undefined?Astro.props.ranking:await getPublishedRanking();
+// 推定したIDが違っていたときだけ、正しいIDで読み直す。
+const [catalog,tvOffer]=tv.id===guessedId?[guessedCatalog,guessedTvOffer]:await Promise.all([
+  Astro.props.catalog??getPublishedCatalog({compatibility:{televisionId:tv.id}}),
+  Astro.props.tvOffer!==undefined?Astro.props.tvOffer:getPublishedTvOffer(tv.id),
+]);
 // 相互リンク：同じシリーズの他のサイズ・同じ画面サイズの他の機種（テレビの一覧は表示用に読み込み済みのものを使う）。
-const related=relatedModels(tv,products.televisions,ranking?.ranks);
-const salesRank=rankingLabel(ranking?.ranks.get(tv.id),products.televisions.length,ranking?.asOf);
-// テレビ本体の商品画像（Yahoo!ショッピング）。無ければ VESA の概略図。
-const tvOffer=Astro.props.tvOffer!==undefined?Astro.props.tvOffer:await getPublishedTvOffer(tv.id);
+const related=relatedModels(tv,guessedCatalog.televisions,ranking?.ranks);
+const salesRank=rankingLabel(ranking?.ranks.get(tv.id),guessedCatalog.televisions.length,ranking?.asOf);
 const pairs=catalog.compatibility.filter(entry=>entry.television_id===tv.id);
-const offers=await getPublishedOffers();
-const directIds=await getDirectAffiliateIds();
 const now=new Date();
 const allEntries=catalog.stands.map(stand=>({stand,compatibility:pairs.find(entry=>entry.stand_id===stand.id)??null,offer:primaryOffer(offers.get(stand.id),now),offers:offers.get(stand.id)??[],directIds}));
 const availabilityOf=(entry:{offer:ReturnType<typeof primaryOffer>})=>displayOffer(entry.offer,now)?.availability;

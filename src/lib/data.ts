@@ -160,6 +160,11 @@ function slug(value: string): string {
 }
 export const manufacturerSlug = (manufacturer: string): string => slug(manufacturer);
 export const modelSlug = (model: string): string => slug(model);
+/**
+ * 型番ページの URL から推定するテレビID（例 /tvs-regza/65x990s/ → regza-65x990s）。
+ * 一覧を読む前に適合情報を同時に読み始めるための見込みで、違っていたら呼び出し側で正しいIDを読み直す。
+ */
+export const guessTelevisionId = (manufacturer = '', model = ''): string => `${manufacturer.split('-').at(-1)}-${model}`.toLowerCase();
 export const televisionPath = (tv: Television): string => `/${encodeURIComponent(manufacturerSlug(tv.manufacturer))}/${encodeURIComponent(modelSlug(tv.model))}/`;
 
 /** Thin/unchecked pages remain accessible but stay outside search engine indexes. */

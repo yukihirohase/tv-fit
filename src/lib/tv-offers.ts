@@ -229,14 +229,23 @@ export function displayTvOffer(offer: TvOffer | null | undefined, now: Date = ne
   return Number.isNaN(at) || now.getTime() - at > TV_OFFER_STALE_MS ? null : offer;
 }
 
+const CACHE_TTL_MS = 5 * 60 * 1000;
+const MAX_CACHE_ENTRIES = 1000;
+const cache = new Map<string, { at: number; offer: TvOffer | null }>();
+
 /** 公開ページ用。読めなくてもページは表示する（画像の代わりに VESA の図が出るだけ）。 */
 export async function getPublishedTvOffer(televisionId: string): Promise<TvOffer | null> {
+  const hit = cache.get(televisionId);
+  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.offer;
   try {
     // @ts-expect-error cloudflare:workers is resolved by the Cloudflare adapter.
     const { env } = await import('cloudflare:workers');
     const db = env.DB as TvOfferDatabase | undefined;
     if (!db) return null;
-    return displayTvOffer((await readTvOffers(db, televisionId))[0]);
+    const offer = displayTvOffer((await readTvOffers(db, televisionId))[0]);
+    if (cache.size >= MAX_CACHE_ENTRIES) cache.clear();
+    cache.set(televisionId, { at: Date.now(), offer });
+    return offer;
   } catch (error) {
     console.error('[tv-offers] 読み込めませんでした:', error instanceof Error ? error.message : error);
     return null;
