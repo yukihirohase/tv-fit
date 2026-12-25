@@ -18,9 +18,10 @@ const manufacturers = getManufacturers(catalog.televisions);
         <h1 id="home-title">テレビスタンド選びを、<br/>もっと確かに。</h1>
         <p class="home-lead">型番から、ぴったり合うスタンド・壁掛け金具がわかります。<span class="home-pc-only"><br/>すっきり整ったテレビまわりを、迷わずに。</span></p>
         <div class="home-first-step">
-          <p class="home-first-step-title">まずは、テレビの<br class="home-sp-only"/><em>メーカー</em>を選ぶ。</p>
-          <p class="home-first-step-text">次のページで型番を選ぶと、対応するスタンド・壁掛け金具を確認できます。</p>
-          <a class="home-cta" href="#manufacturers">メーカーを選ぶ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
+          <p class="home-first-step-title">テレビの<em>型番</em>で探す</p>
+          <a class="home-search" href="#manufacturers" data-model-search-open><Icon name="search" size={20}/><span>型番を入力（例：55XR50）</span></a>
+          <p class="home-first-step-text">型番がわからないときは、メーカーの一覧から選べます。</p>
+          <a class="home-cta" href="#manufacturers">メーカーから選ぶ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a>
           <ol class="home-steps" aria-label="対応情報を確認する手順">
             <li aria-current="step"><span>1</span>メーカー</li>
             <li><span>2</span>型番</li>
@@ -144,8 +145,11 @@ const manufacturers = getManufacturers(catalog.televisions);
   .home-first-step{background:var(--home-surface);border:1px solid var(--home-line);border-radius:22px;padding:22px 22px 20px;box-shadow:var(--home-shadow)}
   .home-first-step-title{font-size:22px;font-weight:700;line-height:1.5;margin-bottom:4px}
   .home-first-step-title em{font-style:normal;color:var(--blue)}
-  .home-first-step-text{color:var(--home-ink-soft);font-size:14px;margin:0 0 16px!important}
-  .home-cta{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:999px;background:var(--blue);color:#fff;font-weight:700;font-size:17px}
+  .home-first-step-text{color:var(--home-ink-soft);font-size:14px;margin:0 0 10px!important}
+  .home-search{display:flex;align-items:center;gap:10px;min-height:56px;margin:12px 0 16px;padding:0 18px;border:2px solid var(--blue);border-radius:14px;background:#fff;color:var(--home-ink-soft);font-size:16px}
+  .home-search :global(svg){color:var(--blue)}
+  .home-search:hover{background:#F4F8FD;color:var(--home-ink)}
+  .home-cta{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;border-radius:999px;border:2px solid var(--blue);background:var(--home-surface);color:var(--blue);font-weight:700;font-size:16px}
   .home-cta:hover{background:#0B4FA8;color:#fff}
   .home-steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 0;padding:0}
   .home-steps li{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--home-ink-soft);background:var(--home-bg);border-radius:999px;padding:6px 10px 6px 6px}
@@ -211,7 +215,7 @@ const manufacturers = getManufacturers(catalog.televisions);
     .home-hero{padding:16px 0 36px}
     .home-hero-grid{grid-template-columns:1fr;gap:20px}
     .home-hero-visual{order:-1}
-    .home-hero-visual .home-photo{aspect-ratio:16/10}
+    .home-hero-visual .home-photo{aspect-ratio:16/8}
     .home-hero-visual .home-photo img{object-position:62% 70%}
     .home-vesa-card,.home-hero .home-eyebrow,.home-pc-only{display:none}
     .home-hero h1{font-size:26px;margin-bottom:6px}

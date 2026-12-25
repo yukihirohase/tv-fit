@@ -1,5 +1,6 @@
 import Fuse from 'fuse.js';
 import { normalizeModel } from './normalize';
+import { MAX_RESULTS } from './search-limits';
 
 export interface SearchItem {
   id: string;
@@ -22,7 +23,6 @@ interface IndexedItem {
 }
 
 const MAX_QUERY_LENGTH = 100;
-const MAX_RESULTS = 12;
 
 /** Search-only normalization leaves every item's official model string intact. */
 export function createSearch(items: readonly SearchItem[]) {

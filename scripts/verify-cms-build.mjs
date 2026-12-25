@@ -34,7 +34,10 @@ try {
   for (const manufacturer of ['SONY', 'Panasonic', 'SHARP', 'TVS REGZA', 'LG', 'Hisense', 'TCL']) {
     assert(homeHtml.includes(manufacturer), `homepage is missing ${manufacturer}`);
   }
-  assert(!homeHtml.includes('<form'), 'homepage should guide visitors through manufacturer buttons');
+  assert(homeHtml.includes('data-model-search-open'), 'homepage must offer the model search');
+  const searchIndex = await request('/search-index.json');
+  assert.equal(searchIndex.status, 200);
+  assert(Array.isArray((await searchIndex.json()).items), 'model search index is malformed');
   assert(homeHtml.includes('<meta name="robots" content="index, follow">'), 'production homepage must be indexable');
   assert(homeHtml.includes('<link rel="canonical" href="https://tv-fit.com/">'), 'production canonical URL is missing');
 
