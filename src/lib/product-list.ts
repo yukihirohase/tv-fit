@@ -22,6 +22,8 @@ export interface ListFacets {
   /** スタンドは本体の高さ、壁掛け金具は壁からの奥行（mm）。 */
   low: number | null;
   high: number | null;
+  /** 商品のメーカー・ブランド（サンワサプライ・ハヤミ工産・EQUALS など）。 */
+  maker: string;
   types: string[];
   features: string[];
 }
@@ -51,7 +53,7 @@ export function listKind(stand: Pick<Stand, 'stand_type'>): ListKind {
   return stand.stand_type === 'wall' ? 'wall' : 'stand';
 }
 
-export function listFacets(stand: Pick<Stand, 'stand_type'>, spec: StandSpec | null, price: number | null, order: number, confirmed = false): ListFacets {
+export function listFacets(stand: Pick<Stand, 'stand_type' | 'manufacturer'>, spec: StandSpec | null, price: number | null, order: number, confirmed = false): ListFacets {
   const kind = listKind(stand);
   const types: string[] = spec?.style ? [spec.style] : [];
   const features: string[] = confirmed ? ['confirmed'] : [];
@@ -64,12 +66,12 @@ export function listFacets(stand: Pick<Stand, 'stand_type'>, spec: StandSpec | n
   if (spec?.tilt) features.push('tilt');
   if (spec?.swivel) features.push('swivel');
   const [low, high] = kind === 'stand' ? [spec?.heightMinMm ?? null, spec?.heightMaxMm ?? null] : [spec?.depthMinMm ?? null, spec?.depthMaxMm ?? null];
-  return { order, price, low: low ?? high, high: high ?? low, types, features };
+  return { order, price, low: low ?? high, high: high ?? low, maker: stand.manufacturer, types, features };
 }
 
 /** 商品カードに書く属性。 */
 export function facetAttributes(facets: ListFacets): Record<string, string> {
-  const attributes: Record<string, string> = { 'data-list-order': String(facets.order), 'data-list-types': facets.types.join(' '), 'data-list-features': facets.features.join(' ') };
+  const attributes: Record<string, string> = { 'data-list-order': String(facets.order), 'data-list-maker': facets.maker, 'data-list-types': facets.types.join(' '), 'data-list-features': facets.features.join(' ') };
   if (facets.price !== null) attributes['data-list-price'] = String(facets.price);
   if (facets.low !== null) attributes['data-list-low'] = String(facets.low);
   if (facets.high !== null) attributes['data-list-high'] = String(facets.high);
@@ -80,7 +82,7 @@ export function facetAttributes(facets: ListFacets): Record<string, string> {
 export function readFacets(dataset: Record<string, string | undefined>): ListFacets {
   const number = (value: string | undefined) => (value !== undefined && value !== '' && Number.isFinite(Number(value)) ? Number(value) : null);
   const words = (value: string | undefined) => (value ?? '').split(' ').filter(Boolean);
-  return { order: number(dataset.listOrder) ?? 0, price: number(dataset.listPrice), low: number(dataset.listLow), high: number(dataset.listHigh), types: words(dataset.listTypes), features: words(dataset.listFeatures) };
+  return { order: number(dataset.listOrder) ?? 0, price: number(dataset.listPrice), low: number(dataset.listLow), high: number(dataset.listHigh), maker: dataset.listMaker ?? '', types: words(dataset.listTypes), features: words(dataset.listFeatures) };
 }
 
 const rangeOf = (values: number[], step: number): ListRange | null => {
@@ -91,13 +93,19 @@ const rangeOf = (values: number[], step: number): ListRange | null => {
 };
 
 /** 一覧にある商品から、出す選択肢とスライダーの範囲を作る。2件以上で差があるときだけ出す。 */
-export function listOptions(items: readonly ListFacets[], kind: ListKind): { types: ListOption[]; features: ListOption[]; price: ListRange | null; size: ListRange | null } {
+export function listOptions(items: readonly ListFacets[], kind: ListKind): { makers: ListOption[]; types: ListOption[]; features: ListOption[]; price: ListRange | null; size: ListRange | null } {
   const count = (key: 'types' | 'features', options: readonly { value: string; label: string }[]) => options
     .map(option => ({ ...option, count: items.filter(item => item[key].includes(option.value)).length }))
     .filter(option => option.count > 0);
   const types = count('types', typeOptions[kind]);
   const features = count('features', featureOptions[kind]);
+  const makerCounts = new Map<string, number>();
+  for (const { maker } of items) if (maker) makerCounts.set(maker, (makerCounts.get(maker) ?? 0) + 1);
+  // 件数の多い順。1社だけなら選んでも変わらないので出さない。
+  const makers = [...makerCounts].map(([maker, n]) => ({ value: maker, label: maker, count: n }))
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'ja'));
   return {
+    makers: makers.length >= 2 ? makers : [],
     // 全商品が同じタイプ・同じ機能なら選んでも変わらないので出さない。
     types: types.length >= 2 || types.some(option => option.count < items.length) ? types : [],
     features: features.filter(option => option.count < items.length),
@@ -110,13 +118,15 @@ export function listOptions(items: readonly ListFacets[], kind: ListKind): { typ
 export interface ListFilter {
   price: [number, number] | null;
   size: [number, number] | null;
+  makers: readonly string[];
   types: readonly string[];
   features: readonly string[];
 }
 
-export const emptyListFilter: ListFilter = { price: null, size: null, types: [], features: [] };
+export const emptyListFilter: ListFilter = { price: null, size: null, makers: [], types: [], features: [] };
 
 export function matchesListFilter(item: ListFacets, filter: ListFilter): boolean {
+  if (filter.makers.length && !filter.makers.includes(item.maker)) return false;
   if (filter.types.length && !filter.types.some(type => item.types.includes(type))) return false;
   if (!filter.features.every(feature => item.features.includes(feature))) return false;
   if (filter.price && (item.price === null || item.price < filter.price[0] || item.price > filter.price[1])) return false;
