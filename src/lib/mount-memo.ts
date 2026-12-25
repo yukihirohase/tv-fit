@@ -27,6 +27,8 @@ export function mountMemo(
   detail: TvDetail | null,
   stands: readonly Stand[],
   specOf: (standId: string) => StandSpec | null,
+  /** 「〇〇48件で」の〇〇。一覧が対応商品の一部だけのページでは「対応する」にする。 */
+  scope = '一覧の',
 ): MountMemo {
   const items: MemoItem[] = [];
   const standHeights: StandHeight[] = [];
@@ -67,7 +69,7 @@ export function mountMemo(
     const margins = stands.map(stand => Math.round((stand.max_weight_kg - tv.weight_kg!) * 10) / 10);
     const min = Math.min(...margins), max = Math.max(...margins);
     const ample = margins.filter(margin => margin >= tv.weight_kg! * 0.2).length;
-    items.push({ label: '耐荷重の余裕', text: `一覧の${stands.length}件で ${min}〜${max}kg（本体 ${tv.weight_kg}kg）。本体重量の20%以上の余裕があるのは${ample}件です。` });
+    items.push({ label: '耐荷重の余裕', text: `${scope}${stands.length}件で ${min}〜${max}kg（本体 ${tv.weight_kg}kg）。本体重量の20%以上の余裕があるのは${ample}件です。` });
   }
   const fromDrawing = !!detail && (detail.vesaCenterFromBottomMm !== null || detail.backShape !== null || detail.screw !== null);
   return { items, standHeights, fromDrawing, visual: detail?.visual ?? false, sourceUrl: detail?.sourceUrl ?? null, checkedAt: detail?.checkedAt ?? null };
