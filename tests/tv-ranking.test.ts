@@ -114,7 +114,7 @@ describe('週1回の更新', () => {
               },
               async all<T>() {
                 if (query.includes('FROM tvfit_ranking_runs WHERE source = ?')) return { results: [runs.get(String(values[0]))].filter(Boolean) as T[] };
-                if (query.includes('FROM tvfit_ranking_runs WHERE succeeded_at = ?')) return { results: [...runs.values()].filter(run => run.succeeded_at === values[0]) as T[] };
+                if (query.includes('FROM tvfit_tv_ranking')) return { results: [...ranking].sort((a, b) => Number(a.rank) - Number(b.rank)).map(row => ({ ...row, source: [...runs.values()].find(run => run.succeeded_at === row.as_of)?.source ?? null })) as T[] };
                 if (query.includes('FROM tvfit_ranking_runs')) return { results: [...runs.values()].sort((a, b) => String(b.attempted_at).localeCompare(String(a.attempted_at))).slice(0, 1) as T[] };
                 return { results: [...ranking].sort((a, b) => Number(a.rank) - Number(b.rank)) as T[] };
               },

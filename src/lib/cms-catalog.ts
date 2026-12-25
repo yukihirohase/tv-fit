@@ -1,5 +1,6 @@
 import type { Catalog, CatalogOptions } from './data';
 import { cmsCatalogFromRows, type CmsCollection, type CmsEntryRow } from './cms-mapping';
+import { readCompatibilityRows, readProductRows, type CatalogDatabase, type DirectScope, type ProductRows } from './cms-direct';
 
 export const CMS_CATALOG_PAGE_SIZE = 100;
 const MAX_COLLECTION_RECORDS = 20_000;
@@ -27,6 +28,8 @@ export type CompatibilityScope = 'all' | 'none' | { televisionId: string } | { s
 export interface PublishedCatalogOptions {
   read?: CmsCollectionReader;
   compatibility?: CompatibilityScope;
+  /** Test hook for the direct D1 path. Normal pages use the Worker's DB binding. */
+  db?: CatalogDatabase;
   /** Fixture permission is explicit and is only used by isolated tests. */
   validation?: CatalogOptions;
 }
@@ -85,12 +88,43 @@ async function publishedRows(collection: CmsCollection, read: CmsCollectionReade
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 200;
 const cache = new Map<string, { at: number; catalog: Catalog }>();
+/** テレビ・スタンドの一覧はどのページでも同じなので、適合情報とは別に1つだけ持つ。 */
+let productCache: { at: number; rows: ProductRows } | null = null;
 function scopeKey(scope: CompatibilityScope): string {
   if (typeof scope === 'string') return scope;
   return 'televisionId' in scope ? `tv:${scope.televisionId}` : `stand:${scope.standId}`;
 }
 /** Test hook: forget cached catalogs. */
-export function clearPublishedCatalogCache(): void { cache.clear(); }
+export function clearPublishedCatalogCache(): void { cache.clear(); productCache = null; }
+
+async function database(): Promise<CatalogDatabase | null> {
+  try {
+    // @ts-expect-error cloudflare:workers is resolved by the Cloudflare adapter.
+    const { env } = await import('cloudflare:workers');
+    return (env.DB as CatalogDatabase | undefined) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** D1 を直接読む。テレビ・スタンドの一覧と適合情報は同時に読む。 */
+async function directCatalog(db: CatalogDatabase, scope: DirectScope, validation?: CatalogOptions): Promise<Catalog> {
+  const cached = productCache && Date.now() - productCache.at < CACHE_TTL_MS ? productCache.rows : null;
+  const [products, compatibility] = await Promise.all([cached ?? readProductRows(db), readCompatibilityRows(db, scope)]);
+  try {
+    const catalog = cmsCatalogFromRows({ ...products, compatibility }, validation);
+    if (!cached) productCache = { at: Date.now(), rows: products };
+    return catalog;
+  } catch (error) {
+    if (!cached) throw error;
+    // 使い回した一覧に、登録されたばかりのテレビ・スタンドが無いことがある。一覧を読み直してもう一度だけ確かめる。
+    productCache = null;
+    const rows = await readProductRows(db);
+    const catalog = cmsCatalogFromRows({ ...rows, compatibility }, validation);
+    productCache = { at: Date.now(), rows };
+    return catalog;
+  }
+}
 
 /**
  * Runtime source for public pages. Drafts are never requested. Filesystem CSV
@@ -98,10 +132,26 @@ export function clearPublishedCatalogCache(): void { cache.clear(); }
  */
 export async function getPublishedCatalog(options: PublishedCatalogOptions = {}): Promise<Catalog> {
   const scope = options.compatibility ?? 'all';
-  const cacheable = !options.read && !options.validation;
+  const cacheable = !options.read && !options.validation && !options.db;
   const key = scopeKey(scope);
   const hit = cacheable ? cache.get(key) : undefined;
   if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.catalog;
+  const store = (catalog: Catalog): Catalog => {
+    // 登録の無い型番（404 になる URL など）の結果は残さない。
+    if (cacheable && (typeof scope === 'string' || catalog.compatibility.length > 0)) {
+      if (cache.size >= MAX_CACHE_ENTRIES) cache.clear();
+      cache.set(key, { at: Date.now(), catalog });
+    }
+    return catalog;
+  };
+  if (!options.read && scope !== 'all') {
+    const db = options.db ?? await database();
+    if (db) {
+      try { return store(await directCatalog(db, scope, options.validation)); }
+      // 表がまだ無い・列が変わったなど。EmDash の一覧APIで読み直す。
+      catch (error) { console.error('[catalog] direct query failed:', error instanceof Error ? error.message : error); }
+    }
+  }
   try {
     let read = options.read;
     if (!read) {
@@ -116,14 +166,9 @@ export async function getPublishedCatalog(options: PublishedCatalogOptions = {})
         : publishedRows('compatibility', reader, scope === 'all' ? undefined
           : 'televisionId' in scope ? { television_id: scope.televisionId } : { stand_id: scope.standId }),
     ]);
-    const catalog = cmsCatalogFromRows({
+    return store(cmsCatalogFromRows({
       televisions: televisions ?? [], stands: stands ?? [], compatibility: compatibility ?? [],
-    }, options.validation);
-    if (cacheable) {
-      if (cache.size >= MAX_CACHE_ENTRIES) cache.clear();
-      cache.set(key, { at: Date.now(), catalog });
-    }
-    return catalog;
+    }, options.validation));
   } catch (error) {
     if (error instanceof CMSCatalogUnavailableError) throw error;
     throw new CMSCatalogUnavailableError(error);
