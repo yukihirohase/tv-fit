@@ -52,6 +52,9 @@ export function modelSummary(tv: Television, input: ModelAnswerInput): string {
   return `${first}対応するテレビスタンド${input.stands.length}件・壁掛け金具${input.wall.length}件を掲載しています（${breakdown(all)}）。`;
 }
 
+/** 全機種で同じ文面の質問。絞り込み表示（src/lib/compact-model.ts）では出さない。 */
+export const STATUS_QUESTION = '「確認済み」と「仕様上適合」の違いは？';
+
 /** 型番ページのよくある質問。値が分からない質問は出さない。 */
 export function modelFaq(tv: Television, input: ModelAnswerInput): FaqItem[] {
   const name = `${tv.manufacturer} ${tv.model}`;
@@ -93,7 +96,7 @@ export function modelFaq(tv: Television, input: ModelAnswerInput): FaqItem[] {
   }
   if (input.stands.length + input.wall.length > 0) {
     items.push({
-      question: '「確認済み」と「仕様上適合」の違いは？',
+      question: STATUS_QUESTION,
       answer: '「確認済み」はメーカー等がこの型番との適合を個別に確認した商品、「仕様上適合」はVESAと耐荷重、推奨のテレビサイズの仕様が合う商品です。仕様上適合は個別の取付適合を確認していないため、背面の形状やネジ、配線との干渉を確認してください。',
     });
   }
