@@ -368,7 +368,7 @@ button.link { border: 0; background: none; color: var(--accent); padding: 0; fon
     <div class="top-right">
       <div class="refresh-row">
         <span id="refresh-msg" role="status" aria-live="polite"></span>
-        <button id="refresh" type="button" title="毎朝集計して載せ直しているデータを読み直す"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/></svg>更新</button>
+        <button id="refresh" type="button" title="CMS の書き出しを集計し直す（デスクトップアプリで full-access を許可しているとき。それ以外は載せてあるデータを読み直す）"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/></svg>更新</button>
       </div>
       <div class="source" id="source"><span>データを読み込んでいます…</span></div>
     </div>
@@ -515,7 +515,7 @@ button.link { border: 0; background: none; color: var(--accent); padding: 0; fon
       <div class="top-right">
         <div class="refresh-row">
           <span id="au-msg" class="small muted" role="status" aria-live="polite"></span>
-          <button id="au-reload" type="button" title="毎朝集計して載せ直している変更履歴を読み直す"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/></svg>更新</button>
+          <button id="au-reload" type="button" title="変更履歴を読み直す（デスクトップアプリでは右上の「更新」でこの PC で集計した分）"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/></svg>更新</button>
         </div>
         <div class="source" id="au-source"></div>
       </div>
@@ -928,7 +928,7 @@ function renderSource() {
     parts.push(`<span>出典 <b>main の CSV（CMS スナップショット未作成）</b></span>`);
   }
   parts.push(`<span>main <b class="mono">${esc(String(m.main_commit || '').slice(0, 7))}</b></span>`);
-  parts.push(`<span>集計 <b class="mono">${esc(fmtTime(m.built_at))}</b></span>`);
+  parts.push(`<span>集計 <b class="mono">${esc(fmtTime(m.built_at))}</b>${state.local ? '（この PC）' : ''}</span>`);
   el.innerHTML = parts.join('');
 }
 function fmtTime(iso) {
@@ -1366,10 +1366,47 @@ function wire() {
   drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) handleFile(f); });
 }
 
-/* ---------- 更新：このダッシュボードに載せたデータを読み直す ----------
+/* ---------- 更新：データ点検のデータを読み直す ----------
    アーティファクトの画面からは claude.ai 以外（GitHub など）へ通信できない。
-   最新の CMS 書き出しは毎朝の定期タスクが集計して data/ として公開し直すので、
-   ボタンはその公開済みのデータを読み直すだけ。 */
+   - インストールしたデスクトップアプリで full-access を許可しているとき：この PC の ~/tv-fit で
+     git fetch → build-data.mjs を動かし、tools/quality-dashboard/out の集計を読む（開いたときと「更新」で。30秒ほど）。
+   - それ以外（ブラウザ・許可前）：公開済みの data/ を読む（手で公開し直したときの集計。毎朝の公開はしていない）。 */
+const QD = { busy: false };
+const QD_FILES = ['televisions.csv', 'stands.csv', 'compatibility.csv', 'tv-details.csv', 'stand-specs.csv', 'csv-diff.json', 'meta.json'];
+async function qdPaths() {
+  const d = MG.desktop, sep = (await d.os.platform()) === 'win32' ? '\\' : '/';
+  const repo = (await d.os.homedir()) + sep + 'tv-fit', out = ['tools', 'quality-dashboard', 'out'].join(sep);
+  if (!(await d.fs.exists(repo + sep + 'tools' + sep + 'quality-dashboard' + sep + 'build-data.mjs'))) throw new Error(`この PC に tv-fit のリポジトリ（${repo}）が見つかりません`);
+  return { d, sep, repo, out };
+}
+async function readLocal(name) {
+  const { d, sep, repo, out } = await qdPaths();
+  return d.fs.readFile(repo + sep + out + sep + name, 'utf8');
+}
+// build が true なら集計し直してから読む。false なら手元の集計が今の表示より新しいときだけ使う
+async function loadLocal(build) {
+  const { d, sep, repo, out } = await qdPaths();
+  let warn = '';
+  if (build) {
+    const exec = (cmd, timeout) => d.childProcess.exec(cmd, { cwd: repo, timeout }).catch(e => ({ code: -1, stderr: String((e && e.message) || e) }));
+    const tail = r => String(r.stderr || r.stdout || '').trim().split(/\r?\n/).pop().slice(0, 160);
+    const f = await exec('git fetch -q origin main cms-snapshot', 120000);
+    if (f.code !== 0) warn = `GitHub から最新を取れず、手元の履歴で集計しました（${tail(f)}）`;
+    const b = await exec(`node tools${sep}quality-dashboard${sep}build-data.mjs ${out}`, 300000);
+    if (b.code !== 0) warn = `集計できず、この PC の前回の集計を出しています（${tail(b)}）`;
+  }
+  const read = name => d.fs.readFile(repo + sep + out + sep + name, 'utf8');
+  const [tv, st, cp, det, spec, diff, metaText] = await Promise.all(QD_FILES.map(read));
+  const meta = JSON.parse(metaText);
+  if (!build && state.meta && !(Date.parse(meta.built_at) > Date.parse(state.meta.built_at))) return { skipped: true };
+  try { AU.data = JSON.parse(await read('changes.json')); AU.err = null; } catch { /* 変更履歴は前のまま */ }
+  state.local = true;
+  applyData({
+    televisions: parseCsv(tv).rows, stands: parseCsv(st).rows, compatibility: parseCsv(cp).rows,
+    details: parseCsv(det).rows, specs: parseCsv(spec).rows, diff: JSON.parse(diff),
+  }, meta);
+  return { warn };
+}
 async function loadPublished(fresh) {
   const q = fresh ? `?t=${Date.now()}` : '';
   const opt = fresh ? { cache: 'no-store' } : undefined;
@@ -1398,27 +1435,44 @@ function applyData(data, meta) {
   if (SC.docs) renderSc();
   if (AU.data) renderAu(); // テレビ・スタンドの名前を CMS のデータで引き直す
 }
-async function refresh() {
+async function refresh(auto) {
+  if (QD.busy) return;
+  auto = auto === true; // ボタンから呼ぶとイベントが入る
   const btn = $('refresh'), msg = $('refresh-msg');
-  btn.disabled = true; btn.classList.add('busy'); msg.className = ''; msg.textContent = 'データを読み直しています…';
+  QD.busy = true; btn.disabled = true; btn.classList.add('busy'); msg.className = '';
   try {
+    if (!MG.ready) {
+      await mgGate();
+      if (!auto && !MG.ready && MG.gate === 'prompt') { try { await MG.desktop.permissions.request(['full-access']); } catch {} await mgGate(); }
+    }
+    if (MG.ready && MG.desktop && MG.desktop.fs) {
+      if (auto) { try { await loadLocal(false); } catch { /* 手元にまだ集計が無い */ } }
+      msg.textContent = 'この PC で CMS の書き出しを集計しています（30秒ほど）…';
+      const r = await loadLocal(true);
+      if (r.warn) { msg.className = 'bad'; msg.textContent = r.warn; }
+      else msg.textContent = '最新の集計に更新しました（この PC で集計）';
+      return;
+    }
+    if (auto) return;
+    msg.textContent = 'データを読み直しています…';
     const before = state.meta && state.meta.built_at;
     const { data, meta } = await loadPublished(true);
+    state.local = false;
     applyData(data, meta);
     msg.textContent = before && meta.built_at === before
-      ? '最新です（毎朝、定期タスクが CMS の書き出しを集計して載せ直します）'
-      : '最新の集計に更新しました';
+      ? '載せてあるデータは読み直し済みです（最新の集計は、インストールしたデスクトップアプリで full-access を許可して開くと出ます）'
+      : '載せてあるデータに更新しました';
   } catch (e) {
     msg.className = 'bad';
     msg.textContent = `更新できませんでした：${e.message || e}`;
-  } finally { btn.disabled = false; btn.classList.remove('busy'); }
+  } finally { QD.busy = false; btn.disabled = false; btn.classList.remove('busy'); }
 }
 
 async function boot() {
   wire();
   try {
     const { data, meta } = await loadPublished(false);
-    applyData(data, meta);
+    if (!state.local) applyData(data, meta); // この PC の集計を先に読めていたらそちらを残す
   } catch (e) {
     $('source').innerHTML = `<span class="status bad">データを読み込めませんでした：${esc(e.message || e)}</span>`;
   }
@@ -1442,7 +1496,7 @@ function showView(name) {
 window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
 
 /* ---------- 自動化（直近1か月に main に入った変更） ----------
-   data/changes.json（build-data.mjs → changes.mjs が毎朝作る）：
+   changes.json（build-data.mjs → changes.mjs が作る。デスクトップアプリではこの PC の集計、ブラウザでは公開済みの data/changes.json）：
    commits [{sha, date, subject, pr}]、tv [[ci, id, メーカー, 型番, インチ, 発売日, 質量, VESA横, VESA縦]]、
    cp [[ci, 種類(added|changed|removed), テレビID, スタンドID, 前の区分, 後の区分, 変わった列(;区切り)]]。
    テレビ・スタンドの名前と今の値は、データ点検で読んだ CMS のデータから引く。 */
@@ -1457,9 +1511,13 @@ function fmtDay(iso) {
 async function loadAu() {
   AU.loading = true; $('au-msg').textContent = '読み込んでいます…'; renderAu();
   try {
-    const res = await fetch(`data/changes.json?t=${Date.now()}`, { cache: 'no-store' });
-    if (!res.ok) throw new Error(res.status === 404 ? 'missing' : `HTTP ${res.status}`);
-    AU.data = await res.json(); AU.err = null; $('au-msg').textContent = '';
+    if (state.local) AU.data = JSON.parse(await readLocal('changes.json')); // この PC の集計を出しているときはそちらに揃える
+    else {
+      const res = await fetch(`data/changes.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(res.status === 404 ? 'missing' : `HTTP ${res.status}`);
+      AU.data = await res.json();
+    }
+    AU.err = null; $('au-msg').textContent = '';
   } catch (e) {
     AU.err = e.message === 'missing' ? 'missing' : 'error'; $('au-msg').textContent = AU.data ? '読み直せませんでした' : '';
   }
@@ -1502,7 +1560,7 @@ function renderAuEmpty() {
   el.hidden = false; $('au-body').hidden = true;
   if (AU.loading) { el.innerHTML = '<div class="muted">変更履歴を読み込んでいます…</div>'; return; }
   el.innerHTML = AU.err === 'missing'
-    ? '<div class="empty"><h2>変更履歴がまだありません</h2><p class="muted" style="margin:0">毎朝の定期タスクが <code>build-data.mjs</code> で集計し、<code>data/changes.json</code> として載せます。次の更新のあとに表示されます。</p></div>'
+    ? '<div class="empty"><h2>変更履歴がまだありません</h2><p class="muted" style="margin:0">インストールしたデスクトップアプリで full-access を許可して開くと、この PC で <code>build-data.mjs</code> を動かして表示します。</p></div>'
     : '<div class="empty"><h2>変更履歴を読み込めませんでした</h2><p class="muted" style="margin:0">右上の「更新」を押してください。</p></div>';
 }
 function renderAu() {
@@ -3159,7 +3217,7 @@ function drawAppIcon() {
   if (desktop && desktop.childProcess) {
     let st = 'prompt';
     try { st = await desktop.permissions.state('full-access'); } catch {}
-    if (st === 'granted') refreshAnalytics(true);
+    if (st === 'granted') { refreshAnalytics(true); refresh(true); }
   }
   if (!desktop) return;
   if (desktop.app) {
