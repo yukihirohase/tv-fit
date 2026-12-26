@@ -35,7 +35,7 @@ tv-fit.com の CMS に登録されたテレビ・スタンド・適合情報に�
 
 1. GitHub Actions「CMS snapshot」が CMS の全件（下書き・公開済み）を `cms-snapshot` ブランチに書き出す（毎日 4:00、CMS import の後、手動実行）。
 2. 毎朝の定期タスク（`tv-fit-search-console-daily`）が `git fetch origin main cms-snapshot` → `node tools/quality-dashboard/build-data.mjs tools/quality-dashboard/out` で集計し、claude-artifacts の `publish_files`（patch モード）で `out/` をアーティファクトの `data/` として公開する（ページ本体の index.html は送らないので変わらない）。手動で公開し直すときも同じ。ページを直したときは index.html だけを同じ方法で公開する。
-   - 画面右上の「更新」ボタンは、公開済みの `data/` を読み直すだけ。アーティファクトの画面からは claude.ai 以外（GitHub など）へ通信できないため、GitHub を直接読むことはできない。
+   - 画面右上の「更新」ボタン：インストールしたデスクトップアプリで full-access を許可しているときは、この PC の `~/tv-fit` で `git fetch` → `build-data.mjs` を動かし、`out/` の集計を画面に出す（開いたときも自動。30秒ほど）。ブラウザ・許可前は、公開済みの `data/` を読み直すだけ（画面からは claude.ai 以外へ通信できないため）。
    - `build-data.mjs` は main の CSV を `origin/main` から読む（作業ツリーが別ブランチでもよい）。
 3. 修正依頼は Claude が claude-artifacts の DB ツール（`db_list`・`db_get`・`db_write`）で `requests`（本体）と `requests/<id>/chunks`（行）を読み、data/*.csv に反映して PR を作る。反映後に依頼の `status` を `applied`（見送りは `rejected`）にし、`note` に PR を書く。
 
