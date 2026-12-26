@@ -118,12 +118,18 @@ const faq = standFaq(stand, answerInput);
       <p class="eyebrow">COMPATIBLE TVS</p>
       <h2 id="stand-fits-title">{name}に対応するテレビ</h2>
       <p class="fit-legend"><span><span class="status-badge status-confirmed">確認済み</span>メーカー等がこの商品との適合を個別に確認した型番</span><span><span class="status-badge status-candidate">仕様上適合</span>VESAと耐荷重、推奨のテレビサイズが合う型番</span></p>
+      {/* JS が動くときだけ出す（src/scripts/stand-fits.ts）。 */}
+      {shown.length > 5 && <div class="stand-fit-search" data-fit-search hidden>
+        <label for="fit-search-input">お使いのテレビに対応しているか確かめる</label>
+        <input id="fit-search-input" type="search" placeholder="型番を入力（例：55XR50）" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" data-fit-search-input/>
+        <p role="status" data-fit-search-status></p>
+      </div>}
       {groups.length > 0 && <nav class="stand-fit-toc" aria-label="テレビのメーカー">{groups.map(group => <a href={`#tv-${group.slug}`}>{group.manufacturer}<small>{group.items.length}</small></a>)}</nav>}
-      {groups.map(group => <div class="stand-fit-group" id={`tv-${group.slug}`}>
+      {groups.map(group => <div class="stand-fit-group" data-fit-group id={`tv-${group.slug}`}>
         <h3>{group.manufacturer}のテレビ（{group.items.length}機種）</h3>
         <div class="table-scroll"><table class="stand-fit-table">
           <thead><tr><th scope="col">型番</th><th scope="col">画面サイズ</th><th scope="col">VESA</th><th scope="col">本体重量</th><th scope="col">適合区分</th></tr></thead>
-          <tbody>{group.items.map(({ television: tv, fit }) => <tr>
+          <tbody>{group.items.map(({ television: tv, fit }) => <tr data-fit-model={tv.model}>
             <th scope="row"><a href={`${televisionPath(tv)}#stand-${stand.id}`} data-tv-id={tv.id}>{tv.model}</a></th>
             <td>{tv.screen_inches !== null ? `${tv.screen_inches}型` : '—'}</td>
             <td>{tv.vesa_width_mm !== null && tv.vesa_height_mm !== null ? `${tv.vesa_width_mm}×${tv.vesa_height_mm}` : '—'}</td>
@@ -151,4 +157,7 @@ const faq = standFaq(stand, answerInput);
     <StandBrowse televisions={catalog.televisions} uses={usesWithProducts}/>
     <section class="installation-notes"><h2>購入・取り付け前の確認事項</h2><ul><li>テレビの正式型番を、末尾の記号まで確認してください。型番のページで、この商品との適合の根拠を確認できます。</li><li>取扱説明書でネジの径・長さ・本数、スペーサーの指定を確認してください。</li><li>テレビ背面の段差、突起、端子・配線と金具が干渉しないか確認してください。</li><li>{stand.stand_type === 'wall' ? '壁の下地・強度と施工条件を、専門業者に確認してください。' : '設置面の強度と、転倒防止の方法を確認してください。'}</li></ul><a class="text-link" href="/guides/vesa/">VESAと取付条件の確認方法 <Icon name="arrow" size={16}/></a></section>
   </div>
+  <script>
+    import '../../scripts/stand-fits';
+  </script>
 </BaseLayout>

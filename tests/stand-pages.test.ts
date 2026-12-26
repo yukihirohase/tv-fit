@@ -160,6 +160,7 @@ describe('stand pages', () => {
       params: { stand: busiest.stand.id }, props: props({ fits, directIds: null }),
       request: new Request(`https://tv-fit.com${standPath(busiest.stand)}`),
     }));
+    expect($('tr[data-fit-model]').length).toBe($('.stand-fit-table tbody tr').length);
     expect($('title').text()).toBe(standTitle(busiest.stand, fits.length));
     expect($('meta[name=robots]').attr('content')).toBe('index, follow');
     expect($('link[rel=canonical]').attr('href')).toBe(`https://tv-fit.com${standPath(busiest.stand)}`);
@@ -213,6 +214,9 @@ describe('stand pages', () => {
     expect($use('.stand-list-card a').first().attr('href')).toMatch(/^\/stands\/[a-z0-9-]+\/$/u);
     const { default: Hub } = await import('../src/pages/stands/index.astro');
     const $hub = load(await container.renderToString(Hub, { props: props(), request: new Request('https://tv-fit.com/stands/') }));
+    // JS が無くても全商品が見えるよう、「もっと見る」はサーバーでは商品を隠さない。
+    expect($hub('[data-finder-next]').is('[hidden]')).toBe(true);
+    expect($hub('.stand-list-card[hidden]').length).toBe(0);
     const hrefs = $hub('a').map((_, node) => $hub(node).attr('href')).get();
     expect(hrefs).toContain('/stands/size/55/');
     expect(hrefs).toContain('/stands/type/wall-close/');

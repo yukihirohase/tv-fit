@@ -4,6 +4,7 @@ import {
   activeFilterCount, compareFinderItems, filterFromParams, filterToParams, isFinderSortOrder, matchesFinder, readFinderFacets,
   type FinderFacets, type FinderFilter, type FinderSortOrder,
 } from '../lib/stand-finder';
+import { nextPageSize, STAND_PAGE_SIZE } from '../lib/list-paging';
 import type { StandCategoryId } from '../lib/categories';
 
 function setupFinder(root: HTMLElement) {
@@ -28,6 +29,12 @@ function setupFinder(root: HTMLElement) {
   const empty = root.querySelector<HTMLElement>('[data-finder-empty]');
   const resets = [...root.querySelectorAll<HTMLButtonElement>('[data-finder-reset]')];
   const total = root.querySelector<HTMLElement>('[data-finder-total]');
+
+  const next = root.querySelector<HTMLElement>('[data-finder-next]');
+  const nextButton = root.querySelector<HTMLButtonElement>('[data-finder-next-button]');
+  // 見せている件数。商品ページから「戻る」で帰ったときに同じ所まで出るよう、履歴の state に残す。
+  const savedLimit = (history.state as { finderLimit?: unknown } | null)?.finderLimit;
+  let limit = typeof savedLimit === 'number' && savedLimit > STAND_PAGE_SIZE ? savedLimit : STAND_PAGE_SIZE;
 
   const numberOf = (element: HTMLSelectElement | null) => (element && element.value !== '' ? Number(element.value) : null);
   const checked = (group: string) => checks(group).filter(box => box.checked && !box.closest<HTMLElement>('[data-finder-for]')?.hidden).map(box => box.value);
@@ -73,15 +80,20 @@ function setupFinder(root: HTMLElement) {
   };
 
   const render = (updateUrl = true) => {
+    // 条件や並び順を変えたら、先頭から見せ直す。
+    if (updateUrl) limit = STAND_PAGE_SIZE;
     const { filter, sort: order } = current();
     const sorted = [...cards].sort((a, b) => compareFinderItems(facets.get(a)!, facets.get(b)!, order));
     let shown = 0;
     for (const card of sorted) {
       const visible = matchesFinder(facets.get(card)!, filter);
-      card.hidden = !visible;
       if (visible) shown += 1;
+      card.hidden = !visible || shown > limit;
       list.append(card);
     }
+    const rest = shown - limit;
+    if (next) next.hidden = rest <= 0;
+    if (nextButton) nextButton.textContent = `もっと見る（あと${rest}件）`;
     const active = activeFilterCount(filter);
     const narrowed = active > 0 || filter.category !== null;
     if (empty) empty.hidden = shown > 0;
@@ -93,7 +105,7 @@ function setupFinder(root: HTMLElement) {
     if (updateUrl) {
       const params = filterToParams(filter, order).toString();
       const url = `${location.pathname}${params ? `?${params}` : ''}${location.hash}`;
-      if (url !== `${location.pathname}${location.search}${location.hash}`) history.replaceState(history.state, '', url);
+      history.replaceState({ ...(history.state as object | null), finderLimit: limit }, '', url);
     }
   };
 
@@ -106,6 +118,15 @@ function setupFinder(root: HTMLElement) {
       render();
     });
   }
+  nextButton?.addEventListener('click', () => {
+    const visible = () => [...list.children].filter((card): card is HTMLElement => card instanceof HTMLElement && !card.hidden);
+    const before = visible().length;
+    limit = nextPageSize(limit);
+    render(false);
+    history.replaceState({ ...(history.state as object | null), finderLimit: limit }, '');
+    // キーボードで操作している人が、続きの先頭から読めるようにする。
+    visible()[before]?.querySelector('a')?.focus({ preventScroll: true });
+  });
   if (moreToggle && more) {
     const setOpen = (open: boolean) => { more.hidden = !open; moreToggle.setAttribute('aria-expanded', String(open)); };
     moreToggle.addEventListener('click', () => setOpen(more.hidden !== false));
