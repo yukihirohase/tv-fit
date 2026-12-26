@@ -11,6 +11,7 @@ import { getPublishedOffers } from '../../lib/published-offers';
 import type { Offer } from '../../lib/offers';
 import { canonicalUrl } from '../../lib/seo';
 import { linkListNode } from '../../lib/structured-data';
+import { brandPath, standBrands } from '../../lib/stand-brands';
 import { standCategories } from '../../lib/categories';
 import {
   STANDS_PATH, sizeBandLabel, sizeBands, sizePath, standList, standName, standPath, standsIndexDescription, standsIndexTitle,
@@ -30,6 +31,7 @@ const tree = standCategories.map(category => ({
 })).filter(entry => entry.count > 0);
 const sizes = catalog.televisions.flatMap(tv => tv.screen_inches ?? []);
 const bands = sizeBands.map(band => ({ band, count: televisionsInBand(band, catalog.televisions).length })).filter(item => item.count > 0);
+const brands = standBrands.map(brand => ({ brand, count: all.filter(item => item.stand.manufacturer === brand.manufacturer).length })).filter(entry => entry.count > 0);
 const crumbs = [{ name: 'スタンド・壁掛け金具' }];
 const list = linkListNode('テレビスタンド・壁掛け金具', all.map(item => ({ name: standName(item.stand), path: standPath(item.stand) })), canonicalUrl(STANDS_PATH));
 ---
@@ -43,6 +45,9 @@ const list = linkListNode('テレビスタンド・壁掛け金具', all.map(ite
         <ul class="stand-chip-list">{styles.map(({ style, count: styleCount }) => <li><a href={usePath({ slug: style.slug })}>{style.label}<small>{styleCount}件</small></a></li>)}</ul>
       </div>)}</div>
     </section>
+    {brands.length > 0 && <section class="product-section" aria-labelledby="brands-title"><h2 id="brands-title">ブランドの対応表から探す</h2>
+      <ul class="stand-chip-list stand-chip-large">{brands.map(({ brand, count }) => <li><a href={brandPath(brand)}>{brand.label}<small>{count}製品の対応表</small></a></li>)}</ul>
+    </section>}
     <p class="advertising-notice">広告：商品ページの購入先へのリンクにはアフィリエイトリンクを含む場合があります。価格は表示の日時時点のものです。</p>
     <StandFinder id="all" heading="条件を選んで探す" items={all} offers={offers} now={now} sizes={sizes}/>
     <section class="product-section" aria-labelledby="sizes-title"><h2 id="sizes-title">テレビの画面サイズから探す</h2>

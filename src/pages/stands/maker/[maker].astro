@@ -1,0 +1,73 @@
+---
+/**
+ * ブランド別の対応表（/stands/maker/{slug}/）：製品 × 画面サイズごとの対応テレビの機種数。
+ * 製品名から商品ページ（対応するテレビの型番一覧）へ進む。
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import Icon from '../../../components/Icon.astro';
+import Faq from '../../../components/Faq.astro';
+import StandFinder from '../../../components/StandFinder.astro';
+import StandBrowse from '../../../components/StandBrowse.astro';
+import type { Catalog } from '../../../lib/data';
+import { getPublishedCatalog } from '../../../lib/cms-catalog';
+import { getStandBandCounts, getStandSummary, type BandCounts, type StandSummary } from '../../../lib/stand-compatibility';
+import { getPublishedOffers } from '../../../lib/published-offers';
+import type { Offer } from '../../../lib/offers';
+import { canonicalUrl } from '../../../lib/seo';
+import { linkListNode } from '../../../lib/structured-data';
+import { MIN_INDEXABLE_PRODUCTS, STANDS_PATH, fitTotal, sizeBandOf, sizePath, standList, standName, standPath, standTypeLabels, useGroups } from '../../../lib/stand-pages';
+import { bandTotal, brandDescription, brandFaq, brandPath, brandTitle, standBrands, tableBands } from '../../../lib/stand-brands';
+
+interface Props { catalog?: Catalog; summary?: StandSummary; bandCounts?: BandCounts; offers?: Map<string, Offer[]>; now?: Date }
+const brand = standBrands.find(item => item.slug === Astro.params.maker);
+if (!brand) return Astro.rewrite('/404/');
+const catalog = Astro.props.catalog ?? await getPublishedCatalog({ compatibility: 'none' });
+const brandStands = catalog.stands.filter(stand => stand.manufacturer === brand.manufacturer);
+const [summary, bandCounts, offers] = await Promise.all([
+  Astro.props.summary ?? getStandSummary(),
+  Astro.props.bandCounts ?? getStandBandCounts(brandStands.map(stand => stand.id), catalog.televisions, tv => sizeBandOf(tv.screen_inches)?.slug ?? null),
+  Astro.props.offers ?? getPublishedOffers(),
+]);
+const items = standList(brandStands, summary);
+if (items.length === 0) return Astro.rewrite('/404/');
+const now = Astro.props.now ?? new Date();
+const bands = tableBands(catalog.televisions);
+const groups = (['floor', 'tabletop', 'wall'] as const)
+  .map(type => ({ type, items: items.filter(item => item.stand.stand_type === type) })).filter(group => group.items.length > 0);
+const path = brandPath(brand);
+const crumbs = [{ name: 'スタンド・壁掛け金具', path: STANDS_PATH }, { name: `${brand.short}の対応表` }];
+const list = linkListNode(`${brand.label}の製品`, items.map(item => ({ name: standName(item.stand), path: standPath(item.stand) })), canonicalUrl(path));
+const latest = items.flatMap(item => item.counts.latestCheckedAt ?? []).sort().at(-1);
+const indexable = items.filter(item => item.counts.hasEvidence).length >= MIN_INDEXABLE_PRODUCTS;
+const faq = brandFaq(brand, items, bandCounts, catalog.televisions);
+const usesWithProducts = useGroups.filter(use => standList(catalog.stands, summary, { filter: (_, spec) => spec?.style === use.style }).length > 0);
+---
+<BaseLayout title={brandTitle(brand, items.length)} description={brandDescription(brand, items.length)} indexable={indexable} canonicalPath={path} pageType="CollectionPage" crumbs={crumbs} mainEntity={list} dateModified={latest} faq={faq}>
+  <div class="container detail-page stand-collection">
+    <Breadcrumbs items={crumbs}/>
+    <header class="manufacturer-header"><p class="eyebrow">COMPATIBILITY CHART</p><h1>{brand.label}の<br class="mobile-break"/>テレビ対応表</h1><p>{brand.lead}、{items.length}製品の対応表です。数字は、その画面サイズで対応するテレビの機種数です。製品名を選ぶと、対応するテレビの型番を確認できます。</p>{latest && <p>適合情報の最終確認：<time datetime={latest}>{latest}</time></p>}</header>
+    <p class="chart-legend">機種数は、メーカー等が個別に確認した「確認済み」と、VESA・耐荷重・推奨サイズが合う「仕様上適合」の合計です。「–」は、当サイトに対応を登録した機種が無いことを示します（非対応とは限りません）。</p>
+    {groups.map(({ type, items: rows }) => <section class="product-section" id={type}><h2>{brand.short}の{standTypeLabels[type]}（{rows.length}製品）</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-label={`${brand.short}の${standTypeLabels[type]}の対応表`}><table class="stand-fit-table stand-chart">
+        <thead><tr><th scope="col">製品</th>{bands.map(({ band, label }) => <th scope="col"><a href={sizePath(band)}>{label}</a></th>)}<th scope="col">合計</th><th scope="col">耐荷重</th><th scope="col">対応VESA（最大）</th></tr></thead>
+        <tbody>{rows.map(({ stand, counts }) => {
+          const vesa = [...stand.vesa_patterns].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+          return <tr>
+            <th scope="row"><a href={standPath(stand)} data-stand-page-link data-stand-id={stand.id}>{stand.sku}</a></th>
+            {bands.map(({ band }) => {
+              const total = bandTotal(bandCounts, stand.id, band);
+              return <td class={total ? undefined : 'chart-none'}>{total || '–'}</td>;
+            })}
+            <td><strong>{fitTotal(counts)}</strong><small>（確認済み {counts.confirmed}）</small></td><td>{stand.max_weight_kg}kg</td><td>{vesa ? `${vesa.width}×${vesa.height}` : '未確認'}</td>
+          </tr>;
+        })}</tbody>
+      </table></div>
+    </section>)}
+    <aside class="notice"><Icon name="info" size={20}/><p>同じ画面サイズでも、対応するかどうかはテレビの型番で変わります。型番が分かっているときは、<a class="text-link" href="/#manufacturers">テレビのメーカーを選んで</a>型番のページで確認するのが確実です。</p></aside>
+    <p class="advertising-notice">広告：商品ページの購入先へのリンクにはアフィリエイトリンクを含む場合があります。価格は表示の日時時点のものです。</p>
+    <StandFinder id="list" heading={`${brand.short}の製品を条件で選ぶ`} items={items} offers={offers} now={now} sizes={catalog.televisions.flatMap(tv => tv.screen_inches ?? [])}/>
+    <Faq items={faq} title={`${brand.short}の対応についてよくある質問`}/>
+    <StandBrowse televisions={catalog.televisions} current={path} uses={usesWithProducts}/>
+  </div>
+</BaseLayout>

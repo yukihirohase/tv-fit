@@ -5,6 +5,7 @@
  */
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import Faq from '../../../components/Faq.astro';
 import Icon from '../../../components/Icon.astro';
 import StandListCard from '../../../components/StandListCard.astro';
 import StandBrowse from '../../../components/StandBrowse.astro';
@@ -18,9 +19,12 @@ import { getManufacturers } from '../../../lib/manufacturers';
 import { canonicalUrl } from '../../../lib/seo';
 import { linkListNode } from '../../../lib/structured-data';
 import {
-  STANDS_PATH, isIndexableSizeBand, sizeBandLabel, sizeBands, sizeDescription, sizePath, sizeTitle, standList, standName, standPath,
+  STANDS_PATH, isIndexableSizeBand, sizeBandLabel, sizeBands, sizeDescription, sizePath, sizeTitle, standList, standName, standPath, styleLabels,
   televisionsInBand, useGroups,
 } from '../../../lib/stand-pages';
+
+import { bandFacts, isLargeBand, largeWallFaq, largeWallTitle } from '../../../lib/stand-brands';
+import { displayOffer, primaryOffer } from '../../../lib/offers';
 
 interface Props { catalog?: Catalog; summary?: StandSummary; allSummary?: StandSummary; tvSummary?: CompatibilitySummary; offers?: Map<string, Offer[]>; now?: Date }
 const catalog = Astro.props.catalog ?? await getPublishedCatalog({ compatibility: 'none' });
@@ -37,6 +41,11 @@ const now = Astro.props.now ?? new Date();
 const label = sizeBandLabel(band, catalog.televisions);
 const stands = standList(catalog.stands, summary, { filter: stand => stand.stand_type !== 'wall' });
 const wall = standList(catalog.stands, summary, { filter: stand => stand.stand_type === 'wall' });
+// 75型以上は、壁掛け金具の比較表と、登録済みのテレビの重量・VESAの傾向を足す。
+const large = isLargeBand(band) && wall.length > 0;
+const facts = bandFacts(televisions);
+const faq = large ? largeWallFaq(label, facts, wall) : [];
+const wallPrice = (id: string) => displayOffer(primaryOffer(offers.get(id) ?? [], now), now);
 const makers = getManufacturers(televisions).filter(maker => maker.televisions.length > 0);
 const usesWithProducts = useGroups.filter(group => standList(catalog.stands, allSummary, { filter: (_, spec) => spec?.style === group.style }).length > 0);
 const path = sizePath(band);
@@ -44,7 +53,7 @@ const crumbs = [{ name: 'スタンド・壁掛け金具', path: STANDS_PATH }, {
 const list = linkListNode(`${label}テレビに対応するテレビスタンド・壁掛け金具`, [...stands, ...wall].map(item => ({ name: standName(item.stand), path: standPath(item.stand) })), canonicalUrl(path));
 const latest = [...summary.values()].flatMap(item => item.latestCheckedAt ?? []).sort().at(-1);
 ---
-<BaseLayout title={sizeTitle(label)} description={sizeDescription(label, televisions.length, stands.length, wall.length)} indexable={isIndexableSizeBand(band, catalog.televisions, tvSummary)} canonicalPath={path} pageType="CollectionPage" crumbs={crumbs} mainEntity={list} dateModified={latest}>
+<BaseLayout title={large ? largeWallTitle(label) : sizeTitle(label)} description={sizeDescription(label, televisions.length, stands.length, wall.length)} indexable={isIndexableSizeBand(band, catalog.televisions, tvSummary)} canonicalPath={path} pageType="CollectionPage" crumbs={crumbs} mainEntity={list} dateModified={latest} faq={faq}>
   <div class="container detail-page stand-collection">
     <Breadcrumbs items={crumbs}/>
     <header class="manufacturer-header"><p class="eyebrow">BY SCREEN SIZE</p><h1>{label}テレビに対応する<br class="mobile-break"/>スタンド・壁掛け金具</h1><p>登録済みの{label}テレビ{televisions.length}機種のうち、対応する機種の多い商品から並べています。お使いのテレビの型番が決まっているときは、<a class="text-link" href="#televisions">型番のページ</a>で確認するのが確実です。</p></header>
@@ -54,12 +63,29 @@ const latest = [...summary.values()].flatMap(item => item.latestCheckedAt ?? [])
       {stands.length ? <ol class="stand-list">{stands.map((item, index) => <StandListCard item={item} offers={offers.get(item.stand.id)} now={now} countsLabel={`${label}の対応テレビ`} rank={index + 1}/>)}</ol> : <div class="empty-state">{label}のテレビに対応するスタンドは登録されていません。</div>}
     </section>
     <section id="wall" class="product-section"><p class="eyebrow">WALL MOUNTS</p><h2>{label}テレビに対応する壁掛け金具</h2><p>商品の適合に加え、壁の下地・強度と施工条件を専門業者に確認してください。</p>
+      {large && <>
+        <div class="wall-guide"><h3>{label}の壁掛け金具を選ぶ3つの条件</h3><ol>
+          <li><strong>耐荷重</strong>{facts.weights ? `：掲載中の${facts.weights.count}機種の本体重量は${facts.weights.min}〜${facts.weights.max}kg（中央値${facts.weights.median}kg）。お使いの型番の重量が耐荷重以下の金具を選びます。` : '：お使いの型番の重量が耐荷重以下の金具を選びます。'}</li>
+          <li><strong>VESA（取付穴の間隔）</strong>{facts.vesa.length > 0 ? `：多いのは${facts.vesa.slice(0, 3).map(item => `${item.pattern}mm（${item.count}機種）`).join('、')}。同じサイズでも型番で違います。` : '：型番ごとに違うため、型番のページで確認します。'}</li>
+          <li><strong>壁の下地</strong>：金具とテレビの合計の重さを支えられる下地と施工が必要です。金具の取扱説明書の施工条件を確かめ、専門業者に相談してください。</li>
+        </ol></div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label={`${label}テレビの壁掛け金具の比較表`}><table class="stand-fit-table wall-compare">
+          <thead><tr><th scope="col">壁掛け金具</th><th scope="col">{label}の対応機種</th><th scope="col">耐荷重</th><th scope="col">対応VESA（最大）</th><th scope="col">タイプ</th><th scope="col">奥行き</th><th scope="col">価格（税込）</th></tr></thead>
+          <tbody>{wall.map(({ stand, counts, spec }) => {
+            const vesa = [...stand.vesa_patterns].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+            const price = wallPrice(stand.id);
+            const depth = spec?.depthMinMm == null ? '未確認' : spec.depthMaxMm != null && spec.depthMaxMm !== spec.depthMinMm ? `${spec.depthMinMm}〜${spec.depthMaxMm}mm` : `${spec.depthMinMm}mm`;
+            return <tr><th scope="row"><a href={standPath(stand)} data-stand-page-link data-stand-id={stand.id}>{standName(stand)}</a></th><td>{counts.confirmed + counts.candidate}機種<small>（確認済み {counts.confirmed}）</small></td><td>{stand.max_weight_kg}kg</td><td>{vesa ? `${vesa.width}×${vesa.height}` : '未確認'}</td><td>{spec?.style ? styleLabels[spec.style] : '未確認'}</td><td>{depth}</td><td>{price?.price_jpy != null ? <>¥{price.price_jpy.toLocaleString('ja-JP')}<small>（{price.shopName}・{price.priceAt}）</small></> : '購入先で確認'}</td></tr>;
+          })}</tbody>
+        </table></div>
+      </>}
       {wall.length ? <ol class="stand-list">{wall.map((item, index) => <StandListCard item={item} offers={offers.get(item.stand.id)} now={now} countsLabel={`${label}の対応テレビ`} rank={index + 1}/>)}</ol> : <div class="empty-state">{label}のテレビに対応する壁掛け金具は登録されていません。</div>}
     </section>
     <section id="televisions" class="product-section stand-tv-index"><p class="eyebrow">TELEVISIONS</p><h2>{label}のテレビの型番から探す</h2><p>型番を選ぶと、そのテレビに対応する商品と適合の根拠を確認できます。</p>
       {makers.map(maker => <div class="stand-tv-maker"><h3>{maker.name}<small>{maker.televisions.length}機種</small></h3><ul>{maker.televisions.map(tv => <li><a href={televisionPath(tv)} data-tv-id={tv.id}>{tv.model}<small>{tv.screen_inches}型</small></a></li>)}</ul></div>)}
     </section>
     <aside class="notice"><Icon name="info" size={20}/><p>画面サイズが同じでも、VESA（背面の取付穴の間隔）と本体重量はテレビごとに違います。件数は仕様上適合を含みます。購入前に型番のページで、お使いのテレビとの適合を確認してください。</p></aside>
+    {faq.length > 0 && <Faq items={faq} title={`${label}テレビの壁掛けについてよくある質問`}/>}
     <StandBrowse televisions={catalog.televisions} current={path} uses={usesWithProducts}/>
   </div>
 </BaseLayout>
