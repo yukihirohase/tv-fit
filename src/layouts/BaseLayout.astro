@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
+import ModelSearch from '../components/ModelSearch.astro';
 import { canonicalUrl, robotsMeta, safeJsonLd } from '../lib/seo';
 import { DEFAULT_OG_IMAGE_PATH, faqNode, pageGraph, type Crumb, type PageType } from '../lib/structured-data';
 import type { FaqItem } from '../lib/faq';
@@ -60,12 +61,14 @@ const path = Astro.url.pathname;
         <nav class="header-nav" aria-label="メインメニュー">
           <a href="/#manufacturers" aria-current={path === '/' ? 'page' : undefined}>メーカーから探す</a>
           <a href="/guides/vesa/" aria-current={path === '/guides/vesa/' ? 'page' : undefined}>VESAの確認方法</a>
-          <a href="/stands/" aria-current={path === '/stands/' ? 'page' : undefined}>スタンド・金具から探す</a>
+          <a class="nav-stands" href="/stands/" aria-current={path === '/stands/' ? 'page' : undefined}>スタンド・金具から探す</a>
           <a class="nav-about" href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>このサイトについて <Icon name="arrow" size={15}/></a>
+          <a class="nav-search" href="/#manufacturers" data-model-search-open><Icon name="search" size={16}/>型番で検索</a>
         </nav>
       </div>
     </header>
     <main id="main"><slot /></main>
+    <ModelSearch/>
     <footer class="site-footer">
       <div class="container footer-top">
         <div><a class="brand footer-brand" href="/"><span class="brand-mark"><Icon name="tv" size={23}/></span><span><span class="brand-name">TV FIT<span class="brand-dot">.</span></span><span class="brand-subtitle">テレビスタンド対応検索</span></span></a><p class="footer-description">テレビとスタンドの、確かな接点を。<br/>型番・仕様・根拠を確認して、納得できる一台選びへ。</p></div>

@@ -17,6 +17,9 @@ describe('manufacturer-first navigation', () => {
     const manufacturers = getManufacturers(loadCatalog().televisions);
     expect($('#main form, #main input, #main select, [data-search-catalog]').length).toBe(0);
     expect($('button[data-manufacturer-pick]').length).toBe(0);
+    // 型番検索はヘッダーとメイン部分のボタンから開く。JS が無いときはメーカーの一覧へ移動する。
+    expect($('header [data-model-search-open]').attr('href')).toBe('/#manufacturers');
+    expect($('#main [data-model-search-open]').attr('href')).toBe('#manufacturers');
     const links = $('a.manufacturer-card').map((_, node) => $(node).attr('href')).get();
     expect(links.sort()).toEqual(manufacturers.map(item => item.url).sort());
     expect(links).toContain('/sony/');

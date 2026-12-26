@@ -7,7 +7,7 @@
  * ボタンがページ内に二重に並ぶため、ピクセルは商品カード側の1回だけにする。
  */
 import type {Television, Stand, Compatibility} from '../lib/data';
-import {displayOffer, availabilityLabels, malls, RAKUTEN_SHOP, shopForUrl, YAHOO_SHOP, type Availability, type MallId, type Offer} from '../lib/offers';
+import {displayOffer, availabilityLabels, malls, RAKUTEN_SHOP, shopForUrl, shops, YAHOO_SHOP, type Availability, type MallId, type Offer} from '../lib/offers';
 import {mallPagesFor} from '../lib/mall-links';
 import {directMyLink, mallMyLink, type VcIds} from '../lib/direct-affiliate';
 import Icon from './Icon.astro';
@@ -24,6 +24,8 @@ const direct = displayOffer(shopOffers.find(item => item.shop === directShop && 
 const myLink = direct?.affiliateUrl ? null : directMyLink(stand.product_url, directIds);
 const purchaseUrl = direct?.affiliateUrl ?? myLink?.affiliate_url ?? stand.product_url;
 const purchasePixel = direct?.affiliateUrl ? direct.pvImgUrl : myLink?.pv_img_url ?? null;
+// ボタンにはどの店へ行くかを書く。店名を登録していない直販サイトは「メーカー直販」。
+const directName = directShop ? shops[directShop]!.name : 'メーカー直販';
 const isAd = !!(direct?.affiliateUrl ?? myLink);
 const showPurchase = !!purchaseUrl && status !== 'incompatible' && (direct?.purchasable ?? true);
 // Amazon・楽天市場は登録済みの商品ページへ（提携済みならアフィリエイトリンク）。Yahoo!ショッピングは商品が取れていればその商品ページ
@@ -67,7 +69,7 @@ const mallPr = !showPurchase && showMalls && mallLinks.some(link => link.ad);
   {sale.availability === 'discontinued' && <span class="offer-meta">販売先で販売終了を確認しました。</span>}
 </div>}
 {showPurchase && <div class="purchase-row">
-  <a class="button affiliate-button" href={purchaseUrl} target="_blank" rel="sponsored nofollow noopener" data-affiliate-link data-placement={placement} data-tv-id={television?.id} data-stand-id={stand.id} data-status={status}>直販サイト <Icon name="external" size={16}/></a>
+  <a class="button affiliate-button" href={purchaseUrl} target="_blank" rel="sponsored nofollow noopener" data-affiliate-link data-placement={placement} data-tv-id={television?.id} data-stand-id={stand.id} data-status={status}>{directName}で見る <Icon name="external" size={16}/></a>
   {hasAd && <span class="pr-label" title="アフィリエイト広告のリンクを含みます">PR</span>}
   {pixels && isAd && purchasePixel && <img class="ad-pixel" src={purchasePixel} width="1" height="1" alt=""/>}
 </div>}

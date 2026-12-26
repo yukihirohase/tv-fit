@@ -2,37 +2,21 @@ import { loadCatalog } from '../src/lib/csv';
 import { describe, expect, it } from 'vitest';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { load } from 'cheerio';
-import Search from '../src/components/Search.astro';
+import ModelSearch from '../src/components/ModelSearch.astro';
 import StatusBadge from '../src/components/StatusBadge.astro';
-import Breadcrumbs from '../src/components/Breadcrumbs.astro';
 import { televisionPath } from '../src/lib/data';
+import Breadcrumbs from '../src/components/Breadcrumbs.astro';
 
 const fixtures = loadCatalog('fixtures/catalog', { allowFixtures: true });
 
 describe('rendered accessible components', () => {
-  it('renders empty production data honestly and supplies a no-JavaScript route', async () => {
+  it('offers the model search in a dialog and keeps the maker list as the no-JavaScript route', async () => {
     const container = await AstroContainer.create();
-    const $ = load(await container.renderToString(Search, { props: { items: [] } }));
-    expect($('[data-search-status]').text()).toContain('登録されていません');
-    expect($('[data-search-catalog]').text()).toBe('[]');
-    expect($('form[role="search"]').length).toBe(1);
-    expect($('label[for="tv-model"]').text()).toBe('テレビの型番');
-    expect($('noscript').html()).toContain('/#manufacturers');
-    expect($('input[data-search-model]').attr('maxlength')).toBe('100');
-  });
-
-  it('escapes hostile official-model text without changing the search JSON value', async () => {
-    const container = await AstroContainer.create();
-    const hostile = '</script><img src=x onerror="alert(1)"><script>';
-    const tv = fixtures.televisions[0]!;
-    const items = [{ ...tv, model: hostile, url: televisionPath(tv) }];
-    const html = await container.renderToString(Search, { props: { items, manufacturers: [hostile] } });
-    const $ = load(html);
-    expect($('img').length).toBe(0);
-    expect($('[onerror]').length).toBe(0);
-    expect($('option').last().text()).toBe(hostile);
-    expect(JSON.parse($('[data-search-catalog]').text())[0].model).toBe(hostile);
-    expect($('[data-search-catalog]').text()).not.toContain('</script>');
+    const $ = load(await container.renderToString(ModelSearch));
+    expect($('dialog[data-model-search] form[role="search"]').length).toBe(1);
+    expect($('label[for="model-search-input"]').text()).toBe('テレビの型番');
+    expect($('input[data-model-search-input]').attr('maxlength')).toBe('100');
+    expect($('a[href="/#manufacturers"]').length).toBe(1);
   });
 
   it('gives all four compatibility statuses distinct text and class names', async () => {
