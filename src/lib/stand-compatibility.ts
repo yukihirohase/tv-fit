@@ -1,5 +1,5 @@
 import { getPublishedCatalog } from './cms-catalog';
-import { isIndexEvidence, type Catalog, type Compatibility } from './data';
+import { isIndexEvidence, type Catalog, type Compatibility, type Television } from './data';
 
 /**
  * スタンド・壁掛け金具ごとの対応テレビ（商品ページ・まとめページ用）。
@@ -67,6 +67,59 @@ export async function readStandSummary(db: StandDatabase, televisionIds?: readon
   return summary;
 }
 
+/** 商品 × テレビの区分（画面サイズなど）ごとの対応テレビの件数（ブランド別の対応表）。 */
+export type BandCounts = Map<string, Map<string, { confirmed: number; candidate: number }>>;
+type BandOf = (television: Television) => string | null;
+const BAND = /^[a-z0-9]{1,10}$/u;
+
+/** 表は1回だけ走査する（区分ごとに問い合わせると、D1 の読み取り行数が区分の数だけ増えるため）。 */
+export function standBandSql(standIds: readonly string[], televisions: readonly Television[], bandOf: BandOf): string | null {
+  const bands = new Map<string, string[]>();
+  for (const tv of televisions) {
+    const band = bandOf(tv);
+    if (band && BAND.test(band) && ID.test(tv.id)) bands.set(band, [...(bands.get(band) ?? []), tv.id]);
+  }
+  const stands = standIds.filter(id => ID.test(id));
+  if (!bands.size || !stands.length) return null;
+  const quote = (ids: readonly string[]) => ids.map(id => `'${id}'`).join(',');
+  const cases = [...bands].map(([band, ids]) => `WHEN television_id IN (${quote(ids)}) THEN '${band}'`).join(' ');
+  return `SELECT stand_id, compatibility_status, CASE ${cases} END AS band, COUNT(*) AS n
+FROM ec_compatibility WHERE ${PUBLISHED} AND stand_id IN (${quote(stands)}) GROUP BY 1, 2, 3`;
+}
+
+function addBand(counts: BandCounts, standId: string, band: string, status: FitStatus, count: number): void {
+  const row = counts.get(standId) ?? new Map<string, { confirmed: number; candidate: number }>();
+  const cell = row.get(band) ?? { confirmed: 0, candidate: 0 };
+  cell[status] += count;
+  row.set(band, cell);
+  counts.set(standId, row);
+}
+
+interface BandRow { stand_id: unknown; compatibility_status: unknown; band: unknown; n: unknown }
+export async function readStandBandCounts(db: StandDatabase, standIds: readonly string[], televisions: readonly Television[], bandOf: BandOf): Promise<BandCounts> {
+  const counts: BandCounts = new Map();
+  const sql = standBandSql(standIds, televisions, bandOf);
+  if (!sql) return counts;
+  const { results } = await db.prepare(sql).all<BandRow>();
+  for (const row of results) {
+    const count = Number(row.n);
+    if (typeof row.stand_id !== 'string' || !ID.test(row.stand_id) || typeof row.band !== 'string' || !isFit(row.compatibility_status) || !Number.isInteger(count) || count <= 0) continue;
+    addBand(counts, row.stand_id, row.band, row.compatibility_status, count);
+  }
+  return counts;
+}
+
+export function standBandCountsFromCatalog(compatibility: readonly Compatibility[], standIds: readonly string[], televisions: readonly Television[], bandOf: BandOf): BandCounts {
+  const only = new Set(standIds);
+  const bands = new Map(televisions.map(tv => [tv.id, bandOf(tv)]));
+  const counts: BandCounts = new Map();
+  for (const entry of compatibility) {
+    const band = bands.get(entry.television_id);
+    if (band && only.has(entry.stand_id) && isFit(entry.status)) addBand(counts, entry.stand_id, band, entry.status, 1);
+  }
+  return counts;
+}
+
 interface FitRow { television_id: unknown; compatibility_status: unknown; checked_at: unknown; has_evidence: unknown }
 export async function readStandFits(db: StandDatabase, standId: string): Promise<StandFit[]> {
   const { results } = await db.prepare(STAND_FITS_SQL).bind(standId).all<FitRow>();
@@ -107,7 +160,8 @@ async function database(): Promise<StandDatabase | null> {
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 50;
 const summaryCache = new Map<string, { at: number; summary: StandSummary }>();
-export function clearStandSummaryCache(): void { summaryCache.clear(); }
+const bandCache = new Map<string, { at: number; counts: BandCounts }>();
+export function clearStandSummaryCache(): void { summaryCache.clear(); bandCache.clear(); }
 
 /** 商品ごとの対応テレビの件数。televisionIds を渡すと、そのテレビだけで数える（画面サイズ別のまとめ）。 */
 export async function getStandSummary(televisionIds?: readonly string[]): Promise<StandSummary> {
@@ -124,6 +178,23 @@ export async function getStandSummary(televisionIds?: readonly string[]): Promis
   if (summaryCache.size >= MAX_CACHE_ENTRIES) summaryCache.clear();
   summaryCache.set(key, { at: Date.now(), summary });
   return summary;
+}
+
+/** 商品 × 区分ごとの対応テレビの件数（ブランド別の対応表）。 */
+export async function getStandBandCounts(standIds: readonly string[], televisions: readonly Television[], bandOf: BandOf): Promise<BandCounts> {
+  const key = [...standIds].sort().join(',');
+  const hit = bandCache.get(key);
+  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.counts;
+  let counts: BandCounts | null = null;
+  const db = await database();
+  if (db) {
+    try { counts = await readStandBandCounts(db, standIds, televisions, bandOf); }
+    catch (error) { console.error('[stands] band query failed:', error); }
+  }
+  counts ??= standBandCountsFromCatalog((await getPublishedCatalog()).compatibility, standIds, televisions, bandOf);
+  if (bandCache.size >= MAX_CACHE_ENTRIES) bandCache.clear();
+  bandCache.set(key, { at: Date.now(), counts });
+  return counts;
 }
 
 /** 1商品に対応するテレビ。 */

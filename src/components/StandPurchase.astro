@@ -50,7 +50,7 @@ const mallLinks: MallButton[] = malls.flatMap((mall): MallButton[] => {
   }
   const page = mallPages?.[mall.id] ?? null;
   if (!page) return [];
-  // Amazon・楽天市場・Yahoo!ショッピングは、提携済み（シークレット設定済み）ならバリューコマース経由のアフィリエイトリンクにする。
+  // Amazon はアソシエイトの直接リンク、楽天市場・Yahoo!ショッピングは提携済み（シークレット設定済み）ならバリューコマース経由のアフィリエイトリンクにする。
   const affiliate = mallMyLink(mall.id, page, directIds);
   return [{ id: mall.id, name: mall.name, href: affiliate?.affiliate_url ?? page, ad: !!affiliate, pvImgUrl: affiliate?.pv_img_url ?? null, price: null, onSale: false, availability: null }];
 });

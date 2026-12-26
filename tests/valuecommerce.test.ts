@@ -171,11 +171,12 @@ describe('商品カード（アフィリエイト）', () => {
     expect($('.offer-price').hasClass('price-sale')).toBe(true);
   });
 
-  it('計測タグが無ければアフィリエイトリンクを使わず、PRも出さない', async () => {
+  it('計測タグが無ければ直販のアフィリエイトリンクを使わない（PR は Amazon のリンクの分だけ）', async () => {
     const container = await AstroContainer.create();
     const noPixel = load(await container.renderToString(ProductCard, { props: { television, stand, compatibility: null, offer: { ...offer, pv_img_url: null } } }));
     expect(noPixel('[data-affiliate-link]').attr('href')).toBe(pageUrl);
-    expect(noPixel('.pr-label').length).toBe(0);
+    expect(noPixel('[data-mall-link][rel*="sponsored"]').map((_, a) => noPixel(a).attr('data-mall-link')).get()).toEqual(['amazon']);
+    expect(noPixel('.pr-label').length).toBe(1);
     expect(noPixel('img.ad-pixel').length).toBe(0);
     expect(displayOffer({ ...offer, pv_img_url: null })?.affiliateUrl).toBeNull();
   });
