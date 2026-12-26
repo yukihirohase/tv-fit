@@ -221,17 +221,17 @@ describe('商品カード（モールのボタン）', () => {
     // 公式ストアの無いスタンドは、登録済みのモール（Amazon・楽天市場）のボタンだけ
     const $amazon = await render({ stand: { ...stand, id: 'hayami-mh-453b', product_url: null } });
     expect($amazon('[data-mall-link]').map((_, a) => $amazon(a).attr('data-mall-link')).get()).toEqual(['amazon', 'rakuten']);
-    expect($amazon('[data-mall-link="amazon"]').attr('href')).toBe('https://www.amazon.co.jp/dp/B01JA9LZH8/');
+    expect($amazon('[data-mall-link="amazon"]').attr('href')).toBe('https://www.amazon.co.jp/dp/B01JA9LZH8/?tag=tvfit-22');
     expect($amazon('[data-mall-link="rakuten"]').attr('href')).toBe('https://item.rakuten.co.jp/biccamera/4991829128036/');
   });
 
-  it('登録済みの商品ページへリンクする（PRなし）', async () => {
+  it('登録済みの商品ページへリンクする（Amazon はアソシエイトのリンクなので PR あり）', async () => {
     const $ = await render({});
-    expect($('[data-mall-link="amazon"]').attr('href')).toBe('https://www.amazon.co.jp/dp/B0013Z58I0/');
+    expect($('[data-mall-link="amazon"]').attr('href')).toBe('https://www.amazon.co.jp/dp/B0013Z58I0/?tag=tvfit-22');
     expect($('[data-mall-link="rakuten"]').attr('href')).toBe('https://item.rakuten.co.jp/sanwadirect/cr-last1/');
     expect($('[data-mall-link="yahoo"]').attr('href')).toBe(itemUrl);
     expect($('.mall-button small').length).toBe(0);
-    expect($('.pr-label').length).toBe(0);
+    expect($('.pr-label').length).toBe(1);
   });
 
   it('公式ストアの商品が取れていれば、Yahoo!はアフィリエイトリンク・PR・計測タグ・価格を出す', async () => {
@@ -274,7 +274,7 @@ describe('商品カード（モールのボタン）', () => {
     const offer = nextOffer(null, { stand_id: equals.id, shop: 'yahoo_sanwa', url: page }, { kind: 'found', offer: found }, new Date());
     const $ = await render({ stand: equals, offer, offers: [offer] });
     expect($('[data-mall-link]').map((_, a) => $(a).attr('data-mall-link')).get()).toEqual(['amazon', 'rakuten', 'yahoo']);
-    expect($('[data-mall-link="amazon"]').attr('href')).toBe('https://www.amazon.co.jp/dp/B0DJV6QQ8H/');
+    expect($('[data-mall-link="amazon"]').attr('href')).toBe('https://www.amazon.co.jp/dp/B0DJV6QQ8H/?tag=tvfit-22');
     expect($('[data-mall-link="rakuten"]').attr('href')).toBe('https://item.rakuten.co.jp/ffws/m0500128/');
     expect($('[data-mall-link="yahoo"]').attr('href')).toContain(encodeURIComponent(page));
     expect($('[data-mall-link="yahoo"] .mall-price').text()).toContain('¥39,800');
