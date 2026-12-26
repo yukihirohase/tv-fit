@@ -36,7 +36,7 @@ const list = linkListNode('テレビスタンド・壁掛け金具', all.map(ite
 <BaseLayout title={standsIndexTitle} description={standsIndexDescription(all.length)} indexable={all.some(item => item.counts.hasEvidence)} canonicalPath={STANDS_PATH} pageType="CollectionPage" crumbs={crumbs} mainEntity={list}>
   <div class="container detail-page stand-collection">
     <Breadcrumbs items={crumbs}/>
-    <header class="manufacturer-header"><p class="eyebrow">FIND BY PRODUCT</p><h1>テレビスタンド・壁掛け金具から<br class="mobile-break"/>対応テレビを探す</h1><p>登録済みの{all.length}件の商品から、置き方・テレビの画面サイズと重さ・ほしい機能・予算で絞り込めます。商品を選ぶと、対応するテレビの型番一覧を確認できます。テレビの型番がわかっているときは<a class="text-link" href="/#manufacturers">メーカーを選ぶ</a>から進むのが確実です。</p></header>
+    <header class="manufacturer-header"><p class="eyebrow">FIND BY PRODUCT</p><h1>テレビスタンド・壁掛け金具から<br class="mobile-break"/>対応テレビを探す</h1><p>登録済みの{all.length}件の商品から、置き方・テレビの画面サイズと重さ・ほしい機能・予算で絞り込めます。商品を選ぶと、対応するテレビの型番一覧を確認できます。テレビの型番がわかっているときは<a class="text-link" href="/#manufacturers" data-model-search-open>型番で検索</a>するのが確実です。</p></header>
     <section class="product-section" aria-labelledby="uses-title"><h2 id="uses-title">置き方とタイプから探す</h2>
       <div class="stand-tree">{tree.map(({ category, count, styles }) => <div class="stand-tree-group">
         <h3><a href={`?place=${category.id}#all`}>{category.label}<small>{category.placement}・{count}件</small></a></h3>
