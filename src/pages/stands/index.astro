@@ -48,7 +48,6 @@ const list = linkListNode('テレビスタンド・壁掛け金具', all.map(ite
     {brands.length > 0 && <section class="product-section" aria-labelledby="brands-title"><h2 id="brands-title">ブランドの対応表から探す</h2>
       <ul class="stand-chip-list stand-chip-large">{brands.map(({ brand, count }) => <li><a href={brandPath(brand)}>{brand.label}<small>{count}製品の対応表</small></a></li>)}</ul>
     </section>}
-    <p class="advertising-notice">広告：商品ページの購入先へのリンクにはアフィリエイトリンクを含む場合があります。価格は表示の日時時点のものです。</p>
     <StandFinder id="all" heading="条件を選んで探す" items={all} offers={offers} now={now} sizes={sizes}/>
     <section class="product-section" aria-labelledby="sizes-title"><h2 id="sizes-title">テレビの画面サイズから探す</h2>
       <ul class="stand-chip-list stand-chip-large">{bands.map(({ band, count }) => <li><a href={sizePath(band)}>{sizeBandLabel(band, catalog.televisions)}<small>テレビ{count}機種</small></a></li>)}</ul>

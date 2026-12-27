@@ -39,7 +39,6 @@ const wall = group.style.startsWith('wall_');
   <div class="container detail-page stand-collection">
     <Breadcrumbs items={crumbs}/>
     <header class="manufacturer-header"><p class="eyebrow">BY USE</p><h1>{group.title}</h1><p>{group.lead}</p><p>登録済みの{items.length}件を売れ筋順に並べています。テレビの画面サイズ・重さ・ほしい機能・予算で絞り込めます。商品を選ぶと、対応するテレビの型番一覧を確認できます。</p></header>
-    <p class="advertising-notice">広告：商品ページの購入先へのリンクにはアフィリエイトリンクを含む場合があります。価格は表示の日時時点のものです。</p>
     <StandFinder id="list" heading={`${group.title}の一覧`} items={items} offers={offers} now={now} sizes={catalog.televisions.flatMap(tv => tv.screen_inches ?? [])} fixedStyle/>
     <section class="installation-notes"><h2>{group.title}を選ぶときの確認事項</h2><ul>
       <li>テレビ背面のVESA（取付穴の間隔）が、商品の対応VESAに含まれているか。</li>
