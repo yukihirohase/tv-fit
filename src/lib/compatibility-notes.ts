@@ -40,3 +40,8 @@ export function candidateCondition(notes: string): string | null {
   const match = notes.match(conditionalMark);
   return match ? `サンワサプライの対応表では条件付き対応：${match[1]}` : null;
 }
+
+/** VESA取付に別売の金具が必要、というテレビ・ディスプレイ側の条件。知らずにスタンドだけ買うと付かないので、型番ページの上部とカードに出す。 */
+export function requiredBracketNote(notes: string): string | null {
+  return notes.match(/この(?:テレビ|ディスプレイ)は[^。]*金具が必要です。/u)?.[0] ?? null;
+}
