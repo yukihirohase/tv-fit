@@ -142,7 +142,9 @@ describe('rendered television detail page', () => {
     expect($('.detail-meta').text()).toContain('2026-01-01');
     expect($('.installation-notes').text()).toContain('ネジ');
     expect($('.installation-notes').text()).toContain('下地');
-    expect($('.advertising-notice').text()).toContain('広告');
+    // 広告の表示は、購入ボタン横の「PR」と全ページ共通のフッターで行う。
+    expect($('.footer-bottom').text()).toContain('広告：');
+    expect($('.footer-bottom').text()).toContain('Amazon のアソシエイトとして');
     $('script[type="application/ld+json"]').each((_, node) => {
       const json = JSON.parse($(node).text());
       expect(JSON.stringify(json)).not.toContain('aggregateRating');
