@@ -4,6 +4,7 @@ import { canonicalUrl, escapeXml } from './seo';
 import type { CompatibilitySummary } from './compatibility-summary';
 import type { Stand } from './data';
 import type { StandSummary } from './stand-compatibility';
+import { brandPath, standBrands } from './stand-brands';
 import {
   MIN_INDEXABLE_PRODUCTS, STANDS_PATH, isIndexableSizeBand, standTypeLabels, sizeBandLabel, sizeBands, sizePath, standList, standPath, televisionsInBand,
   useGroups, usePath,
@@ -34,8 +35,10 @@ export function standPages(televisions: readonly Television[], stands: readonly 
   const products = all.filter(item => item.counts.hasEvidence);
   const uses = useGroups.map(group => ({ group, items: products.filter(item => item.spec?.style === group.style) }))
     .filter(use => use.items.length >= MIN_INDEXABLE_PRODUCTS);
+  const brands = standBrands.map(brand => ({ brand, items: products.filter(item => item.stand.manufacturer === brand.manufacturer) }))
+    .filter(entry => entry.items.length >= MIN_INDEXABLE_PRODUCTS);
   const bands = sizeBands.filter(band => televisionsInBand(band, televisions).length > 0 && isIndexableSizeBand(band, televisions, summary));
-  return { products, uses, bands };
+  return { products, uses, brands, bands };
 }
 
 /**
@@ -53,11 +56,15 @@ export function sitemapEntries(televisions: readonly Television[], summary: Comp
     const lastmod = latest(tv);
     entries.push({ path: televisionPath(tv), ...(lastmod ? { lastmod } : {}) });
   }
-  const { products, uses, bands } = standPages(televisions, stands, summary, standSummary);
+  const { products, uses, brands, bands } = standPages(televisions, stands, summary, standSummary);
   if (products.length) entries.push({ path: STANDS_PATH });
   for (const { group, items } of uses) {
     const lastmod = items.flatMap(item => item.counts.latestCheckedAt ?? []).sort().at(-1);
     entries.push({ path: usePath(group), ...(lastmod ? { lastmod } : {}) });
+  }
+  for (const { brand, items } of brands) {
+    const lastmod = items.flatMap(item => item.counts.latestCheckedAt ?? []).sort().at(-1);
+    entries.push({ path: brandPath(brand), ...(lastmod ? { lastmod } : {}) });
   }
   for (const band of bands) entries.push({ path: sizePath(band) });
   for (const { stand, counts } of products) {
@@ -83,7 +90,7 @@ export function llmsTxt(televisions: readonly Television[], summary: Compatibili
   stands: readonly Stand[] = [], standSummary: StandSummary = new Map()): string {
   const url = (path: string) => canonicalUrl(path, siteUrl);
   const manufacturers = indexingEnabled ? indexableManufacturers(televisions, summary) : [];
-  const standIndex = indexingEnabled ? standPages(televisions, stands, summary, standSummary) : { products: [], uses: [], bands: [] };
+  const standIndex = indexingEnabled ? standPages(televisions, stands, summary, standSummary) : { products: [], uses: [], brands: [], bands: [] };
   const lines = [
     '# TV FIT（テレビスタンド対応検索）',
     '',
@@ -113,6 +120,7 @@ export function llmsTxt(televisions: readonly Television[], summary: Compatibili
   if (standIndex.products.length) {
     lines.push('', '## スタンド・壁掛け金具から探す', '', `- [テレビスタンド・壁掛け金具の一覧](${url(STANDS_PATH)}): 商品ごとの対応テレビ一覧への入口（${standIndex.products.length}件）`);
     for (const { group, items } of standIndex.uses) lines.push(`- [${group.title}](${url(usePath(group))}): ${items.length}件`);
+    for (const { brand, items } of standIndex.brands) lines.push(`- [${brand.label}のテレビ対応表](${url(brandPath(brand))}): ${items.length}製品の対応機種数（画面サイズ別）`);
     for (const band of standIndex.bands) lines.push(`- [${sizeBandLabel(band, televisions)}テレビに対応するスタンド・壁掛け金具](${url(sizePath(band))})`);
   }
   if (indexingEnabled) lines.push('', '## その他', '', `- [全型番・全商品の仕様一覧（llms-full.txt）](${url('/llms-full.txt')}): 型番ごとの画面サイズ・本体重量・VESAと、商品ごとの耐荷重・対応VESA・対応テレビ数`, `- [サイトマップ](${url('/sitemap.xml')}): 掲載中の全型番ページ`);

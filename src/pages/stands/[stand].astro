@@ -104,7 +104,6 @@ const faq = standFaq(stand, answerInput);
       <div><dt>対応テレビの画面サイズ</dt><dd>{sizeRange ?? '—'}</dd></div>
     </dl>
     <p class="detail-summary">{pageSummary}</p>
-    <p class="advertising-notice">広告：購入先へのリンクにはアフィリエイトリンクを含む場合があります。価格・在庫は表示の日時時点のものです。最新の情報は購入先でご確認ください。</p>
     <section class="stand-buy" aria-labelledby="stand-buy-title">
       <h2 id="stand-buy-title">{name}の価格・購入先</h2>
       <StandPurchase stand={stand} offer={offer} offers={offers} directIds={directIds} now={now} placement="stand"/>

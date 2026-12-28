@@ -22,28 +22,28 @@ describe('直販サイトの MyLink 形式のアフィリエイトリンク', ()
   });
 
   it('sid は SANWA_VC_SID、無ければ YAHOO_VC_SID。pid が無ければ使わない', () => {
-    expect(directAffiliateIds({ YAHOO_VC_SID: '1', SANWA_VC_PID: '2' })).toEqual({ sid: '1', pid: '2', amazonPid: null, rakutenPid: null });
+    expect(directAffiliateIds({ YAHOO_VC_SID: '1', SANWA_VC_PID: '2' })).toEqual({ sid: '1', pid: '2', rakutenPid: null });
     expect(directAffiliateIds({ SANWA_VC_SID: '3', YAHOO_VC_SID: '1', SANWA_VC_PID: '2' })).toMatchObject({ sid: '3', pid: '2' });
     expect(directAffiliateIds({ YAHOO_VC_SID: '1' })).toBeNull();
-    // Amazon・楽天の pid だけでも使う。直販サイトはアフィリエイトにしない
-    const mallOnly = directAffiliateIds({ YAHOO_VC_SID: '1', AMAZON_VC_PID: '5', RAKUTEN_VC_PID: '6' })!;
-    expect(mallOnly).toEqual({ sid: '1', pid: '', amazonPid: '5', rakutenPid: '6' });
+    // 楽天の pid だけでも使う。直販サイトはアフィリエイトにしない
+    const mallOnly = directAffiliateIds({ YAHOO_VC_SID: '1', RAKUTEN_VC_PID: '6' })!;
+    expect(mallOnly).toEqual({ sid: '1', pid: '', rakutenPid: '6' });
     expect(directMyLink(productUrl, mallOnly)).toBeNull();
   });
 
-  it('Amazon・楽天市場の商品ページを、それぞれの pid で包む。ほかのURL・未設定は包まない', () => {
-    const mallIds = { sid: '1', pid: '', amazonPid: '5', rakutenPid: '6' };
+  it('Amazon はアソシエイトのタグ付き直接リンク、楽天市場は pid で包む。ほかのURL・未設定は包まない', () => {
+    const mallIds = { sid: '1', pid: '', rakutenPid: '6' };
     const amazon = 'https://www.amazon.co.jp/dp/B0013Z58I0/';
     const rakuten = 'https://item.rakuten.co.jp/sanwadirect/cr-last1/';
-    expect(mallMyLink('amazon', amazon, mallIds)).toEqual({
-      affiliate_url: `https://ck.jp.ap.valuecommerce.com/servlet/referral?sid=1&pid=5&vc_url=${encodeURIComponent(amazon)}`,
-      pv_img_url: 'https://ad.jp.ap.valuecommerce.com/servlet/gifbanner?sid=1&pid=5',
-    });
+    // バリューコマースのIDの有無に関係なく、中間サイトを経由しない
+    for (const ids of [mallIds, { sid: '1', pid: '2' }, null]) {
+      expect(mallMyLink('amazon', amazon, ids)).toEqual({ affiliate_url: 'https://www.amazon.co.jp/dp/B0013Z58I0/?tag=tvfit-22', pv_img_url: null });
+    }
     expect(mallMyLink('rakuten', rakuten, mallIds)?.affiliate_url).toContain('pid=6');
     expect(mallMyLink('amazon', rakuten, mallIds)).toBeNull();
     expect(mallMyLink('yahoo', amazon, mallIds)).toBeNull();
-    expect(mallMyLink('amazon', amazon, { sid: '1', pid: '2' })).toBeNull();
-    expect(mallMyLink('amazon', amazon, null)).toBeNull();
+    expect(mallMyLink('rakuten', rakuten, { sid: '1', pid: '2' })).toBeNull();
+    expect(mallMyLink('rakuten', rakuten, null)).toBeNull();
   });
 
   it('Yahoo!ショッピングの商品ページを YAHOO_VC_SID・YAHOO_VC_PID で包む（商品検索APIで取れなかったときの登録済みページ）', () => {
@@ -71,18 +71,19 @@ describe('直販サイトの MyLink 形式のアフィリエイトリンク', ()
     expect($('.purchase-row .ad-pixel').attr('src')).toBe(directMyLink(productUrl, ids)!.pv_img_url);
     const plain = load(await container.renderToString(ProductCard, { props: { television, stand, compatibility: null } }));
     expect(plain('[data-affiliate-link]').attr('href')).toBe(productUrl);
-    expect(plain('.purchase-row .pr-label').length).toBe(0);
+    // 直販は直接リンクでも、Amazon がアソシエイトのリンクなので PR を出す
+    expect(plain('.purchase-row .pr-label').length).toBe(1);
+    expect(plain('img.ad-pixel').length).toBe(0);
   });
 
   it('Amazon・楽天市場のボタンを提携済みならアフィリエイトリンクにし、計測タグと PR を出す', async () => {
     const container = await AstroContainer.create();
-    const mallIds = { sid: '1', pid: '', amazonPid: '5', rakutenPid: '6' };
+    const mallIds = { sid: '1', pid: '', rakutenPid: '6' };
     const $ = load(await container.renderToString(ProductCard, { props: { television, stand, compatibility: null, directIds: mallIds } }));
-    expect($('[data-mall-link="amazon"]').attr('href')).toMatch(/^https:\/\/ck\.jp\.ap\.valuecommerce\.com\/servlet\/referral\?sid=1&pid=5&vc_url=/);
+    expect($('[data-mall-link="amazon"]').attr('href')).toMatch(/^https:\/\/www\.amazon\.co\.jp\/dp\/[A-Z0-9]{10}\/\?tag=tvfit-22$/);
     expect($('[data-mall-link="amazon"]').attr('rel')).toContain('sponsored');
     expect($('[data-mall-link="rakuten"]').attr('href')).toContain('pid=6');
     expect($('.mall-item img.ad-pixel').map((_, img) => $(img).attr('src')).get()).toEqual([
-      'https://ad.jp.ap.valuecommerce.com/servlet/gifbanner?sid=1&pid=5',
       'https://ad.jp.ap.valuecommerce.com/servlet/gifbanner?sid=1&pid=6',
     ]);
     // 直販ボタンは直接リンクのままでも、PR は直販ボタンの右に1つだけ

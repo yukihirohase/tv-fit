@@ -11,7 +11,7 @@ Claude のデスクトップアプリで開くと、右上に「アプリとし�
 | 自動化 | 直近1か月に main に入った変更：PR ごとの内訳、追加したテレビ・ディスプレイ（日時・型番・インチ・発売日・質量・VESA）、変更された適合情報（日時・テレビとスタンドの組み合わせ・変更内容）。両方の表の右端に CMS の状態（公開・下書き・CMS に無い）をアイコンと文字で出す（CMS の書き出しから） | 公開した `data/changes.json`（`changes.mjs` が main の履歴から毎朝集計。各コミットの `data/televisions.csv`・`data/compatibility.csv` を1つ前と比べる。日時はマージした日時） |
 | 検索流入 | Search Console のクリック・表示回数・CTR・掲載順位、日別推移、ページの種類別、デバイス別、キーワード・ページ別（伸びしろ・クリック減）、Google のインデックス状況（sitemap の各ページの登録の有無・未登録の理由と対策） | ファイル `analytics/sc_*.json`・`analytics/ix_*.json`（`tools/analytics/README.md`）。下の「最新の数値の取得」も |
 | アクセス | GA4 のセッション・チャネル・ページ・ストアへのクリック | ファイル `analytics/ga_*.json` |
-| 報酬 | バリューコマースの発生・確定・保留の報酬、月別（「直近28日」で日別に切り替え）、商品・広告主別、注文の一覧 | ファイル `analytics/vc_*.json` |
+| 報酬 | バリューコマースと Amazonアソシエイトの合計の報酬（発生・確定・保留）、月別（「直近28日」で日別に切り替え）、商品・広告主別、注文の一覧 | ファイル `analytics/vc_*.json`、Amazon は DB の `analytics/az_*`（画面から取り込む。`tools/analytics/README.md`） |
 
 集計結果はアーティファクトのファイル `analytics/*.json` に置く（アーティファクトを開ける人だけが読める）。以前の置き場所の DB `analytics`（`rules: [{path: "analytics", read: "view", write: "admin"}]`）は、ファイルが1つも無いときの予備として読む。
 

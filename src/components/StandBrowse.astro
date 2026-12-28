@@ -1,6 +1,7 @@
 ---
-/** スタンド・壁掛け金具のまとめページへの相互リンク（画面サイズ別・用途別）。current は今いるページのパス。 */
+/** スタンド・壁掛け金具のまとめページへの相互リンク（画面サイズ別・用途別・ブランド別の対応表）。current は今いるページのパス。 */
 import { sizeBands, sizeBandLabel, sizePath, televisionsInBand, useGroups, usePath, type UseGroup } from '../lib/stand-pages';
+import { brandPath, standBrands } from '../lib/stand-brands';
 import type { Television } from '../lib/data';
 interface Props { televisions: readonly Television[]; current?: string; uses?: readonly UseGroup[] }
 const { televisions, current, uses = useGroups } = Astro.props;
@@ -9,4 +10,5 @@ const bands = sizeBands.filter(band => televisionsInBand(band, televisions).leng
 <nav class="stand-browse" aria-label="スタンド・壁掛け金具を探す">
   {bands.length > 0 && <div><h2>画面サイズから探す</h2><ul>{bands.map(band => <li><a href={sizePath(band)} aria-current={current === sizePath(band) ? 'page' : undefined}>{sizeBandLabel(band, televisions)}</a></li>)}</ul></div>}
   {uses.length > 0 && <div><h2>用途から探す</h2><ul>{uses.map(group => <li><a href={usePath(group)} aria-current={current === usePath(group) ? 'page' : undefined}>{group.title}</a></li>)}</ul></div>}
+  <div><h2>ブランドの対応表</h2><ul>{standBrands.map(brand => <li><a href={brandPath(brand)} aria-current={current === brandPath(brand) ? 'page' : undefined}>{brand.short}</a></li>)}</ul></div>
 </nav>

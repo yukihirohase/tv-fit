@@ -702,7 +702,7 @@ button.link { border: 0; background: none; color: var(--accent); padding: 0; fon
     <div class="view-head">
       <div style="display:grid;gap:4px">
         <h2>報酬</h2>
-        <div class="muted small">バリューコマース経由の注文と報酬（注文日で集計）。Claude が毎朝、注文別レポートAPIから取得して更新します。</div>
+        <div class="muted small">バリューコマース（注文日で集計・自動取得）と Amazonアソシエイト（発送日で集計・売上レポートを取り込み）の合計です。</div>
       </div>
       <div class="top-right">
         <div class="refresh-row">
@@ -714,6 +714,16 @@ button.link { border: 0; background: none; color: var(--accent); padding: 0; fon
       </div>
     </div>
 
+    <section class="panel az-box" aria-labelledby="az-h">
+      <div class="panel-head">
+        <h2 id="az-h">Amazonアソシエイト</h2>
+        <span id="az-state" class="small muted"></span>
+        <label class="btnlike"><input type="file" id="az-file" accept=".csv,.tsv,.txt,.zip" multiple hidden>売上レポートを取り込む</label>
+      </div>
+      <div class="small" id="az-msg" role="status" aria-live="polite" hidden></div>
+      <div class="note"><a href="https://affiliate.amazon.co.jp/home/reports" target="_blank" rel="noopener">アソシエイト・セントラルのレポート</a>で「レポートをダウンロードする」→「売上レポート」と「CSV」を選んでダウンロードします。デスクトップアプリでは「ダウンロード」フォルダの新しい売上レポートを、開いたときと「更新」を押したときに自動で取り込みます。ブラウザでは上のボタンでファイルを選んでください。</div>
+    </section>
+
     <section class="panel" id="vc-empty" hidden></section>
 
     <div class="view" id="vc-body" hidden>
@@ -723,10 +733,10 @@ button.link { border: 0; background: none; color: var(--accent); padding: 0; fon
         <div class="panel-head">
           <h2 id="vc-trend-h">月別の報酬</h2>
           <div class="seg" id="vc-grain" role="group" aria-label="グラフの単位"><button type="button" data-v="month">月別</button><button type="button" data-v="day">直近28日</button></div>
-          <span class="legend"><span><i class="ok"></i>確定（承認・請求済み）</span><span><i class="pend"></i>未確定（保留）</span></span>
+          <span class="legend"><span><i class="ok"></i>確定（承認・請求済み・Amazon 発送済み）</span><span><i class="pend"></i>未確定（保留）</span></span>
         </div>
         <div class="chart" id="vc-chart" style="min-height:120px"></div>
-        <div class="note">否認された注文は含めていません。報酬額は税込で、実際の支払額は支払時の消費税の計算で少し変わることがあります（正確な額は管理画面の「サイト別支払レポート」）。</div>
+        <div class="note">否認された注文は含めていません。Amazon は発送された商品の紹介料を「確定」に入れ、返品はその分を差し引きます（発送前の注文は出ません）。バリューコマースの報酬額は税込で、実際の支払額は支払時の消費税の計算で少し変わることがあります（正確な額は管理画面の「サイト別支払レポート」）。</div>
       </section>
 
       <div class="sc-split">
@@ -2059,6 +2069,7 @@ const ANALYTICS_DOCS = [
   'ga_meta', 'ga_daily', 'ga_ch7', 'ga_ch28', 'ga_ch90', 'ga_src7', 'ga_src28', 'ga_src90', 'ga_lp7', 'ga_lp28', 'ga_lp90', 'ga_pg7', 'ga_pg28', 'ga_pg90',
   'vc_meta', 'vc_orders',
   'ix_meta', 'ix_pages',
+  'az_meta', 'az_orders', // Amazon の売上レポート。画面で取り込み、DB だけに置く
 ];
 async function loadAnalyticsFiles() {
   const t = Date.now(), docs = {};
@@ -2329,8 +2340,11 @@ const VC_STATUS = {
   approved: ['承認', 'ok', '確定'],
   billed: ['請求済み', 'ok', '確定（広告主への請求済み）'],
   rejected: ['否認', 'error', 'キャンセル・返品などで報酬の対象外'],
+  shipped: ['発送済み', 'ok', 'Amazon の売上レポートに計上された紹介料（後で返品されると差し引かれます）'],
+  returned: ['返品', 'error', 'Amazon の返品で差し引かれた紹介料'],
 };
-const vcOk = r => r.status === 'approved' || r.status === 'billed';
+const vcOk = r => ['approved', 'billed', 'shipped', 'returned'].includes(r.status);
+const vcOrders = r => r.status === 'returned' ? 0 : 1; // 返品の行は金額だけ差し引き、注文には数えない
 const fmtYen = v => fin(v) ? '¥' + Math.round(v).toLocaleString('ja-JP') : '—';
 const ym = s => s.slice(0, 7);
 const ymLabel = s => `${Number(s.slice(0, 4))}年${Number(s.slice(5, 7))}月`;
@@ -2339,7 +2353,10 @@ const lastDay = m => new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5, 
 
 function vcRows() {
   if (VC.rows) return VC.rows;
-  const doc = SC.docs && SC.docs.vc_orders;
+  const rows = ['vc_orders', 'az_orders'].flatMap(id => vcParse(SC.docs && SC.docs[id]));
+  return (VC.rows = rows.sort((a, b) => (b.order_date > a.order_date ? 1 : b.order_date < a.order_date ? -1 : 0)));
+}
+function vcParse(doc) {
   let rows = [];
   if (doc && typeof doc.rows === 'string' && typeof doc.cols === 'string') {
     const cols = doc.cols.split('\t');
@@ -2349,12 +2366,14 @@ function vcRows() {
       return o;
     });
   }
-  return (VC.rows = rows);
+  return rows;
 }
+// 集計の最終日：バリューコマースと Amazon の新しい方
+const vcThrough = () => ['vc_meta', 'az_meta'].map(k => String((SC.docs && SC.docs[k] && SC.docs[k].through) || '').slice(0, 10)).sort().pop();
 
 // 選んだ期間と、比べる期間（今月は先月の同じ日まで、先月は前々月、12か月はその前の12か月）
 function vcWindow() {
-  const through = SC.docs.vc_meta.through, cm = ym(through);
+  const through = vcThrough(), cm = ym(through);
   if (VC.period === 'm1') {
     const m = addMonth(cm, -1), p = addMonth(cm, -2);
     return { from: m + '-01', to: lastDay(m), pfrom: p + '-01', pto: lastDay(p), label: ymLabel(m), plabel: ymLabel(p), months: [m] };
@@ -2372,7 +2391,7 @@ function vcSum(rows) {
   const s = { reward: 0, ok: 0, pending: 0, orders: 0, sales: 0, rejected: 0, rejectedReward: 0, pendingN: 0 };
   for (const r of rows) {
     if (r.status === 'rejected') { s.rejected++; s.rejectedReward += r.reward; continue; }
-    s.reward += r.reward; s.orders++; s.sales += r.sales;
+    s.reward += r.reward; s.orders += vcOrders(r); s.sales += r.sales;
     if (vcOk(r)) s.ok += r.reward; else { s.pending += r.reward; s.pendingN++; }
   }
   return s;
@@ -2383,7 +2402,7 @@ function renderVcKpis(w, a, b) {
   const cmp = (x, y, f) => `${b.orders || b.rejected ? deltaPct(x, y) : '<span class="delta flat">比較なし</span>'}<span>${esc(w.plabel)} ${f(y)}</span>`;
   $('vc-kpis').innerHTML = [
     tile('発生した報酬', fmtYen(a.reward), cmp(a.reward, b.reward, fmtYen)),
-    tile('確定した報酬', fmtYen(a.ok), `<span>発生の ${fmtPct(a.reward ? a.ok / a.reward : null)}</span><span title="承認・請求済みの合計">承認・請求済み</span>`),
+    tile('確定した報酬', fmtYen(a.ok), `<span>発生の ${fmtPct(a.reward ? a.ok / a.reward : null)}</span><span title="バリューコマースの承認・請求済みと、Amazon の発送済みの合計">承認・請求・発送済み</span>`),
     tile('未確定（保留）', fmtYen(a.pending), `<span>${fmtN(a.pendingN)} 件が承認待ち</span>`),
     tile('注文', `${fmtN(a.orders)} 件`, `${cmp(a.orders, b.orders, v => fmtN(v) + ' 件')}<span>注文金額 ${fmtYen(a.sales)}</span>${a.rejected ? `<span>否認 ${fmtN(a.rejected)} 件</span>` : ''}`),
   ].join('');
@@ -2391,7 +2410,7 @@ function renderVcKpis(w, a, b) {
 
 function drawVcMonths(el, w) {
   // 単位：月別（直近12か月）か日別（直近28日）。VC.grain で切り替える。変数名は months のままで、日別のときは日付が入る
-  const rows = vcRows(), through = String(SC.docs.vc_meta.through).slice(0, 10), cm = ym(through), day = VC.grain === 'day';
+  const rows = vcRows(), through = vcThrough(), cm = ym(through), day = VC.grain === 'day';
   const dayAdd = (s, k) => new Date(Date.parse(s + 'T00:00:00Z') + k * 86400000).toISOString().slice(0, 10);
   const months = [];
   if (day) for (let i = 27; i >= 0; i--) months.push(dayAdd(through, -i));
@@ -2400,7 +2419,7 @@ function drawVcMonths(el, w) {
   for (const r of rows) {
     const g = by.get(day ? String(r.order_date).slice(0, 10) : ym(r.order_date)); if (!g) continue;
     if (r.status === 'rejected') { g.rejected++; continue; }
-    g.orders++; if (vcOk(r)) g.ok += r.reward; else g.pending += r.reward;
+    g.orders += vcOrders(r); if (vcOk(r)) g.ok += r.reward; else g.pending += r.reward;
   }
   const vals = months.map(m => by.get(m));
   const W = 560, H = 200, L = 58, R = 8, T = 16, B = 24, n = months.length, bw = (W - L - R) / n;
@@ -2442,7 +2461,7 @@ function vcGroup(rows, keyOf) {
     if (r.status === 'rejected') continue;
     const k = keyOf(r) || '（名前なし）';
     const g = m.get(k) || { key: k, orders: 0, qty: 0, sales: 0, reward: 0, ok: 0, merchant: r.merchant };
-    g.orders++; g.qty += r.quantity || 0; g.sales += r.sales; g.reward += r.reward; if (vcOk(r)) g.ok += r.reward;
+    g.orders += vcOrders(r); g.qty += r.quantity || 0; g.sales += r.sales; g.reward += r.reward; if (vcOk(r)) g.ok += r.reward;
     m.set(k, g);
   }
   return [...m.values()].sort((a, b) => b.reward - a.reward || b.orders - a.orders);
@@ -2496,19 +2515,192 @@ function renderVcEmpty() {
 function renderVc() {
   if ($('view-revenue').hidden) return;
   for (const b of $('vc-period').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === VC.period));
-  const meta = SC.docs && SC.docs.vc_meta;
-  if (!meta || !SC.docs.vc_orders) { $('vc-source').textContent = ''; renderVcEmpty(); return; }
+  renderAz();
+  const az = SC.docs && SC.docs.az_orders && SC.docs.az_meta, vc = SC.docs && SC.docs.vc_orders && SC.docs.vc_meta;
+  if (!az && !vc) { $('vc-source').textContent = ''; renderVcEmpty(); return; }
   $('vc-empty').hidden = true; $('vc-body').hidden = false;
   const w = vcWindow(), all = vcRows();
   const cur = all.filter(r => inRange(r, w.from, w.to)), prev = all.filter(r => inRange(r, w.pfrom, w.pto));
-  $('vc-source').innerHTML = `<span>期間 <b class="mono">${esc(md(w.from))}〜${esc(md(w.to))}</b></span><span>比較 <b class="mono">${esc(md(w.pfrom))}〜${esc(md(w.pto))}</b></span><span>取得 <b class="mono">${esc(fmtTime(meta.fetched_at))}</b></span>`;
-  $('vc-source').title = `バリューコマース 注文別レポートAPI・注文日で集計（${meta.from}〜${meta.through}、${meta.orders} 件）`;
+  $('vc-source').innerHTML = `<span>期間 <b class="mono">${esc(md(w.from))}〜${esc(md(w.to))}</b></span><span>比較 <b class="mono">${esc(md(w.pfrom))}〜${esc(md(w.pto))}</b></span>${vc ? `<span>取得 <b class="mono">${esc(fmtTime(vc.fetched_at))}</b></span>` : ''}`;
+  $('vc-source').title = [vc && `バリューコマース 注文別レポートAPI・注文日で集計（${vc.from}〜${vc.through}、${vc.orders} 件）`, az && `Amazon 売上レポート・発送日で集計（${az.from}〜${az.through}、${az.orders} 件）`].filter(Boolean).join('\n');
   renderVcKpis(w, vcSum(cur), vcSum(prev));
   for (const b of $('vc-grain').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === VC.grain));
   $('vc-trend-h').textContent = VC.grain === 'day' ? '日別の報酬（直近28日）' : '月別の報酬';
   drawVcMonths($('vc-chart'), w);
   renderVcTables(cur);
   renderVcList(cur);
+}
+
+/* ---------- Amazonアソシエイトの売上レポート ----------
+   紹介料を取れる公式の API が無いため、アソシエイト・セントラルからダウンロードした売上レポート（CSV。zip のままでもよい）を読む。
+   レポートの対象期間の行を丸ごと入れ替えるので、同じ期間を取り込み直しても二重に数えない。
+   az_orders（vc_orders と同じ列）と az_meta（対象期間・取り込んだファイルの更新日時）を DB の analytics に置く。 */
+/* az-parser:start（tests/amazon-report.test.ts がこの範囲を読み込んで確かめる） */
+const AZ_TAG = 'tvfit-22';
+const AZ_COLS = ['id', 'order_date', 'click_date', 'approval_date', 'status', 'merchant', 'program', 'items', 'item_ids', 'quantity', 'sales', 'reward', 'reward_net', 'device', 'deadline_days'];
+function azHeader(h) {
+  const k = String(h).normalize('NFKC').toLowerCase().replace(/\(.*?\)/g, '').replace(/[\s_¥$"]/g, '');
+  if (k === 'asin') return 'asin';
+  if (/率|rate/.test(k)) return '';
+  if (/^(adfees|advertisingfees|fees|earnings|commission|commissionincome)$|紹介料/.test(k)) return 'fee';
+  if (/^(name|productname|producttitle|title|商品名|商品|商品タイトル)$/.test(k)) return 'name';
+  if (/^(trackingid|tag)$|トラッキング/.test(k)) return 'tag';
+  if (/^(dateshipped|shipdate|発送日|出荷日|発送日時)$/.test(k)) return 'date';
+  if (/revenue|収益|売上/.test(k)) return 'revenue';
+  if (/^(returns|itemsreturned)$|返品|返金/.test(k)) return 'returns';
+  if (/^(itemsshipped|shippeditems)$|発送済|出荷済/.test(k)) return 'shipped';
+  if (/^(devicetypegroup|devicetype|device)$|デバイス/.test(k)) return 'device';
+  return '';
+}
+function azDate(v) {
+  const m = String(v).normalize('NFKC').match(/^\s*(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})/);
+  return m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31 ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : '';
+}
+function azNum(v) {
+  let t = String(v ?? '').normalize('NFKC').replace(/[¥$,\s円]/g, '').replace(/−/g, '-');
+  if (/^\(.*\)$/.test(t)) t = '-' + t.slice(1, -1);
+  if (t === '' || t === '-') return 0;
+  const n = Number(t);
+  if (!Number.isFinite(n)) throw new Error(`数字として読めない値があります（${String(v).slice(0, 30)}）`);
+  return n;
+}
+function azTable(text, sep) {
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c !== '"') cell += c; else if (text[i + 1] === '"') { cell += c; i++; } else q = false; continue; }
+    if (c === '"' && cell === '') q = true;
+    else if (c === sep) { row.push(cell); cell = ''; }
+    else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+    else if (c !== '\r') cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+// 売上レポートの本文 → { from, through, rows, otherTags }。読めないときは理由を入れた Error を投げる
+function azParse(text) {
+  text = text.replace(/^\uFEFF/, '');
+  let table = null, at = -1, keys = [];
+  for (const sep of ['\t', ',', ';']) {
+    const t = azTable(text, sep), i = t.slice(0, 10).findIndex(r => r.some(h => azHeader(h) === 'asin'));
+    if (i >= 0) { table = t; at = i; keys = t[i].map(azHeader); break; }
+  }
+  if (!table) throw new Error('ASIN の列がありません。「売上レポート」の CSV を選んでください');
+  const missing = [['date', '発送日'], ['fee', '紹介料']].filter(([k]) => !keys.includes(k)).map(x => x[1]);
+  if (missing.length) throw new Error(`${missing.join('と')}の列がありません。「注文レポート」ではなく「売上レポート」を選んでください（列：${table[at].join('、').slice(0, 200)}）`);
+  const col = k => keys.indexOf(k), get = (r, k) => (col(k) < 0 ? '' : String(r[col(k)] ?? '').replace(/[\t\r\n]+/g, ' ').trim());
+  const rows = []; let otherTags = 0;
+  for (const r of table.slice(at + 1)) {
+    if (!get(r, 'asin')) continue; // 空行・合計の行
+    const date = azDate(get(r, 'date'));
+    if (!date) throw new Error(`発送日を読めない行があります（${get(r, 'date').slice(0, 30) || '空欄'}）`);
+    if (col('tag') >= 0 && get(r, 'tag') !== AZ_TAG) { otherTags++; continue; }
+    const fee = azNum(get(r, 'fee')), shipped = azNum(get(r, 'shipped')), returns = Math.abs(azNum(get(r, 'returns')));
+    const back = fee < 0 || (shipped <= 0 && returns > 0);
+    rows.push(['', date, '', '', back ? 'returned' : 'shipped', 'Amazon', AZ_TAG, get(r, 'name').slice(0, 300), get(r, 'asin'), back ? 0 : shipped || 1, azNum(get(r, 'revenue')), fee, '', get(r, 'device'), '']);
+  }
+  // 対象期間は見出しの前の行（"… from 2026-12-01 to 2026-12-25"）から。無ければ行の日付の範囲
+  const head = table.slice(0, at).flat().join(' ').normalize('NFKC').match(/\d{4}[-\/.年]\d{1,2}[-\/.月]\d{1,2}/g) || [];
+  const days = (head.length >= 2 ? head.slice(0, 2).map(azDate) : rows.map(r => r[1])).filter(Boolean).sort();
+  if (!days.length) throw new Error(otherTags ? `トラッキングID ${AZ_TAG} の行がありません` : '売上の行がまだありません');
+  // 期間の外の日付の行があっても入れ替えで二重にならないよう、行の日付まで期間を広げる
+  const all = [...days, ...rows.map(r => r[1])].sort();
+  return { from: all[0], through: all[all.length - 1], rows, otherTags };
+}
+// 取り込み済みの文書に1つのレポートを重ねる（対象期間の行を入れ替える）
+function azMerge(orders, meta, rep, mtime, now) {
+  const old = orders && orders.rows ? orders.rows.split('\n').filter(Boolean) : [];
+  const rows = [...old.filter(l => { const d = l.split('\t')[1]; return d < rep.from || d > rep.through; }), ...rep.rows.map(r => r.join('\t'))]
+    .sort((a, b) => { const x = a.split('\t')[1], y = b.split('\t')[1]; return y > x ? 1 : y < x ? -1 : 0; });
+  const next = d => new Date(Date.parse(d + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10), windows = [];
+  for (const [a, b] of [...((meta && meta.windows) || []).map(w => w.split('/')), [rep.from, rep.through]].sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0))) {
+    const last = windows[windows.length - 1];
+    if (last && a <= next(last[1])) { if (b > last[1]) last[1] = b; } else windows.push([a, b]);
+  }
+  return {
+    orders: { cols: AZ_COLS.join('\t'), rows: rows.join('\n'), count: rows.length, total_rows: rows.length },
+    meta: { source: 'amazon_associates', report: 'earnings', criteria: 'ship_date', fetched_at: now, from: windows[0][0], through: windows[windows.length - 1][1], windows: windows.map(w => w.join('/')), orders: rows.length, last_mtime: Math.max((meta && meta.last_mtime) || 0, mtime || 0) },
+  };
+}
+// ファイルの中身 → 本文。zip は中の最初の CSV を開く
+async function azText(bytes) {
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
+    const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let e = bytes.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('zip を開けません');
+    let p = v.getUint32(e + 16, true), found = null;
+    for (let i = v.getUint16(e + 10, true); i > 0; i--) {
+      const n = v.getUint16(p + 28, true), name = new TextDecoder().decode(bytes.subarray(p + 46, p + 46 + n));
+      if (/\.(csv|tsv|txt)$/i.test(name)) { found = p; break; }
+      p += 46 + n + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+    }
+    if (found === null) throw new Error('zip の中に CSV がありません');
+    const method = v.getUint16(found + 10, true), size = v.getUint32(found + 20, true), o = v.getUint32(found + 42, true);
+    const start = o + 30 + v.getUint16(o + 26, true) + v.getUint16(o + 28, true), body = bytes.slice(start, start + size);
+    if (method !== 0 && method !== 8) throw new Error('zip の圧縮形式に対応していません');
+    bytes = method === 0 ? body : new Uint8Array(await new Response(new Blob([body]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  }
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder('utf-16le').decode(bytes);
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { return new TextDecoder('shift_jis').decode(bytes); }
+}
+/* az-parser:end */
+const AZ = { busy: false };
+function azMsg(text, bad) { const m = $('az-msg'); m.hidden = !text; m.textContent = text; m.style.color = bad ? 'var(--err)' : ''; }
+function renderAz() {
+  const m = SC.docs && SC.docs.az_meta, el = $('az-state');
+  if (!m) { el.textContent = SC.state === 'loaded' ? 'まだ取り込んでいません。下の合計は Amazon を含みません' : ''; return; }
+  el.textContent = `${(m.windows || []).map(w => w.split('/').map(md).join('〜')).join('、')} の発送分を取り込み済み（${fmtTime(m.fetched_at)}）`;
+}
+async function azRead(store, id) {
+  const s = await store.doc('analytics/' + id).get();
+  if (s.exists) return s.data();
+  // 通信できないときの「無い」を信じると、保存済みの分を上書きして消してしまう
+  if (s.metadata && s.metadata.fromCache) throw new Error('保存済みのデータを確かめられません。通信を確かめてもう一度お試しください');
+  return null;
+}
+// files: [{ name, mtime, bytes }]。古いものから順に重ね、DB に保存できたら画面に出す
+async function azImport(files) {
+  if (AZ.busy || !files.length) return;
+  AZ.busy = true;
+  try {
+    const store = db || (window.claude && window.claude.use && await claude.use('db'));
+    if (!store) throw new Error('claude.ai にサインインして開いてください');
+    azMsg('取り込んでいます…');
+    // 別の画面で取り込んだ分を消さないよう、保存済みの最新に重ねる
+    let orders = await azRead(store, 'az_orders'), meta = await azRead(store, 'az_meta');
+    const ok = [], bad = [];
+    for (const f of [...files].sort((a, b) => a.mtime - b.mtime)) {
+      try {
+        const rep = azParse(await azText(f.bytes));
+        ({ orders, meta } = azMerge(orders, meta, rep, f.mtime, new Date().toISOString()));
+        ok.push(`${md(rep.from)}〜${md(rep.through)} の ${rep.rows.length} 件${rep.otherTags ? `（別のトラッキングIDの ${rep.otherTags} 件は除外）` : ''}`);
+      } catch (e) { bad.push(`${f.name}：${(e && e.message) || e}`); }
+    }
+    if (ok.length) {
+      if (new Blob([JSON.stringify(orders)]).size > 240000) throw new Error('取り込んだ行が保存の上限（約240KB）を超えます。Claude に相談してください');
+      await store.doc('analytics/az_orders').set(orders);
+      await store.doc('analytics/az_meta').set(meta);
+      SC.docs = { ...(SC.docs || {}), az_orders: orders, az_meta: meta }; SC.state = 'loaded'; VC.rows = null;
+      renderVc(); renderPulse();
+    }
+    azMsg([ok.length ? `取り込みました：${ok.join('、')}` : '', bad.length ? `取り込めませんでした：${bad.join('、')}` : ''].filter(Boolean).join(' ／ '), bad.length > 0);
+  } catch (e) {
+    azMsg(`取り込めませんでした：${String((e && e.message) || e).slice(0, 200)}`, true);
+  } finally { AZ.busy = false; }
+}
+// デスクトップアプリ：「ダウンロード」にある、前回より新しい売上レポート（ファイル名に Fee-Earnings が入る）を取り込む
+async function azScanDownloads() {
+  try {
+    const d = MG.desktop, dir = '~/Downloads/', store = db || await claude.use('db');
+    if (!store || !(await d.fs.exists(dir))) return;
+    const last = ((await azRead(store, 'az_meta')) || {}).last_mtime || 0, files = [];
+    for (const f of await d.fs.readdir(dir)) {
+      if (!f.isFile || !/fee[-_ ]?earnings.*\.(csv|tsv|txt|zip)$/i.test(f.name)) continue;
+      const st = await d.fs.stat(dir + f.name);
+      if (Math.floor(st.mtimeMs) > last && st.size < 5e6) files.push({ name: f.name, mtime: Math.floor(st.mtimeMs), bytes: await d.fs.readFile(dir + f.name) });
+    }
+    await azImport(files);
+  } catch (e) { azMsg(`「ダウンロード」フォルダを確かめられませんでした：${String((e && e.message) || e).slice(0, 160)}`, true); }
 }
 
 function wireVc() {
@@ -2518,6 +2710,10 @@ function wireVc() {
   let t; $('vc-q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { VC.q = e.target.value; VC.shown = 100; renderVc(); }, 200); });
   $('vc-more').addEventListener('click', () => { VC.shown += 200; renderVc(); });
   $('vc-reload').addEventListener('click', () => refreshAnalytics(false));
+  $('az-file').addEventListener('change', async e => {
+    const files = [...e.target.files]; e.target.value = '';
+    await azImport(await Promise.all(files.map(async f => ({ name: f.name, mtime: f.lastModified, bytes: new Uint8Array(await f.arrayBuffer()) }))));
+  });
 }
 
 /* ---------- この PC の gh を使う許可（データシートの PR 作成で使う） ----------
@@ -3062,7 +3258,7 @@ boot();
 const LIVE = { busy: false };
 const LIVE_SCRIPTS = [['fetch-search-console.mjs', '検索流入'], ['fetch-ga4.mjs', 'アクセス'], ['fetch-valuecommerce.mjs', '報酬']];
 // ix（インデックス状況）は毎朝の集計だけで取る（URL 検査 API は1日2000件までのため「更新」では動かさない）
-const LIVE_SRC = ['sc', 'ga', 'vc', 'ix'];
+const LIVE_SRC = ['sc', 'ga', 'vc', 'ix', 'az'];
 const fetchedAt = (docs, p) => (docs && docs[p + '_meta'] && Date.parse(docs[p + '_meta'].fetched_at)) || 0;
 // base に、取得日時が同じか新しい種類（sc・ga・vc ごと）だけ add の文書をかぶせる
 function newerDocs(base, add) {
@@ -3125,6 +3321,7 @@ async function refreshAnalytics(auto) {
       const now = new Date().toLocaleTimeString('ja-JP', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit' });
       liveMsg(failed.length ? `${now} 一部取得できませんでした：${failed.join('、')}` : `${now} に最新の数値を取得しました`, failed.length > 0);
       saveLiveDocs(docs);
+      await azScanDownloads();
     } else {
       if (auto) return;
       liveMsg('読み込んでいます…');
@@ -3180,7 +3377,7 @@ function renderPulse() {
     } else out.push(card('traffic', '', 'サイトのセッション（28日）', '—', d ? 'データがまだありません' : '読み込み中…'));
   } catch { out.push(card('traffic', '', 'サイトのセッション（28日）', '—', '')); }
   try {
-    if (d && d.vc_meta && d.vc_meta.through) {
+    if (d && vcThrough()) {
       const w = withPeriod(VC, 'period', 'm0', vcWindow), rows = vcRows();
       const a = vcSum(rows.filter(r => inRange(r, w.from, w.to))), b = vcSum(rows.filter(r => inRange(r, w.pfrom, w.pto)));
       out.push(card('revenue', '', '今月の報酬', `${fmtYen(a.reward)}${b.orders || b.rejected ? deltaPct(a.reward, b.reward) : ''}`, `確定 <b>${fmtYen(a.ok)}</b>・保留 <b>${fmtYen(a.pending)}</b>・注文 <b>${fmtN(a.orders)}</b>件`));
