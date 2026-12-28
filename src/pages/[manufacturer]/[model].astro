@@ -6,6 +6,7 @@ import RelatedModels from '../../components/RelatedModels.astro';
 import ConclusionBlock from '../../components/ConclusionBlock.astro';
 import MountMemo from '../../components/MountMemo.astro';
 import {mountMemo} from '../../lib/mount-memo';
+import {requiredBracketNote} from '../../lib/compatibility-notes';
 import {tvDetail} from '../../lib/tv-details';
 import CompareTable from '../../components/CompareTable.astro';
 import ProductListTools from '../../components/ProductListTools.astro';
@@ -84,6 +85,8 @@ const countOf=(list:typeof ordered,status:'confirmed'|'candidate')=>list.filter(
 const endedFits=compact?[]:ended.filter(fits);
 // 取付メモ：この型番の寸法・取付穴の位置・背面の形（data/tv-details.csv）と、一覧の商品との組み合わせ。
 const memo=mountMemo(tv,tvDetail(tv.id),ordered.map(entry=>entry.stand),standSpec,compact?'対応する':'一覧の');
+// VESA取付に別売の金具が要る機種（EIZO FLT など）は、商品を選ぶ前に分かるようページ上部に出す。
+const bracketNote=ordered.flatMap(entry=>entry.compatibility?.status==='candidate'?requiredBracketNote(entry.compatibility.notes??'')??[]:[])[0]??null;
 const checkedAt=pairs.flatMap(entry=>entry.checked_at?[entry.checked_at]:[]).sort().at(-1);
 const name=`${tv.manufacturer} ${tv.model}`;
 // 75型以上は、同じサイズの壁掛け金具の比較表（画面サイズ別ページ）へつなぐ。
@@ -106,6 +109,7 @@ const productLists=stands.length+wall.length?[productListNode(`${name} に対応
   <div class="container detail-page" data-compact={compact?ALL_PARAM:undefined}><Breadcrumbs items={crumbs}/><header class="detail-header"><div class="detail-header-text"><p class="eyebrow">TV COMPATIBILITY</p><p class="detail-manufacturer">{tv.manufacturer}</p><h1>{tv.model}</h1><p>テレビスタンド・壁掛け金具の適合情報</p>{salesRank&&<p class="detail-rank">{salesRank}</p>}<div class="detail-meta"><span>適合情報の最終確認：{checkedAt??'未確認'}</span>{tv.source_url && <a href={tv.source_url} target="_blank" rel="noopener noreferrer">テレビの公式仕様 <Icon name="external" size={14}/></a>}</div></div><TvVisual television={tv} offer={tvOffer} directIds={directIds}/></header>
     <dl class="tv-specifications"><div><dt>画面サイズ</dt><dd>{tv.screen_inches??'未確認'}{tv.screen_inches!==null&&<small> インチ</small>}</dd></div><div><dt>テレビ本体の重量</dt><dd>{tv.weight_kg??'未確認'}{tv.weight_kg!==null&&<small> kg</small>}</dd></div><div><dt>VESA取付穴（横 × 縦）</dt><dd>{tv.vesa_width_mm!==null&&tv.vesa_height_mm!==null?`${tv.vesa_width_mm} × ${tv.vesa_height_mm}`:'未確認'}{tv.vesa_width_mm!==null&&<small> mm</small>}</dd></div><div><dt>発売日</dt><dd>{tv.release_date?formatReleaseDate(tv.release_date):'未確認'}</dd></div></dl>
     <p class="detail-summary">{pageSummary}</p>
+    {bracketNote&&<p class="candidate-warning detail-bracket-note"><strong>取付前にご確認ください：</strong>{bracketNote}</p>}
     {compact&&<MountMemo name={name} memo={memo}/>}
     <ConclusionBlock television={tv} name={name} recommendations={recommendations} directIds={directIds} now={now}/>
     <div class="tv-sticky" aria-label="調べているテレビ"><p class="tv-sticky-name"><span>{tv.manufacturer}</span> {tv.model}</p><p class="tv-sticky-specs">{tv.screen_inches!==null&&<span>{tv.screen_inches}型</span>}{tv.weight_kg!==null&&<span>{tv.weight_kg} kg</span>}{tv.vesa_width_mm!==null&&tv.vesa_height_mm!==null&&<span>VESA {tv.vesa_width_mm}×{tv.vesa_height_mm}</span>}</p><a class="tv-sticky-change" href="/#manufacturers" data-model-search-open>別のテレビ</a></div>

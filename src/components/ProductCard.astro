@@ -1,7 +1,7 @@
 ---
 import type {Television, Stand, Compatibility} from '../lib/data';
 import {fitBreakdown} from '../lib/fit';
-import {confirmedNotesText, candidateSpecLine, candidateFitText, candidateCondition} from '../lib/compatibility-notes';
+import {confirmedNotesText, candidateSpecLine, candidateFitText, candidateCondition, requiredBracketNote} from '../lib/compatibility-notes';
 import type {Offer} from '../lib/offers';
 import type {VcIds} from '../lib/direct-affiliate';
 import {cardMedia} from '../lib/structured-data';
@@ -23,6 +23,7 @@ const tvVesa = fit.vesaMatch === null ? null : `${television.vesa_width_mm} × $
 const allPatterns = stand.vesa_patterns.map(p=>`${p.width} × ${p.height}`).join(' / ');
 const notes = compatibility?.notes ? (status === 'confirmed' ? confirmedNotesText(compatibility.notes) : compatibility.notes) : '';
 const condition = status === 'candidate' && compatibility?.notes ? candidateCondition(compatibility.notes) : null;
+const bracketNote = status === 'candidate' && compatibility?.notes ? requiredBracketNote(compatibility.notes) : null;
 const shopOffers = offers ?? (offer ? [offer] : []);
 // 一行コメント（data/stand-specs.csv）と商品画像。構造化データ（lib/structured-data.ts）と同じ関数で選ぶ。
 const {image: imageUrl, description} = cardMedia(stand, offer, shopOffers, now);
@@ -51,6 +52,7 @@ const {image: imageUrl, description} = cardMedia(stand, offer, shopOffers, now);
     ? <details class="product-more"><summary>適合の根拠と取付時の注意</summary>
         {candidateSpecLine(television) && <p class="product-notes">{candidateSpecLine(television)}</p>}
         <p class="product-notes">{candidateFitText}</p>
+        {bracketNote && <p class="product-notes">{bracketNote}</p>}
         {condition && <p class="product-notes">{condition}</p>}
         {television.source_url && <p class="product-notes">出典：<a href={television.source_url} target="_blank" rel="noopener noreferrer">{television.manufacturer} {television.model} の仕様（メーカー公式） <Icon name="external" size={12}/></a></p>}
       </details>
