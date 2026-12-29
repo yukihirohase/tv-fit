@@ -731,3 +731,19 @@ benq-sw242q,SW242Q,,,,452.59,262.6,,,,,,,質量は公式仕様表の「ベース
 benq-sw272qn,SW272QN,,,,451.8,274,,,,,,,質量は公式仕様表の「ベースなし」の値（遮光フードなし）。本体のみの外形寸法は遮光フード付きの値（高さ×幅×奥行 386.3×626.1×270.6mm）しか公表が無いため空欄。スタンド込みの寸法は遮光フードなしの値。スタンド込みの高さは公式仕様の範囲の最小値（高さ調整で変わる）。,https://www.benq.com/ja-jp/monitor/creative-pro/sw272qn/spec.html,2026-12-28
 benq-pv3250u,PV3250U,,,,476.98,241.98,,,,,,,質量は公式仕様表の「ベースなし」の値（遮光フードなし）。本体のみの外形寸法は遮光フード付きの値（高さ×幅×奥行 436.41×724.9×247.62mm）しか公表が無いため空欄。スタンド込みの寸法は遮光フードなしの値。スタンド込みの高さは公式仕様の範囲の最小値（高さ調整で変わる）。,https://www.benq.com/ja-jp/monitor/creative-pro/pv3250u/spec.html,2026-12-28
 benq-pv2750u,PV2750U,,,,434.83,241.98,,,,,,,質量は公式仕様表の「ベースなし」の値（遮光フードなし）。本体のみの外形寸法は遮光フード付きの値（高さ×幅×奥行 379.86×624.3×247.72mm）しか公表が無いため空欄。スタンド込みの寸法は遮光フードなしの値。スタンド込みの高さは公式仕様の範囲の最小値（高さ調整で変わる）。,https://www.benq.com/ja-jp/monitor/creative-pro/pv2750u/spec.html,2026-12-28
+benq-gw2490,GW2490,540,343,61,408,182,,,,,,,寸法・質量は公式仕様表の「ベースなし」の値。,https://www.benq.com/ja-jp/monitor/home/gw2490/spec.html,2026-12-29
+benq-gw2790,GW2790,612,384,64,449,182,,,,,,,寸法・質量は公式仕様表の「ベースなし」の値。,https://www.benq.com/ja-jp/monitor/home/gw2790/spec.html,2026-12-29
+benq-gw2490t,GW2490T,540,343,66,374,241,,,,,,,寸法・質量は公式仕様表の「ベースなし」の値。スタンド込みの高さは公式仕様の範囲の最小値（高さ調整で変わる）。,https://www.benq.com/ja-jp/monitor/home/gw2490t/spec.html,2026-12-29
+benq-gw2790t,GW2790T,612,384,61,424,241,,,,,,,寸法・質量は公式仕様表の「ベースなし」の値。スタンド込みの高さは公式仕様の範囲の最小値（高さ調整で変わる）。,https://www.benq.com/ja-jp/monitor/home/gw2790t/spec.html,2026-12-29
+benq-gw2486tc,GW2486TC,540,330.6,60,371.4,184.9,,,,,,,寸法・質量は公式仕様表の「ベースなし」の値。スタンド込みの高さは公式仕様の範囲の最小値（高さ調整で変わる）。,https://www.benq.com/ja-jp/monitor/home/gw2486tc/spec.html,2026-12-29
+benq-gw2786tc,GW2786TC,612.3,371.8,56.1,407,234.9,,,,,,,寸法・質量は公式仕様表の「ベースなし」の値。スタンド込みの高さは公式仕様の範囲の最小値（高さ調整で変わる）。,https://www.benq.com/ja-jp/monitor/home/gw2786tc/spec.html,2026-12-29
+benq-gw2491,GW2491,542,318,48,416,182,,,,,,,寸法・質量は公式仕様表の「ベースなし」の値。,https://www.benq.com/ja-jp/monitor/home/gw2491/spec.html,2026-12-29
+benq-gw2791,GW2791,615,358,48,451,182,,,,,,,寸法・質量は公式仕様表の「ベースなし」の値。,https://www.benq.com/ja-jp/monitor/home/gw2791/spec.html,2026-12-29
+benq-gw2790q,GW2790Q,614,371.9,61.6,448.5,181.9,,,,,,,寸法・質量は公式仕様表の「ベースなし」の値。,https://www.benq.com/ja-jp/monitor/home/gw2790q/spec.html,2026-12-29
+benq-gw2490p,GW2490P,543,330.2,46.4,414.3,181.9,,,,,,,寸法・質量は公式仕様表の「ベースなし」の値。,https://www.benq.com/ja-jp/monitor/home/gw2490p/spec.html,2026-12-29
+benq-gw2790p,GW2790P,616.6,374.7,46.8,455.6,181.9,,,,,,,寸法・質量は公式仕様表の「ベースなし」の値。,https://www.benq.com/ja-jp/monitor/home/gw2790p/spec.html,2026-12-29
+benq-gw2491p,GW2491P,543,315.8,46.4,414.3,181.9,,,,,,,寸法・質量は公式仕様表の「ベースなし」の値。,https://www.benq.com/ja-jp/monitor/home/gw2491p/spec.html,2026-12-29
+benq-gw2791p,GW2791P,616.6,371.4,46.8,455.6,181.9,,,,,,,寸法・質量は公式仕様表の「ベースなし」の値。,https://www.benq.com/ja-jp/monitor/home/gw2791p/spec.html,2026-12-29
+benq-gw2790qp,GW2790QP,614,371.9,61.1,448.6,181.9,,,,,,,寸法・質量は公式仕様表の「ベースなし」の値。,https://www.benq.com/ja-jp/monitor/home/gw2790qp/spec.html,2026-12-29
+benq-gw2790qt,GW2790QT,614,372.3,62,424.7,238.5,,,,,,,寸法・質量は公式仕様表の「ベースなし」の値。スタンド込みの高さは公式仕様の範囲の最小値（高さ調整で変わる）。,https://www.benq.com/ja-jp/monitor/home/gw2790qt/spec.html,2026-12-29
+benq-gw3290qt,GW3290QT,714.6,428.7,62.6,488.1,251.5,,,,,,,寸法・質量は公式仕様表の「ベースなし」の値。スタンド込みの高さは公式仕様の範囲の最小値（高さ調整で変わる）。,https://www.benq.com/ja-jp/monitor/home/gw3290qt/spec.html,2026-12-29
