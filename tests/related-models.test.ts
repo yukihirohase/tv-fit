@@ -51,8 +51,9 @@ describe('related models', () => {
   it('groups every published model of the real data into a series', () => {
     const real = loadCatalog(resolve('data')).televisions;
     // テレビの型番は画面サイズの数字を含む。ディスプレイ（EIZO EV2740X など）は型番にサイズが無いのでシリーズを作らない
+    // LG はテレビとディスプレイの両方がある。ディスプレイは型番の数字と実寸が違う（27GX790B-B は 26.5型）ので、公式の /monitors/ ページの機種を除く
     const tvMakers = new Set(['SONY', 'Panasonic', 'SHARP', 'TVS REGZA', 'LG', 'Hisense', 'TCL']);
-    const tvs = real.filter(item => tvMakers.has(item.manufacturer));
+    const tvs = real.filter(item => tvMakers.has(item.manufacturer) && !(item.manufacturer === 'LG' && item.source_url?.includes('/jp/monitors/')));
     expect(tvs.every(item => seriesKey(item) !== null)).toBe(true);
     // 同じシリーズに同じサイズが2つ入らない（シリーズの判定が粗すぎないこと）
     const seen = new Set<string>();
