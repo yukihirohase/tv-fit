@@ -524,6 +524,14 @@ sharp-4t-c65gq1,SHARP,4T-C65GQ1,65,29.5,400,400,https://jp.sharp/aquos/products/
 sharp-4t-c55gq1,SHARP,4T-C55GQ1,55,23.0,400,300,https://jp.sharp/aquos/products/gq1/spec/,2024-06-22
 sharp-4t-c48gq2,SHARP,4T-C48GQ2,48,16.0,300,300,https://jp.sharp/aquos/products/gq1/spec/,2024-06-22
 sharp-4t-c42gq2,SHARP,4T-C42GQ2,42,13.5,300,300,https://jp.sharp/aquos/products/gq1/spec/,2024-06-22
+sharp-4t-c75fn1,SHARP,4T-C75FN1,75,32.5,400,300,https://jp.sharp/aquos/products/fn1/spec/,2023-06-10
+sharp-4t-c65fn1,SHARP,4T-C65FN1,65,23.5,400,300,https://jp.sharp/aquos/products/fn1/spec/,2023-06-10
+sharp-4t-c55fn1,SHARP,4T-C55FN1,55,18.0,300,300,https://jp.sharp/aquos/products/fn1/spec/,2023-06-10
+sharp-4t-c55fn2,SHARP,4T-C55FN2,55,21.0,400,200,https://jp.sharp/aquos/products/fn2/spec/,2023-06-10
+sharp-4t-c50fn2,SHARP,4T-C50FN2,50,17.0,400,200,https://jp.sharp/aquos/products/fn2/spec/,2023-06-10
+sharp-4t-c43fn2,SHARP,4T-C43FN2,43,11.0,200,200,https://jp.sharp/aquos/products/fn2/spec/,2023-06-10
+sharp-4t-c65fs1,SHARP,4T-C65FS1,65,33.0,400,400,https://jp.sharp/aquos/products/fs1/spec/,2023-09-16
+sharp-4t-c55fs1,SHARP,4T-C55FS1,55,25.0,400,300,https://jp.sharp/aquos/products/fs1/spec/,2023-09-16
 tcl-65c855,TCL,65C855,65,22.3,400,400,https://www.tcl.com/jp/ja/tvs/c855,2024-05-16
 tcl-75c855,TCL,75C855,75,33,500,400,https://www.tcl.com/jp/ja/tvs/c855,2024-05-16
 tcl-85c855,TCL,85C855,85,46.3,600,500,https://www.tcl.com/jp/ja/tvs/c855,2024-08-09
@@ -659,6 +667,8 @@ sony-kj-65x80wk,SONY,KJ-65X80WK,65,21.7,300,300,https://www.sony.jp/bravia/produ
 sony-kj-55x80wk,SONY,KJ-55X80WK,55,15.9,300,300,https://www.sony.jp/bravia/products/KJ-X80WK/spec.html,2022-09-24
 sony-kj-50x80wk,SONY,KJ-50X80WK,50,12.4,200,200,https://www.sony.jp/bravia/products/KJ-X80WK/spec.html,2022-07-09
 sony-kj-43x80wk,SONY,KJ-43X80WK,43,10.1,200,200,https://www.sony.jp/bravia/products/KJ-X80WK/spec.html,2022-07-09
+sony-xrj-65a95k,SONY,XRJ-65A95K,65,27.0,300,300,https://www.sony.jp/bravia/products/XRJ-A95K/spec.html,2022-07-23
+sony-xrj-55a95k,SONY,XRJ-55A95K,55,21.2,300,300,https://www.sony.jp/bravia/products/XRJ-A95K/spec.html,2022-07-16
 hisense-75e60s,Hisense,75E60S,75,26.3,500,400,https://www.hisense.co.jp/tv/e60s/d6.php,
 hisense-65e60s,Hisense,65E60S,65,17.4,400,300,https://www.hisense.co.jp/tv/e60s/d6.php,
 hisense-55e60s,Hisense,55E60S,55,13.5,200,300,https://www.hisense.co.jp/tv/e60s/d6.php,
