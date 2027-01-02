@@ -532,6 +532,11 @@ sharp-4t-c50fn2,SHARP,4T-C50FN2,50,17.0,400,200,https://jp.sharp/aquos/products/
 sharp-4t-c43fn2,SHARP,4T-C43FN2,43,11.0,200,200,https://jp.sharp/aquos/products/fn2/spec/,2023-06-10
 sharp-4t-c65fs1,SHARP,4T-C65FS1,65,33.0,400,400,https://jp.sharp/aquos/products/fs1/spec/,2023-09-16
 sharp-4t-c55fs1,SHARP,4T-C55FS1,55,25.0,400,300,https://jp.sharp/aquos/products/fs1/spec/,2023-09-16
+sharp-4t-c65fl1,SHARP,4T-C65FL1,65,22.0,400,200,https://jp.sharp/aquos/products/fl1/spec/,2023-06-10
+sharp-4t-c50fl1,SHARP,4T-C50FL1,50,12.0,300,300,https://jp.sharp/aquos/products/fl1/spec/,2023-09-16
+sharp-4t-c42fl1,SHARP,4T-C42FL1,42,9.7,200,200,https://jp.sharp/aquos/products/fl1/spec/,2023-06-10
+sharp-4t-c65fq1,SHARP,4T-C65FQ1,65,29.5,400,400,https://jp.sharp/aquos/products/fq1/,2023-08-05
+sharp-4t-c55fq1,SHARP,4T-C55FQ1,55,23.0,400,300,https://jp.sharp/aquos/products/fq1/,2023-08-05
 tcl-65c855,TCL,65C855,65,22.3,400,400,https://www.tcl.com/jp/ja/tvs/c855,2024-05-16
 tcl-75c855,TCL,75C855,75,33,500,400,https://www.tcl.com/jp/ja/tvs/c855,2024-05-16
 tcl-85c855,TCL,85C855,85,46.3,600,500,https://www.tcl.com/jp/ja/tvs/c855,2024-08-09
@@ -693,6 +698,11 @@ hisense-55e6n,Hisense,55E6N,55,11.3,200,300,https://www.hisense.co.jp/tv/e6n/d6.
 hisense-50e6n,Hisense,50E6N,50,9.7,200,300,https://www.hisense.co.jp/tv/e6n/d6.php,2024-10-上旬
 hisense-43e6n,Hisense,43E6N,43,6.9,200,300,https://www.hisense.co.jp/tv/e6n/d6.php,2024-10-上旬
 panasonic-tv-55z85c,Panasonic,TV-55Z85C,55,14.5,300,200,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/004/803/971/000000004803971/TV-55Z85C_%E4%BB%95%E6%A7%98%E6%9B%B8.pdf,2026-11
+panasonic-th-65mz2500,Panasonic,TH-65MZ2500,65,25.5,300,300,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/000/382/802/000000000382802/TH-65MZ2500_240508.pdf,2023-07-21
+panasonic-th-55mz2500,Panasonic,TH-55MZ2500,55,20.5,300,300,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/000/382/799/000000000382799/TH-55MZ2500_230508.pdf,2023-07-21
+panasonic-th-65mz1800,Panasonic,TH-65MZ1800,65,20.0,300,300,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/000/381/497/000000000381497/TH-65MZ1800_230508.pdf,2023-06-16
+panasonic-th-55mz1800,Panasonic,TH-55MZ1800,55,17.0,300,300,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/000/381/496/000000000381496/TH-55MZ1800_230508.pdf,2023-06-16
+panasonic-th-48mz1800,Panasonic,TH-48MZ1800,48,17.0,300,300,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/000/381/494/000000000381494/TH-48MZ1800_230508.pdf,2023-06-16
 iiyama-lh4364uhs-b1agj,iiyama,LH4364UHS-B1AGJ,42.5,8,300,300,https://www.mouse-jp.co.jp/store/g/giiyama-lh4364uhs-b1agj/,2026-03
 iiyama-lh5564uhs-b1agj,iiyama,LH5564UHS-B1AGJ,55,13,400,400,https://www.mouse-jp.co.jp/store/g/giiyama-lh5564uhs-b1agj/,2026-03
 iiyama-lh6564uhs-b1agj,iiyama,LH6564UHS-B1AGJ,65,17.7,500,500,https://www.mouse-jp.co.jp/store/g/giiyama-lh6564uhs-b1agj/,2026-03

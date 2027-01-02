@@ -60,6 +60,11 @@ Panasonic,TV-43G90B,965,566,83,617,219,641,200,200,210,lower_bulge,,VESA中心�
 Panasonic,TV-50G80B,1112,643,82,709,286,1044,300,300,228,lower_bulge,,VESA中心は仕様書PDFの外形寸法図から（本体高さ643−上端から上の穴まで265−300÷2mm）・背面の形は寸法図の側面図から目視で判断,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/004/704/944/000000004704944/%E4%BB%95%E6%A7%98%E6%9B%B8_TV-50G80B.pdf
 Panasonic,TV-43G80B,958,558,81,608,217,872,300,300,228,lower_bulge,,VESA中心は仕様書PDFの外形寸法図から（本体高さ558−上端から上の穴まで180−300÷2mm）・背面の形は寸法図の側面図から目視で判断,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/004/704/947/000000004704947/%E4%BB%95%E6%A7%98%E6%9B%B8_TV-43G80B.pdf
 Panasonic,TV-55Z85C,1224,708,40,739,254,806,300,200,341,,,VESA中心は仕様書PDFの外形寸法図から（本体高さ708−上端から上の穴まで267−200÷2mm）,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/004/803/971/000000004803971/TV-55Z85C_%E4%BB%95%E6%A7%98%E6%9B%B8.pdf
+Panasonic,TH-65MZ2500,1448,888,69,903,350,390,300,300,331,,,VESA中心は仕様書PDFの外形寸法図から（本体高さ888−上端から上の穴まで407−300÷2mm）,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/000/382/802/000000000382802/TH-65MZ2500_240508.pdf
+Panasonic,TH-55MZ2500,1227,764,69,779,350,390,300,300,331,,,VESA中心は仕様書PDFの外形寸法図から（本体高さ764−上端から上の穴まで283−300÷2mm）,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/000/382/799/000000000382799/TH-55MZ2500_230508.pdf
+Panasonic,TH-65MZ1800,1448,835,69,889,303,400,300,300,278,,,VESA中心は仕様書PDFの外形寸法図から（本体高さ835−上端から上の穴まで407−300÷2mm）,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/000/381/497/000000000381497/TH-65MZ1800_230508.pdf
+Panasonic,TH-55MZ1800,1227,711,69,765,303,400,300,300,278,,,VESA中心は仕様書PDFの外形寸法図から（本体高さ711−上端から上の穴まで283−300÷2mm）,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/000/381/496/000000000381496/TH-55MZ1800_230508.pdf
+Panasonic,TH-48MZ1800,1069,622,67,676,250,514,300,300,306,,,VESA中心は仕様書PDFの外形寸法図から（本体高さ622−上端から上の穴まで166−300÷2mm）,https://panasonic.jp/content/dam/panasonic/jp/ja/pim-assets/support/specification/000/000/000/381/494/000000000381494/TH-48MZ1800_230508.pdf
 SHARP,4T-75X9A,,,,,,,400,400,383,,M6,VESA中心は公式の寸法図PDFから（本体下端から画面中心498mm・画面中心から上へ85mmに上の穴）・ネジ径は寸法図の「使用可能なネジ」,https://jp.sharp/support/aquos/doc/size_4t75x9a_43x7a.pdf
 SHARP,4T-65X9A,,,,,,,400,400,308,,M6,VESA中心は公式の寸法図PDFから（本体下端から画面中心436mm・画面中心から上へ72mmに上の穴）・ネジ径は寸法図の「使用可能なネジ」,https://jp.sharp/support/aquos/doc/size_4t75x9a_43x7a.pdf
 SHARP,4T-55X9A,,,,,,,400,300,279,,M6,VESA中心は公式の寸法図PDFから（本体下端から画面中心376mm・画面中心から上へ53mmに上の穴）・ネジ径は寸法図の「使用可能なネジ」,https://jp.sharp/support/aquos/doc/size_4t75x9a_43x7a.pdf
@@ -128,6 +133,11 @@ SHARP,4T-C50FN2,,,,,,,400,200,223,,M6,VESA中心は公式の寸法図PDFから�
 SHARP,4T-C43FN2,,,,,,,200,200,341,,M6,VESA中心は公式の寸法図PDFから（本体下端から画面中心302mm・画面中心から上へ139mmに上の穴）・ネジ径は寸法図の「使用可能なネジ」,https://jp.sharp/support/aquos/doc/size_4tc75fn1_42fl1.pdf
 SHARP,4T-C65FS1,,,,,,,400,400,311,,M6,VESA中心は公式の寸法図PDFから（本体下端から画面中心433mm・画面中心から上へ78mmに上の穴）・ネジ径は寸法図の「使用可能なネジ」,https://jp.sharp/support/aquos/doc/size_4tc65fq1_55Ffs1.pdf
 SHARP,4T-C55FS1,,,,,,,400,300,282,,M6,VESA中心は公式の寸法図PDFから（本体下端から画面中心370mm・画面中心から上へ62mmに上の穴）・ネジ径は寸法図の「使用可能なネジ」,https://jp.sharp/support/aquos/doc/size_4tc65fq1_55Ffs1.pdf
+SHARP,4T-C65FL1,,,,,,,400,200,209,,M6,VESA中心は公式の寸法図PDFから（本体下端から画面中心432mm・画面中心から下へ123mmに上の穴）・ネジ径は寸法図の「使用可能なネジ」,https://jp.sharp/support/aquos/doc/size_4tc75fn1_42fl1.pdf
+SHARP,4T-C50FL1,,,,,,,300,300,322,,M6,VESA中心は公式の寸法図PDFから（本体下端から画面中心332mm・画面中心から上へ140mmに上の穴）・ネジ径は寸法図の「使用可能なネジ」,https://jp.sharp/support/aquos/doc/size_4tc75fn1_42fl1.pdf
+SHARP,4T-C42FL1,,,,,,,200,200,267,,M4,VESA中心は公式の寸法図PDFから（本体下端から画面中心281mm・画面中心から上へ86mmに上の穴）・ネジ径は寸法図の「使用可能なネジ」,https://jp.sharp/support/aquos/doc/size_4tc75fn1_42fl1.pdf
+SHARP,4T-C65FQ1,,,,,,,400,400,312,,M6,VESA中心は公式の寸法図PDFから（本体下端から画面中心434mm・画面中心から上へ78mmに上の穴）・ネジ径は寸法図の「使用可能なネジ」,https://jp.sharp/support/aquos/doc/size_4tc65fq1_55Ffs1.pdf
+SHARP,4T-C55FQ1,,,,,,,400,300,282,,M6,VESA中心は公式の寸法図PDFから（本体下端から画面中心372mm・画面中心から上へ60mmに上の穴）・ネジ径は寸法図の「使用可能なネジ」,https://jp.sharp/support/aquos/doc/size_4tc65fq1_55Ffs1.pdf
 TVS REGZA,100ZX3S,2228,1280,61,,,,800,400,846,,M8,本体の高さ・奥行・VESA中心は設計ページの寸法図を目視で読み取り（VESA中心は 64.6+20cm）・純正スタンドの幅は外側設置で199.9cm、内側設置で76.7cm・奥行は最厚部（取っ手部を除く）,https://www.regza.com/tv/lineup/zx3s/features/design
 TVS REGZA,85ZX3S,1890,1087,59,,,430,600,400,721,,M8,本体の高さ・奥行・VESA中心は設計ページの寸法図を目視で読み取り（VESA中心は 52.1+20cm）,https://www.regza.com/tv/lineup/zx3s/features/design
 TVS REGZA,75ZX3S,1668,961,59,,,427,400,400,618,,M6,本体の高さ・奥行・VESA中心は設計ページの寸法図を目視で読み取り（VESA中心は 41.8+20cm）,https://www.regza.com/tv/lineup/zx3s/features/design
